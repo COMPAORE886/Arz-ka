@@ -1,0 +1,206 @@
+/// « La calebasse et le cauri » : couleurs, typographie et thèmes clair et sombre (voir DESIGN.md).
+library;
+
+import 'package:material_ui/material_ui.dart';
+
+/// Les couleurs de Boucle, déclinées en clair et en sombre.
+@immutable
+class Palette extends ThemeExtension<Palette> {
+  const Palette({
+    required this.fond,
+    required this.surface,
+    required this.surfaceRelevee,
+    required this.texte,
+    required this.texteDoux,
+    required this.filet,
+    required this.miel,
+    required this.mielProfond,
+    required this.bissap,
+    required this.surBissap,
+    required this.piment,
+    required this.nere,
+    required this.pyrogravure,
+    required this.sombre,
+  });
+
+  final Color fond;
+  final Color surface;
+  final Color surfaceRelevee;
+  final Color texte;
+  final Color texteDoux;
+  final Color filet;
+  final Color miel;
+  final Color mielProfond;
+  final Color bissap;
+  final Color surBissap;
+  final Color piment;
+  final Color nere;
+
+  /// Le brun des traits brûlés sur les calebasses.
+  final Color pyrogravure;
+  final bool sombre;
+
+  static const clair = Palette(
+    fond: Color(0xFFF7F2E8),
+    surface: Color(0xFFFFFDF8),
+    surfaceRelevee: Color(0xFFF0E8DA),
+    texte: Color(0xFF2B1A0E),
+    texteDoux: Color(0xFF6B5644),
+    filet: Color(0xFFE6DCCB),
+    miel: Color(0xFFD9A13B),
+    mielProfond: Color(0xFFB07A1C),
+    bissap: Color(0xFF8E1F48),
+    surBissap: Color(0xFFFFF4F7),
+    piment: Color(0xFFC8402A),
+    nere: Color(0xFF5E7A22),
+    pyrogravure: Color(0xFF6E4421),
+    sombre: false,
+  );
+
+  static const nuit = Palette(
+    fond: Color(0xFF15110D),
+    surface: Color(0xFF1F1A15),
+    surfaceRelevee: Color(0xFF2A231C),
+    texte: Color(0xFFF3EBDD),
+    texteDoux: Color(0xFFBDAE9B),
+    filet: Color(0xFF3A3129),
+    miel: Color(0xFFE4B356),
+    mielProfond: Color(0xFFC79236),
+    bissap: Color(0xFFD65B86),
+    surBissap: Color(0xFF2A0A17),
+    piment: Color(0xFFF0745E),
+    nere: Color(0xFFA3C25A),
+    pyrogravure: Color(0xFFE2C79E),
+    sombre: true,
+  );
+
+  @override
+  Palette copyWith() => this;
+
+  @override
+  Palette lerp(ThemeExtension<Palette>? other, double t) {
+    if (other is! Palette) return this;
+    return Palette(
+      fond: Color.lerp(fond, other.fond, t)!,
+      surface: Color.lerp(surface, other.surface, t)!,
+      surfaceRelevee: Color.lerp(surfaceRelevee, other.surfaceRelevee, t)!,
+      texte: Color.lerp(texte, other.texte, t)!,
+      texteDoux: Color.lerp(texteDoux, other.texteDoux, t)!,
+      filet: Color.lerp(filet, other.filet, t)!,
+      miel: Color.lerp(miel, other.miel, t)!,
+      mielProfond: Color.lerp(mielProfond, other.mielProfond, t)!,
+      bissap: Color.lerp(bissap, other.bissap, t)!,
+      surBissap: Color.lerp(surBissap, other.surBissap, t)!,
+      piment: Color.lerp(piment, other.piment, t)!,
+      nere: Color.lerp(nere, other.nere, t)!,
+      pyrogravure: Color.lerp(pyrogravure, other.pyrogravure, t)!,
+      sombre: t < 0.5 ? sombre : other.sombre,
+    );
+  }
+}
+
+extension PaletteDuContexte on BuildContext {
+  Palette get palette => Theme.of(this).extension<Palette>()!;
+}
+
+/// Manrope, la police de l'interface, à la graisse voulue (police variable).
+TextStyle manrope(double taille, {double graisse = 500, Color? couleur, double? hauteur, double espacement = 0}) => TextStyle(
+      fontFamily: 'Manrope',
+      fontSize: taille,
+      fontWeight: FontWeight.values[((graisse / 100).round() - 1).clamp(0, 8)],
+      fontVariations: [FontVariation('wght', graisse)],
+      color: couleur,
+      height: hauteur,
+      letterSpacing: espacement,
+    );
+
+/// Fraunces, la police des montants : chaude, douce, en chiffres de même largeur.
+TextStyle fraunces(double taille, {double graisse = 600, Color? couleur, double douceur = 100, double? hauteur}) => TextStyle(
+      fontFamily: 'Fraunces',
+      fontSize: taille,
+      fontWeight: FontWeight.values[((graisse / 100).round() - 1).clamp(0, 8)],
+      fontVariations: [FontVariation('wght', graisse), FontVariation('SOFT', douceur), FontVariation('opsz', taille.clamp(9, 144))],
+      fontFeatures: const [FontFeature.tabularFigures()],
+      color: couleur,
+      height: hauteur ?? 1.0,
+      letterSpacing: taille > 40 ? -taille * 0.02 : 0,
+    );
+
+ThemeData construireTheme(Palette p) {
+  final schema = ColorScheme(
+    brightness: p.sombre ? Brightness.dark : Brightness.light,
+    primary: p.bissap,
+    onPrimary: p.sombre ? const Color(0xFF2A0A17) : Colors.white,
+    secondary: p.miel,
+    onSecondary: const Color(0xFF2B1A0E),
+    error: p.piment,
+    onError: Colors.white,
+    surface: p.surface,
+    onSurface: p.texte,
+  );
+  final texte = TextTheme(
+    displayLarge: fraunces(56, couleur: p.texte),
+    displayMedium: fraunces(40, couleur: p.texte),
+    headlineMedium: manrope(24, graisse: 750, couleur: p.texte, espacement: -0.3),
+    titleLarge: manrope(20, graisse: 700, couleur: p.texte),
+    titleMedium: manrope(16, graisse: 650, couleur: p.texte),
+    bodyLarge: manrope(16, couleur: p.texte, hauteur: 1.45),
+    bodyMedium: manrope(14.5, couleur: p.texte, hauteur: 1.45),
+    bodySmall: manrope(12.5, couleur: p.texteDoux, hauteur: 1.4),
+    labelLarge: manrope(15, graisse: 700, couleur: p.texte),
+    labelMedium: manrope(13, graisse: 600, couleur: p.texteDoux),
+  );
+  return ThemeData(
+    useMaterial3: true,
+    colorScheme: schema,
+    scaffoldBackgroundColor: p.fond,
+    textTheme: texte,
+    fontFamily: 'Manrope',
+    extensions: [p],
+    splashFactory: InkSparkle.splashFactory,
+    dividerTheme: DividerThemeData(color: p.filet, thickness: 1, space: 1),
+    snackBarTheme: SnackBarThemeData(
+      behavior: SnackBarBehavior.floating,
+      backgroundColor: p.texte,
+      contentTextStyle: manrope(14.5, graisse: 600, couleur: p.fond),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      actionTextColor: p.miel,
+    ),
+    filledButtonTheme: FilledButtonThemeData(
+      style: FilledButton.styleFrom(
+        backgroundColor: p.bissap,
+        foregroundColor: schema.onPrimary,
+        minimumSize: const Size.fromHeight(56),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        textStyle: manrope(16, graisse: 750),
+      ),
+    ),
+    outlinedButtonTheme: OutlinedButtonThemeData(
+      style: OutlinedButton.styleFrom(
+        foregroundColor: p.texte,
+        minimumSize: const Size.fromHeight(52),
+        side: BorderSide(color: p.filet, width: 1.5),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        textStyle: manrope(15, graisse: 700),
+      ),
+    ),
+    textButtonTheme: TextButtonThemeData(
+      style: TextButton.styleFrom(foregroundColor: p.bissap, textStyle: manrope(15, graisse: 700)),
+    ),
+    inputDecorationTheme: InputDecorationTheme(
+      filled: true,
+      fillColor: p.surfaceRelevee,
+      border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide.none),
+      focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide(color: p.bissap, width: 2)),
+      hintStyle: manrope(15, couleur: p.texteDoux),
+      labelStyle: manrope(15, couleur: p.texteDoux),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+    ),
+    bottomSheetTheme: BottomSheetThemeData(
+      backgroundColor: p.surface,
+      showDragHandle: true,
+      dragHandleColor: p.filet,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
+    ),
+  );
+}
