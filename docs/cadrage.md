@@ -1,5 +1,7 @@
 # Boucle : cadrage
 
+> Document de départ, écrit avant la version 1.0. L'état réel du projet est dans [DEVELOPMENT_STATUS.md](../DEVELOPMENT_STATUS.md), les règles de calcul en vigueur dans [FINANCIAL_RULES.md](FINANCIAL_RULES.md).
+
 **Boucle** est une application mobile qui aide un salarié à faire durer son salaire jusqu'au suivant. Son nom vient de l'expression « boucler le mois ».
 
 Elle répond d'abord à une seule question, en un chiffre, dès l'ouverture : **« Combien je peux dépenser aujourd'hui pour arriver au prochain salaire ? »**

@@ -1,0 +1,61 @@
+# Modèle de données
+
+## Où vivent les données
+
+| Quoi | Où | Protection |
+|---|---|---|
+| Toutes les données et les reçus | `boucle.db`, dans le dossier privé de l'application | SQLite chiffré en entier (format SQLCipher, AES-256) |
+| La clé de la base | Coffre du téléphone (Keystore d'Android, trousseau d'iOS) | Tirée au hasard, jamais affichée, jamais dans un journal |
+| Le code de verrouillage | Même coffre | Empreinte Argon2id salée ; le code n'est pas gardé |
+| Une sauvegarde | Là où la personne la range | Fichier `.boucle`, AES-256-GCM, clé dérivée du mot de passe (Argon2id) |
+
+Android ne copie pas ces fichiers, ni dans le nuage, ni d'un téléphone à l'autre (`res/xml/extraction.xml`) : la base arriverait sans sa clé, donc illisible. Seule une sauvegarde `.boucle` ramène les données.
+
+## Les tables
+
+```
+reglages (1 ligne)          comptes ──┐                modeles ── fiches
+                                      │                              │
+cycles ── repartitions ── calebasses ─┼── operations ── ventilations │
+                                      │     │  │  │  └───────────────┘
+echeances ────────────────────────────┘     │  │  └── origine (remboursement d'une dépense)
+objectifs ── allocations               dettes  tontines
+scenarios                              pieces ── contenus (les reçus eux-mêmes)
+```
+
+| Table | Ce qu'elle garde |
+|---|---|
+| `reglages` | Salaire habituel, jour de paie, prénom, thème, mode discret, ordre de l'accueil. Colonne `devise`, toujours `XOF` aujourd'hui |
+| `comptes` | Espèces, banque, mobile money, épargne ; solde de départ et date d'ouverture |
+| `calebasses` | Les postes du budget, leur genre et leur montant prévu |
+| `cycles`, `repartitions` | Chaque mois de paie à paie, ce qu'il a reçu du précédent, et ce que chaque calebasse a reçu |
+| `operations` | Tout mouvement d'argent. Un seul signe : le montant est positif, le type dit le sens |
+| `ventilations` | Les parts d'une dépense partagée entre plusieurs calebasses |
+| `modeles`, `fiches` | Le modèle d'un employeur et les fiches de paie, mois par mois |
+| `echeances` | Ce qui revient : loyer, forfait, frais d'école |
+| `objectifs`, `allocations` | Ce qu'on prépare et l'argent étiqueté |
+| `dettes`, `tontines` | Ce qu'on doit, ce qu'on nous doit, les cercles |
+| `scenarios` | Les essais « Et si… » gardés |
+| `pieces`, `contenus` | Les reçus : leur fiche, puis leur contenu, lu seulement quand on l'ouvre |
+
+## Ce que la base refuse elle-même
+
+Tables `STRICT`, clés étrangères actives, montants contrôlés : un transfert sans compte d'arrivée, une dette sans débiteur, une part de zéro franc ou deux confirmations de la même échéance ne peuvent pas être écrits, même en cas d'erreur dans l'application.
+
+Chaque action s'écrit en **une seule transaction**. Si l'écriture échoue, l'écran revient à l'état d'avant et le dit.
+
+## Faire évoluer le schéma
+
+`lib/donnees/schema.dart` contient la liste des migrations, dans l'ordre. `PRAGMA user_version` dit où en est la base.
+
+- **Une migration livrée ne se modifie plus.** On en ajoute une à la suite, et son test.
+- Une base venue d'une version plus récente n'est pas ouverte : elle serait abîmée.
+- Les données de Boucle 1.0 (JSON dans les préférences) sont traduites au premier lancement de la 1.1, relues, et seulement ensuite effacées.
+
+## Le fichier de sauvegarde, format 1
+
+```
+« BOUCLE-SAUVEGARDE » | 1 octet de version | 4 octets de longueur | en-tête JSON | contenu chiffré
+```
+
+L'en-tête ne contient rien de personnel (date, sel, coût, nonce) et il est authentifié : le modifier rend le fichier illisible. Le contenu est le JSON complet et les reçus, compressés puis chiffrés. `test/fixtures/sauvegarde_format1.boucle` garde un vrai fichier de ce format : les versions futures devront toujours savoir l'ouvrir.
