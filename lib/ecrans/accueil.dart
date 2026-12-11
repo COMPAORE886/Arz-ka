@@ -4,17 +4,27 @@ library;
 import 'package:material_ui/material_ui.dart';
 
 import '../composants/arc_lune.dart';
+import '../composants/argent.dart';
 import '../composants/calebasse_liquide.dart';
-import '../composants/cauri.dart';
 import '../composants/elements.dart';
+import '../composants/icones.dart';
+import '../composants/jauge.dart';
 import '../composants/montant.dart';
 import '../domaine/calculs.dart';
+import '../domaine/engagements.dart';
 import '../domaine/format.dart';
 import '../domaine/modeles.dart';
 import '../etat/boucle_etat.dart';
 import '../theme/theme.dart';
+import 'a_venir.dart';
+import 'calebasses.dart';
+import 'comptes.dart';
 import 'coquille.dart';
+import 'objectifs.dart';
+import 'operations.dart';
 import 'paie.dart';
+import 'reglages.dart';
+import 'sauvegarde.dart';
 
 class Accueil extends StatelessWidget {
   const Accueil({super.key});
@@ -26,8 +36,6 @@ class Accueil extends StatelessWidget {
     final p = context.palette;
     if (bilan == null) return const SizedBox.shrink();
     final prenom = etat.reglages?.prenom ?? '';
-    final recentes = etat.donnees.operations.take(5).toList();
-    final quotidien = bilan.calebasses.where((e) => e.calebasse.genre == Genre.quotidien).toList();
     final depasse = bilan.disponibleAujourdhui < 0;
 
     return CustomScrollView(
@@ -36,7 +44,7 @@ class Accueil extends StatelessWidget {
           bottom: false,
           sliver: SliverToBoxAdapter(
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(20, 14, 20, 0),
+              padding: const EdgeInsets.fromLTRB(20, 14, 8, 0),
               child: Row(
                 children: [
                   Expanded(
@@ -44,11 +52,21 @@ class Accueil extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(prenom.isEmpty ? 'Bonjour' : 'Bonjour $prenom', style: manrope(22, graisse: 780, couleur: p.texte, espacement: -0.4)),
-                        Text(_majuscule(dateLongue(bilan.aujourdhui)), style: manrope(14, graisse: 550, couleur: p.texteDoux)),
+                        Text(majuscule(dateLongue(bilan.aujourdhui)), style: manrope(14, graisse: 550, couleur: p.texteDoux)),
                       ],
                     ),
                   ),
-                  const Cauri(taille: 26, angle: 0.35),
+                  if (etat.reglages?.discret ?? false)
+                    IconButton(
+                      tooltip: etat.masque ? 'Montrer les montants' : 'Cacher les montants',
+                      icon: Icon(etat.masque ? Icons.visibility_off_rounded : Icons.visibility_rounded, color: p.texteDoux),
+                      onPressed: () => etat.montrer(etat.masque),
+                    ),
+                  IconButton(
+                    tooltip: 'Réglages',
+                    icon: Icon(Icons.tune_rounded, color: p.texteDoux),
+                    onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const EcranReglages())),
+                  ),
                 ],
               ),
             ),
@@ -70,8 +88,8 @@ class Accueil extends StatelessWidget {
                 const SizedBox(height: 10),
                 Text(
                   depasse
-                      ? 'Ta part du jour (${fcfa(bilan.partDuJour)}) est dépassée. Demain, elle sera recalculée sur ce qui reste.'
-                      : 'Ta part du jour est de ${fcfa(bilan.partDuJour)} pour tenir jusqu’à la paie du ${dateCourte(bilan.prochainePaie)}.',
+                      ? 'Ta part du jour (${context.f(bilan.partDuJour)}) est dépassée. Demain, elle sera recalculée sur ce qui reste.'
+                      : 'Ta part du jour est de ${context.f(bilan.partDuJour)} pour tenir jusqu’à la paie du ${dateCourte(bilan.prochainePaie)}.',
                   style: manrope(15, graisse: 500, couleur: p.texteDoux, hauteur: 1.45),
                 ),
               ],
@@ -126,16 +144,25 @@ class Accueil extends StatelessWidget {
         if (!bilan.paieEnRetard && bilan.nonReparti > 0)
           _marge(Bandeau(
             icone: Icons.water_drop_rounded,
-            texte: '${fcfa(bilan.nonReparti)} ne sont dans aucune calebasse.',
+            texte: '${context.f(bilan.nonReparti)} ne sont dans aucune calebasse.',
             action: 'Répartir',
-            surAction: () => CoquilleState.de(context)?.aller(1),
+            surAction: () => ouvrirCalebasses(context),
+          ))
+        else if (!bilan.paieEnRetard && sauvegardeARappeler(etat))
+          _marge(Bandeau(
+            icone: Icons.shield_moon_rounded,
+            texte: etat.reglages!.derniereSauvegarde == null
+                ? 'Si ton téléphone se perd, tes données aussi. Une sauvegarde prend une minute.'
+                : 'Ta dernière sauvegarde date du ${dateCourte(etat.reglages!.derniereSauvegarde!)}.',
+            action: 'Sauvegarder',
+            surAction: () => ouvrirSauvegarde(context),
           )),
         SliverToBoxAdapter(
           child: Padding(
             padding: const EdgeInsets.fromLTRB(20, 22, 20, 0),
             child: Row(
               children: [
-                Expanded(child: _Chiffre(titre: 'Reste du mois', valeur: bilan.resteDuMois, detail: 'sur ${fcfa(bilan.revenus)} ${bilan.cycle.depart ? 'au départ' : 'reçus'}')),
+                Expanded(child: _Chiffre(titre: 'Reste du mois', valeur: bilan.resteDuMois, detail: 'sur ${context.f(bilan.entrees)}${bilan.cycle.depart ? ' au départ' : ''}')),
                 const SizedBox(width: 12),
                 Expanded(
                   child: _Chiffre(
@@ -149,31 +176,7 @@ class Accueil extends StatelessWidget {
           ),
         ),
         SliverToBoxAdapter(child: Padding(padding: const EdgeInsets.fromLTRB(20, 12, 20, 0), child: _Projection(bilan: bilan))),
-        const SliverToBoxAdapter(child: TitreSection('Calebasses du quotidien')),
-        SliverToBoxAdapter(
-          child: SizedBox(
-            height: 186,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              itemCount: quotidien.length,
-              separatorBuilder: (_, _) => const SizedBox(width: 12),
-              itemBuilder: (context, i) => _PetiteCalebasse(etat: quotidien[i], joursRestants: bilan.joursRestants),
-            ),
-          ),
-        ),
-        SliverToBoxAdapter(
-          child: TitreSection('Dernières dépenses', action: 'Tout voir', surAction: () => CoquilleState.de(context)?.aller(2)),
-        ),
-        if (recentes.isEmpty)
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: Text('Rien de noté pour l’instant. Le bouton « + » note une dépense en deux gestes.', style: manrope(14.5, couleur: p.texteDoux)),
-            ),
-          )
-        else
-          SliverList.list(children: [for (final o in recentes) LigneOperation(operation: o, calebasse: etat.calebasse(o.calebasseId), avecDate: true)]),
+        for (final m in etat.reglages!.modules) ..._module(context, etat, bilan, m),
         const SliverToBoxAdapter(child: SizedBox(height: 130)),
       ],
     );
@@ -181,7 +184,94 @@ class Accueil extends StatelessWidget {
 
   static Widget _marge(Widget enfant) => SliverToBoxAdapter(child: Padding(padding: const EdgeInsets.fromLTRB(20, 18, 20, 0), child: enfant));
 
-  static String _majuscule(String s) => s.isEmpty ? s : s[0].toUpperCase() + s.substring(1);
+  List<Widget> _module(BuildContext context, BoucleEtat etat, Bilan bilan, ModuleAccueil m) {
+    final p = context.palette;
+    switch (m) {
+      case ModuleAccueil.aVenir:
+        final liste = attendus(etat.donnees, etat.maintenant, plusJours(bilan.aujourdhui, 10));
+        if (liste.isEmpty) return const [];
+        return [
+          SliverToBoxAdapter(child: TitreSection('Ce qui arrive', action: 'Tout voir', surAction: () => ouvrirAVenir(context))),
+          SliverList.list(children: [for (final a in liste.take(4)) LigneAttendu(a)]),
+        ];
+      case ModuleAccueil.calebasses:
+        final quotidien = bilan.calebasses.where((e) => e.calebasse.genre == Genre.quotidien && !e.calebasse.archivee).toList();
+        return [
+          SliverToBoxAdapter(child: TitreSection('Calebasses du quotidien', action: 'Toutes', surAction: () => ouvrirCalebasses(context))),
+          if (quotidien.isEmpty)
+            const SliverToBoxAdapter(child: Vide('Aucune calebasse du quotidien : sans elle, pas de chiffre du jour.'))
+          else
+            SliverToBoxAdapter(
+              child: SizedBox(
+                height: MediaQuery.textScalerOf(context).scale(186).clamp(186, 250),
+                child: ListView.separated(
+                  scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  itemCount: quotidien.length,
+                  separatorBuilder: (_, _) => const SizedBox(width: 12),
+                  itemBuilder: (context, i) => _PetiteCalebasse(etat: quotidien[i]),
+                ),
+              ),
+            ),
+        ];
+      case ModuleAccueil.comptes:
+        // Un seul compte : son solde est déjà le « reste du mois ».
+        if (etat.comptesActifs.length < 2) return const [];
+        return [
+          SliverToBoxAdapter(
+            child: TitreSection('Mes comptes', action: 'Gérer', surAction: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const EcranComptes()))),
+          ),
+          SliverList.list(children: [
+            for (final c in etat.comptesActifs)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 7),
+                child: Row(
+                  children: [
+                    Icon(iconeDe(c.type.icone), size: 21, color: p.sombre ? p.miel : p.mielProfond),
+                    const SizedBox(width: 12),
+                    Expanded(child: Text(c.nom, style: manrope(15, graisse: 620, couleur: p.texte))),
+                    Text(context.f(etat.solde(c.id)), style: fraunces(17, couleur: etat.solde(c.id) < 0 ? p.piment : p.texte)),
+                  ],
+                ),
+              ),
+          ]),
+        ];
+      case ModuleAccueil.objectifs:
+        final objectifs = [for (final o in etat.donnees.objectifs) if (!o.clos) SuiviObjectif(o, etat.livre)];
+        if (objectifs.isEmpty) return const [];
+        return [
+          SliverToBoxAdapter(child: TitreSection('Mes objectifs', action: 'Voir', surAction: () => ouvrirObjectifs(context))),
+          SliverList.list(children: [
+            for (final o in objectifs.take(3))
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 4, 20, 10),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    DeuxBouts(
+                      Text(o.objectif.nom, style: manrope(15, graisse: 620, couleur: p.texte)),
+                      Text('${context.f(o.alloue)} sur ${context.f(o.objectif.cible)}', style: manrope(13, graisse: 600, couleur: p.texteDoux)),
+                    ),
+                    const SizedBox(height: 7),
+                    Jauge(o.avancement),
+                  ],
+                ),
+              ),
+          ]),
+        ];
+      case ModuleAccueil.dernieres:
+        final recentes = etat.donnees.operations.take(5).toList();
+        return [
+          SliverToBoxAdapter(
+            child: TitreSection('Dernières opérations', action: recentes.isEmpty ? null : 'Tout voir', surAction: () => CoquilleState.de(context)?.aller(1)),
+          ),
+          if (recentes.isEmpty)
+            const SliverToBoxAdapter(child: Vide('Rien de noté pour l’instant. Le bouton « + » note une dépense en deux gestes.'))
+          else
+            SliverList.list(children: [for (final o in recentes) LigneOperation(operation: o, avecDate: true, surAppui: () => ouvrirDetail(context, o.id))]),
+        ];
+    }
+  }
 }
 
 class _Chiffre extends StatelessWidget {
@@ -227,11 +317,11 @@ class _Projection extends StatelessWidget {
       texte = 'C’est le début du mois : la projection arrivera avec tes premières dépenses.';
       alerte = false;
     } else if (manque != null) {
-      texte = 'Au rythme de la semaine (${fcfa(moyenne.round())} par jour), le quotidien serait vide le ${dateCourte(manque)}. '
-          'Pour tenir, vise ${fcfa(bilan.partDuJour)} par jour.';
+      texte = 'Au rythme de la semaine (${context.f(moyenne.round())} par jour), le quotidien serait vide le ${dateCourte(manque)}. '
+          'Pour tenir, vise ${context.f(bilan.partDuJour)} par jour.';
       alerte = true;
     } else {
-      texte = 'Au rythme de la semaine (${fcfa(moyenne.round())} par jour), il te restera environ ${fcfa(solde)} '
+      texte = 'Au rythme de la semaine (${context.f(moyenne.round())} par jour), il te restera environ ${context.f(solde)} '
           'au quotidien le jour de paie.';
       alerte = false;
     }
@@ -251,34 +341,36 @@ class _Projection extends StatelessWidget {
 }
 
 class _PetiteCalebasse extends StatelessWidget {
-  const _PetiteCalebasse({required this.etat, required this.joursRestants});
+  const _PetiteCalebasse({required this.etat});
 
   final EtatCalebasse etat;
-  final int joursRestants;
 
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
-    final presqueVide = etat.niveau < 0.15;
     return Semantics(
-      label: '${etat.calebasse.nom} : reste ${etat.reste} francs sur ${etat.prevu}',
-      child: Container(
+      label: '${etat.calebasse.nom} : reste ${context.dit(etat.reste)} sur ${context.dit(etat.prevu)}',
+      child: SizedBox(
         width: 140,
-        padding: const EdgeInsets.fromLTRB(14, 14, 14, 12),
-        decoration: BoxDecoration(color: p.surface, borderRadius: BorderRadius.circular(22), border: Border.all(color: p.filet)),
-        child: ExcludeSemantics(
+        child: Carte(
+          padding: const EdgeInsets.fromLTRB(14, 14, 14, 12),
+          surAppui: () => ouvrirDetailCalebasse(context, etat.calebasse.id),
+          child: ExcludeSemantics(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Center(child: CalebasseLiquide(niveau: etat.niveau, alerte: presqueVide, taille: 104)),
+              Center(child: CalebasseLiquide(niveau: etat.niveau, alerte: etat.enAlerte, taille: 104)),
               const Spacer(),
               Text(etat.calebasse.nom, style: manrope(13.5, graisse: 700, couleur: p.texte), maxLines: 1, overflow: TextOverflow.ellipsis),
               const SizedBox(height: 2),
               Text(
-                etat.reste <= 0 ? 'Vide' : 'Reste ${fcfa(etat.reste)}',
-                style: manrope(12.5, graisse: 600, couleur: presqueVide ? p.piment : p.texteDoux),
+                etat.reste <= 0 ? 'Vide' : 'Reste ${context.f(etat.reste)}',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: manrope(12.5, graisse: 600, couleur: etat.enAlerte ? p.piment : p.texteDoux),
               ),
             ],
+          ),
           ),
         ),
       ),

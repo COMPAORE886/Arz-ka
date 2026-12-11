@@ -4,15 +4,22 @@ library;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../composants/argent.dart';
 import '../composants/calebasse_liquide.dart';
 import '../composants/elements.dart';
+import '../composants/formulaire.dart';
 import '../composants/icones.dart';
 import '../domaine/calculs.dart';
 import '../domaine/format.dart';
 import '../domaine/modeles.dart';
 import '../etat/boucle_etat.dart';
 import '../theme/theme.dart';
+import 'operations.dart';
 import 'saisie.dart';
+
+void ouvrirCalebasses(BuildContext context) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const EcranCalebasses()));
+
+Future<void> ouvrirDetailCalebasse(BuildContext context, String id) => ouvrirFeuille<void>(context, (_) => _DetailCalebasse(id: id));
 
 class EcranCalebasses extends StatelessWidget {
   const EcranCalebasses({super.key});
@@ -23,19 +30,18 @@ class EcranCalebasses extends StatelessWidget {
     final bilan = etat.bilan;
     final p = context.palette;
     if (bilan == null) return const SizedBox.shrink();
-    final groupes = parGenre(bilan.calebasses);
-    return CustomScrollView(
+    final groupes = _parGenre(bilan.calebasses);
+    final rangees = [for (final c in etat.donnees.calebasses) if (c.archivee) c];
+    return Scaffold(
+      appBar: AppBar(title: const Text('Mes calebasses')),
+      body: CustomScrollView(
       slivers: [
-        SliverSafeArea(
-          bottom: false,
-          sliver: SliverToBoxAdapter(
+        SliverToBoxAdapter(
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(20, 18, 20, 0),
+              padding: const EdgeInsets.fromLTRB(20, 4, 20, 0),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Tes calebasses', style: manrope(28, graisse: 800, couleur: p.texte, espacement: -0.6)),
-                  const SizedBox(height: 6),
                   Text(
                     'Ce qui reste dans chaque poste jusqu’à la paie du ${dateCourte(bilan.prochainePaie)}.',
                     style: manrope(15, couleur: p.texteDoux, hauteur: 1.4),
@@ -46,7 +52,6 @@ class EcranCalebasses extends StatelessWidget {
               ),
             ),
           ),
-        ),
         if (bilan.nonReparti != 0)
           SliverToBoxAdapter(
             child: Padding(
@@ -55,8 +60,8 @@ class EcranCalebasses extends StatelessWidget {
                 icone: bilan.nonReparti > 0 ? Icons.water_drop_rounded : Icons.warning_amber_rounded,
                 alerte: bilan.nonReparti < 0,
                 texte: bilan.nonReparti > 0
-                    ? '${fcfa(bilan.nonReparti)} attendent une calebasse.'
-                    : 'Tes calebasses dépassent ce que tu as reçu de ${fcfa(-bilan.nonReparti)}.',
+                    ? '${context.f(bilan.nonReparti)} attendent une calebasse.'
+                    : 'Tes calebasses dépassent ce que tu as reçu de ${context.f(-bilan.nonReparti)}.',
                 action: bilan.nonReparti > 0 ? 'Répartir' : null,
                 surAction: () => _repartir(context, bilan.nonReparti),
               ),
@@ -91,10 +96,26 @@ class EcranCalebasses extends StatelessWidget {
             ),
           ),
         ),
-        const SliverToBoxAdapter(child: SizedBox(height: 130)),
+        if (rangees.isNotEmpty) const SliverToBoxAdapter(child: TitreSection('Rangées')),
+        SliverList.list(children: [
+          for (final c in rangees)
+            ListTile(
+              contentPadding: const EdgeInsets.symmetric(horizontal: 20),
+              leading: Icon(iconeDe(c.icone), color: p.texteDoux),
+              title: Text(c.nom, style: manrope(15, graisse: 620, couleur: p.texte)),
+              trailing: TextButton(onPressed: () => agir(context, () => etat.ressortirCalebasse(c.id)), child: const Text('Ressortir')),
+            ),
+        ]),
+        const SliverToBoxAdapter(child: SizedBox(height: 40)),
       ],
+      ),
     );
   }
+
+  static Map<Genre, List<EtatCalebasse>> _parGenre(Iterable<EtatCalebasse> etats) => {
+        for (final g in Genre.values)
+          if (etats.any((e) => e.calebasse.genre == g && !e.calebasse.archivee)) g: [for (final e in etats) if (e.calebasse.genre == g && !e.calebasse.archivee) e],
+      };
 
   Future<void> _repartir(BuildContext context, int disponible) async {
     final etat = PorteeBoucle.lire(context);
@@ -102,7 +123,7 @@ class EcranCalebasses extends StatelessWidget {
     if (vers == null || !context.mounted) return;
     final montant = await demanderMontant(context, titre: 'Combien mettre dans ${vers.nom} ?', initial: disponible, maximum: disponible);
     if (montant == null) return;
-    await etat.deplacer(vers: vers.id, montant: montant);
+    if (context.mounted) await agir(context, () => etat.deplacer(vers: vers.id, montant: montant));
   }
 }
 
@@ -115,13 +136,12 @@ class _CarteCalebasse extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = context.palette;
     final c = etat.calebasse;
-    final presqueVide = etat.prevu > 0 && etat.niveau < 0.15;
     return Semantics(
       button: true,
-      label: '${c.nom} : reste ${etat.reste} francs sur ${etat.prevu}',
+      label: '${c.nom} : reste ${context.dit(etat.reste)} sur ${context.dit(etat.prevu)}',
       child: Carte(
         padding: const EdgeInsets.fromLTRB(14, 14, 14, 12),
-        surAppui: () => _detail(context, etat),
+        surAppui: () => ouvrirDetailCalebasse(context, c.id),
         child: ExcludeSemantics(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -130,36 +150,33 @@ class _CarteCalebasse extends StatelessWidget {
                 children: [
                   Icon(iconeDe(c.icone), size: 18, color: p.texteDoux),
                   const SizedBox(width: 6),
-                  Expanded(child: Text(c.nom, style: manrope(14, graisse: 720, couleur: p.texte), maxLines: 1, overflow: TextOverflow.ellipsis)),
+                  Expanded(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Text(c.nom, style: manrope(14, graisse: 720, couleur: p.texte), maxLines: 1),
+                    ),
+                  ),
                 ],
               ),
               Expanded(
                 child: Center(
-                  child: FittedBox(fit: BoxFit.scaleDown, child: CalebasseLiquide(niveau: etat.niveau, alerte: presqueVide, taille: 128)),
+                  child: FittedBox(fit: BoxFit.scaleDown, child: CalebasseLiquide(niveau: etat.niveau, alerte: etat.enAlerte, taille: 128)),
                 ),
               ),
               FittedBox(
                 fit: BoxFit.scaleDown,
                 alignment: Alignment.centerLeft,
                 child: Text(
-                  etat.reste <= 0 && etat.prevu > 0 ? 'Vide' : fcfa(etat.reste),
-                  style: fraunces(21, graisse: 620, couleur: presqueVide ? p.piment : p.texte),
+                  etat.reste == 0 && etat.prevu > 0 ? etat.motVide : context.f(etat.reste),
+                  style: fraunces(21, graisse: 620, couleur: etat.enAlerte ? p.piment : p.texte),
                 ),
               ),
-              Text('sur ${fcfa(etat.prevu)}', style: manrope(12, couleur: p.texteDoux), maxLines: 1, overflow: TextOverflow.ellipsis),
+              Text('sur ${context.f(etat.prevu)}', style: manrope(12, couleur: p.texteDoux), maxLines: 1, overflow: TextOverflow.ellipsis),
             ],
           ),
         ),
       ),
-    );
-  }
-
-  void _detail(BuildContext context, EtatCalebasse e) {
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      builder: (context) => _DetailCalebasse(id: e.calebasse.id),
     );
   }
 }
@@ -174,10 +191,9 @@ class _DetailCalebasse extends StatelessWidget {
     final etat = PorteeBoucle.de(context);
     final p = context.palette;
     final bilan = etat.bilan!;
-    final e = bilan.calebasses.firstWhere((x) => x.calebasse.id == id, orElse: () => bilan.calebasses.first);
-    final operations = etat.donnees.operations
-        .where((o) => o.calebasseId == id && !jour(o.date).isBefore(jour(bilan.cycle.debut)))
-        .toList();
+    final e = bilan.calebasses.where((x) => x.calebasse.id == id).firstOrNull;
+    if (e == null) return const SizedBox(height: 120);
+    final operations = [for (final o in etat.livre.entre(jour(bilan.cycle.debut), plusJours(bilan.aujourdhui, 1))) if (o.calebasseId == id || o.parts.containsKey(id)) o];
     return DraggableScrollableSheet(
       expand: false,
       initialChildSize: 0.72,
@@ -190,7 +206,7 @@ class _DetailCalebasse extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 20),
             child: Row(
               children: [
-                CalebasseLiquide(niveau: e.niveau, taille: 92, alerte: e.prevu > 0 && e.niveau < 0.15),
+                CalebasseLiquide(niveau: e.niveau, taille: 92, alerte: e.enAlerte),
                 const SizedBox(width: 16),
                 Expanded(
                   child: Column(
@@ -198,10 +214,10 @@ class _DetailCalebasse extends StatelessWidget {
                     children: [
                       Text(e.calebasse.nom, style: manrope(21, graisse: 780, couleur: p.texte)),
                       const SizedBox(height: 4),
-                      Text('${e.calebasse.genre.libelle} · prévu ${fcfa(e.prevu)}', style: manrope(13.5, couleur: p.texteDoux)),
+                      Text('${e.calebasse.genre.libelle} · prévu ${context.f(e.prevu)}', style: manrope(13.5, couleur: p.texteDoux)),
                       const SizedBox(height: 6),
                       Text(
-                        e.reste < 0 ? 'Dépassée de ${fcfa(-e.reste)}' : 'Reste ${fcfa(e.reste)}',
+                        e.reste < 0 ? 'Dépassée de ${context.f(-e.reste)}' : 'Reste ${context.f(e.reste)}',
                         style: fraunces(22, couleur: e.reste < 0 ? p.piment : p.texte),
                       ),
                     ],
@@ -237,7 +253,7 @@ class _DetailCalebasse extends StatelessWidget {
             child: Text(e.calebasse.genre.explication, style: manrope(13, couleur: p.texteDoux, hauteur: 1.4)),
           ),
           TitreSection(operations.isEmpty ? 'Aucune dépense ce mois-ci' : 'Ce mois-ci'),
-          for (final o in operations) LigneOperation(operation: o, calebasse: e.calebasse, avecDate: true),
+          for (final o in operations) LigneOperation(operation: o, avecDate: true, surAppui: () => ouvrirDetail(context, o.id)),
         ],
       ),
     );
@@ -247,56 +263,30 @@ class _DetailCalebasse extends StatelessWidget {
     final etat = PorteeBoucle.lire(context);
     final vers = await choisirCalebasse(context, titre: 'Mettre l’argent de ${source.calebasse.nom} dans…', sauf: source.calebasse.id);
     if (vers == null || !context.mounted) return;
-    final maximum = source.reste > 0 ? source.reste : null;
+    if (source.reste <= 0) return dire(context, 'Cette calebasse est vide : il n’y a rien à déplacer.');
     final montant = await demanderMontant(
       context,
       titre: 'Combien déplacer vers ${vers.nom} ?',
-      maximum: maximum,
+      maximum: source.reste,
       bouton: 'Déplacer',
     );
     if (montant == null) return;
     HapticFeedback.mediumImpact();
-    await etat.deplacer(de: source.calebasse.id, vers: vers.id, montant: montant);
+    if (context.mounted) await agir(context, () => etat.deplacer(de: source.calebasse.id, vers: vers.id, montant: montant));
   }
 }
 
-Future<Calebasse?> choisirCalebasse(BuildContext context, {required String titre, String? sauf}) {
-  final etat = PorteeBoucle.lire(context);
-  final liste = [for (final c in etat.donnees.calebasses) if (c.id != sauf) c]..sort((a, b) => a.ordre.compareTo(b.ordre));
-  return showModalBottomSheet<Calebasse>(
-    context: context,
-    isScrollControlled: true,
-    useSafeArea: true,
-    builder: (context) {
-      final p = context.palette;
-      return ListView(
-        shrinkWrap: true,
-        padding: const EdgeInsets.only(bottom: 20),
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 0, 20, 10),
-            child: Text(titre, style: manrope(18, graisse: 760, couleur: p.texte)),
-          ),
-          for (final c in liste)
-            ListTile(
-              leading: PastilleIcone(c.icone, taille: 38),
-              title: Text(c.nom, style: manrope(15.5, graisse: 650, couleur: p.texte)),
-              subtitle: Text(c.genre.libelle, style: manrope(12.5, couleur: p.texteDoux)),
-              onTap: () => Navigator.pop(context, c),
-            ),
-        ],
-      );
-    },
-  );
-}
+Future<Calebasse?> choisirCalebasse(BuildContext context, {required String titre, String? sauf}) => choisirDans<Calebasse>(
+      context,
+      titre: titre,
+      valeurs: [for (final c in PorteeBoucle.lire(context).calebassesActives) if (c.id != sauf) c],
+      libelle: (c) => c.nom,
+      icone: (c) => c.icone,
+      detail: (c) => c.genre.libelle,
+    );
 
 Future<void> modifierCalebasse(BuildContext context, Calebasse? existante) {
-  return showModalBottomSheet<void>(
-    context: context,
-    isScrollControlled: true,
-    useSafeArea: true,
-    builder: (_) => _EditeurCalebasse(existante: existante),
-  );
+  return ouvrirFeuille<void>(context, (_) => _EditeurCalebasse(existante: existante));
 }
 
 class _EditeurCalebasse extends StatefulWidget {
@@ -350,7 +340,7 @@ class _EditeurCalebasseState extends State<_EditeurCalebasse> {
                     label: Text(g.libelle),
                     selected: _genre == g,
                     showCheckmark: false,
-                    selectedColor: p.bissap,
+                    selectedColor: p.bissapPlein,
                     labelStyle: manrope(13.5, graisse: 650, couleur: _genre == g ? p.surBissap : p.texte),
                     onSelected: (_) => setState(() => _genre = g),
                   ),
@@ -360,37 +350,14 @@ class _EditeurCalebasseState extends State<_EditeurCalebasse> {
             const SizedBox(height: 14),
             Text('Icône', style: manrope(13, graisse: 650, couleur: p.texteDoux)),
             const SizedBox(height: 6),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                for (final e in iconesCalebasses.entries)
-                  Semantics(
-                    selected: e.key == _icone,
-                    button: true,
-                    label: 'Icône ${e.key}',
-                    child: InkResponse(
-                      onTap: () => setState(() => _icone = e.key),
-                      child: Container(
-                        width: 44,
-                        height: 44,
-                        decoration: BoxDecoration(
-                          color: e.key == _icone ? p.bissap : p.surfaceRelevee,
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                        child: Icon(e.value, color: e.key == _icone ? p.surBissap : p.texteDoux),
-                      ),
-                    ),
-                  ),
-              ],
-            ),
+            ChoixIcone(choisie: _icone, surChoix: (i) => setState(() => _icone = i)),
             const SizedBox(height: 14),
             ListTile(
               contentPadding: EdgeInsets.zero,
               title: Text('Montant prévu chaque mois', style: manrope(15, graisse: 650, couleur: p.texte)),
               trailing: Text(fcfa(_prevu), style: fraunces(19, couleur: p.texte)),
               onTap: () async {
-                final v = await demanderMontant(context, titre: 'Montant prévu', initial: _prevu);
+                final v = await demanderMontant(context, titre: 'Montant prévu', initial: _prevu, zeroPossible: true);
                 if (v != null) setState(() => _prevu = v);
               },
             ),
@@ -407,32 +374,26 @@ class _EditeurCalebasseState extends State<_EditeurCalebasse> {
                         prevu: _prevu,
                         ordre: widget.existante?.ordre ?? etat.donnees.calebasses.length,
                       );
-                      await etat.enregistrerCalebasse(c);
-                      if (context.mounted) Navigator.pop(context);
+                      if (await agir(context, () => etat.enregistrerCalebasse(c)) && context.mounted) Navigator.pop(context);
                     },
               child: const Text('Enregistrer'),
             ),
             if (widget.existante != null)
               TextButton(
                 onPressed: () async {
-                  final ok = await showDialog<bool>(
-                    context: context,
-                    builder: (context) => AlertDialog(
-                      title: Text('Retirer ${widget.existante!.nom} ?'),
-                      content: const Text('Ses dépenses restent dans l’historique, sans calebasse.'),
-                      actions: [
-                        TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Garder')),
-                        TextButton(onPressed: () => Navigator.pop(context, true), child: const Text('Retirer')),
-                      ],
-                    ),
+                  final nav = Navigator.of(context);
+                  final ok = await confirmer(
+                    context,
+                    titre: 'Retirer ${widget.existante!.nom} ?',
+                    texte: 'Ce qu’elle contient encore redevient de l’argent à répartir. Ses anciennes dépenses gardent son nom, et tu pourras la ressortir.',
+                    oui: 'Retirer',
+                    danger: true,
                   );
-                  if (ok == true) {
-                    await etat.retirerCalebasse(widget.existante!.id);
-                    if (context.mounted) {
-                      Navigator.of(context)
-                        ..pop()
-                        ..maybePop();
-                    }
+                  if (!ok || !context.mounted) return;
+                  if (await agir(context, () => etat.retirerCalebasse(widget.existante!.id))) {
+                    nav
+                      ..pop()
+                      ..maybePop();
                   }
                 },
                 child: Text('Retirer cette calebasse', style: TextStyle(color: p.piment)),

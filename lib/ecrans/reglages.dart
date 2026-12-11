@@ -1,16 +1,23 @@
-/// Les réglages : prénom, salaire, jour de paie, thème, et ce qu'on fait de ses données.
+/// Les réglages : le salaire, l'accueil, l'apparence, la sécurité, et ce qu'on fait de ses données.
 library;
 
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../composants/elements.dart';
+import '../composants/formulaire.dart';
 import '../domaine/format.dart';
 import '../domaine/modeles.dart';
+import '../donnees/fichiers.dart';
 import '../etat/boucle_etat.dart';
 import '../theme/theme.dart';
+import 'comptes.dart';
 import 'paie.dart';
-import 'saisie.dart';
+import 'rapports.dart';
+import 'sauvegarde.dart';
+import 'securite.dart';
+
+const versionDeBoucle = '1.1.0';
 
 class EcranReglages extends StatelessWidget {
   const EcranReglages({super.key});
@@ -18,151 +25,194 @@ class EcranReglages extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final etat = PorteeBoucle.de(context);
+    final verrou = Services.de(context).verrou;
     final r = etat.reglages;
     final p = context.palette;
-    if (r == null) return const SizedBox.shrink();
-    return CustomScrollView(
-      slivers: [
-        SliverSafeArea(
-          bottom: false,
-          sliver: SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(20, 18, 20, 0),
-              child: Text('Réglages', style: manrope(28, graisse: 800, couleur: p.texte, espacement: -0.6)),
-            ),
-          ),
-        ),
-        const SliverToBoxAdapter(child: TitreSection('Ton salaire')),
-        SliverList.list(children: [
-          _ligne(context, Icons.person_rounded, 'Prénom', r.prenom.isEmpty ? 'Non renseigné' : r.prenom, () async {
-            final controleur = TextEditingController(text: r.prenom);
-            final prenom = await showDialog<String>(
-              context: context,
-              builder: (context) => AlertDialog(
-                title: const Text('Ton prénom'),
-                content: TextField(controller: controleur, autofocus: true, textCapitalization: TextCapitalization.words),
-                actions: [
-                  TextButton(onPressed: () => Navigator.pop(context), child: const Text('Annuler')),
-                  TextButton(onPressed: () => Navigator.pop(context, controleur.text), child: const Text('Enregistrer')),
-                ],
-              ),
-            );
-            if (prenom != null) await etat.modifierReglages(r.copyWith(prenom: prenom.trim()));
+    if (r == null) return const Scaffold();
+    void pousser(Widget ecran) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => ecran));
+    Future<void> changer(Reglages n) => agir(context, () => etat.modifierReglages(n));
+    final sauvegarde = r.derniereSauvegarde;
+
+    return Scaffold(
+      appBar: AppBar(title: const Text('Réglages')),
+      body: ListView(
+        padding: const EdgeInsets.only(bottom: 40),
+        children: [
+          const TitreSection('Ton salaire'),
+          _Ligne(Icons.person_rounded, 'Prénom', r.prenom.isEmpty ? 'Non renseigné' : r.prenom, () async {
+            final prenom = await demanderTexte(context, titre: 'Ton prénom', initial: r.prenom);
+            if (prenom != null) await changer(r.copyWith(prenom: prenom.trim()));
           }),
-          _ligne(context, Icons.payments_rounded, 'Salaire net habituel', fcfa(r.salaireHabituel), () async {
+          _Ligne(Icons.payments_rounded, 'Salaire net habituel', etat.masque ? 'Caché' : fcfa(r.salaireHabituel), () async {
             final v = await demanderMontant(context, titre: 'Ton salaire net habituel', initial: r.salaireHabituel);
-            if (v != null) await etat.modifierReglages(r.copyWith(salaireHabituel: v));
+            if (v != null) await changer(r.copyWith(salaireHabituel: v));
           }),
-          _ligne(context, Icons.event_rounded, 'Jour de paie', 'Le ${r.jourDePaie} du mois', () async {
+          _Ligne(Icons.event_rounded, 'Jour de paie', 'Le ${r.jourDePaie} du mois', () async {
             final j = await choisirJourDePaie(context, r.jourDePaie);
-            if (j != null) await etat.modifierReglages(r.copyWith(jourDePaie: j));
+            if (j != null) await changer(r.copyWith(jourDePaie: j));
           }),
-          _ligne(context, Icons.savings_rounded, 'Déclarer une paie', 'Le salaire est tombé', () => ouvrirPaie(context)),
-        ]),
-        const SliverToBoxAdapter(child: TitreSection('Apparence')),
-        SliverToBoxAdapter(
-          child: Padding(
+          _Ligne(Icons.savings_rounded, 'Déclarer une paie', 'Le salaire est tombé', () => ouvrirPaie(context)),
+          _Ligne(Icons.account_balance_wallet_rounded, 'Mes comptes', etat.comptesActifs.map((c) => c.nom).join(', '), () => pousser(const EcranComptes())),
+          const TitreSection('Affichage'),
+          Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20),
-            child: SegmentedButton<ChoixTheme>(
-              segments: const [
-                ButtonSegment(
-                  value: ChoixTheme.systeme,
-                  label: Text('Auto'),
-                  tooltip: 'Comme le téléphone',
-                  icon: Icon(Icons.brightness_auto_rounded),
-                ),
-                ButtonSegment(value: ChoixTheme.clair, label: Text('Clair'), icon: Icon(Icons.light_mode_rounded)),
-                ButtonSegment(value: ChoixTheme.sombre, label: Text('Sombre'), icon: Icon(Icons.dark_mode_rounded)),
-              ],
-              selected: {r.theme},
-              showSelectedIcon: false,
-              onSelectionChanged: (s) => etat.modifierReglages(r.copyWith(theme: s.first)),
+            child: ChoixPuces<ChoixTheme>(valeurs: ChoixTheme.values, choisie: r.theme, libelle: (t) => t.libelle, surChoix: (t) => changer(r.copyWith(theme: t))),
+          ),
+          SwitchListTile(
+            contentPadding: const EdgeInsets.fromLTRB(20, 8, 20, 2),
+            secondary: Icon(Icons.visibility_off_rounded, color: p.texteDoux),
+            value: r.discret,
+            onChanged: (v) => changer(r.copyWith(discret: v)),
+            title: Text('Mode discret', style: manrope(15.5, graisse: 650, couleur: p.texte)),
+            subtitle: Text('Cache les montants tant que tu ne touches pas l’œil, en haut de « Mon mois ».', style: manrope(13, couleur: p.texteDoux)),
+          ),
+          _Ligne(Icons.dashboard_customize_rounded, 'Ranger « Mon mois »', 'Choisir et ordonner ce qui s’affiche', () => pousser(const _RangerAccueil())),
+          const TitreSection('Tes données'),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: const Bandeau(icone: Icons.wifi_off_rounded, texte: 'Tout reste sur ce téléphone, chiffré. Pas de compte, pas de serveur, pas de publicité.'),
+          ),
+          ListenableBuilder(
+            listenable: verrou,
+            builder: (context, _) => _Ligne(
+              Icons.lock_rounded,
+              'Sécurité',
+              !verrou.actif ? 'Aucun code demandé' : verrou.parBiometrie ? 'Code, empreinte ou visage' : 'Code demandé à l’ouverture',
+              () => ouvrirSecurite(context),
             ),
           ),
-        ),
-        const SliverToBoxAdapter(child: TitreSection('Tes données')),
-        SliverToBoxAdapter(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20),
-            child: Bandeau(
-              icone: Icons.lock_rounded,
-              texte: 'Tout reste sur ce téléphone : pas de compte, pas de serveur, pas de publicité.',
-            ),
+          _Ligne(
+            Icons.shield_moon_rounded,
+            'Sauvegarde',
+            sauvegarde == null ? 'Jamais faite' : 'La dernière : ${jourFamilier(sauvegarde, etat.maintenant).toLowerCase()}',
+            () => ouvrirSauvegarde(context),
           ),
-        ),
-        SliverList.list(children: [
-          _ligne(context, Icons.ios_share_rounded, 'Exporter', 'Copier mes données (JSON)', () async {
-            await Clipboard.setData(ClipboardData(text: etat.exporter()));
-            if (context.mounted) {
-              ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Données copiées : colle-les dans un message ou une note.')));
-            }
-          }),
-          _ligne(context, Icons.auto_stories_rounded, 'Voir l’exemple d’Awa', 'Remplace tes données par un mois d’exemple', () async {
-            if (await _confirmer(context, 'Charger l’exemple ?', 'Tes données actuelles seront remplacées par le mois d’Awa, une salariée fictive.')) {
-              await etat.chargerExemple();
-            }
-          }),
-          _ligne(context, Icons.delete_forever_rounded, 'Tout effacer', 'Recommencer depuis le début', () async {
-            if (await _confirmer(context, 'Tout effacer ?', 'Tes calebasses, tes dépenses et tes réglages seront effacés de ce téléphone. On ne peut pas revenir en arrière.')) {
-              await etat.toutEffacer();
-            }
-          }, danger: true),
-        ]),
-        const SliverToBoxAdapter(child: TitreSection('À propos')),
-        SliverToBoxAdapter(
-          child: Padding(
+          _Ligne(Icons.ios_share_rounded, 'Rapports et exports', 'PDF, Excel, CSV', () => ouvrirRapports(context)),
+          if (!etat.enVisite) ...[
+            _Ligne(Icons.auto_stories_rounded, 'Visiter l’exemple d’Awa', 'Tes données ne bougent pas', () {
+              Navigator.of(context).popUntil((r) => r.isFirst);
+              etat.visiter();
+            }),
+            _Ligne(Icons.delete_forever_rounded, 'Tout effacer', 'Recommencer depuis le début', () => _toutEffacer(context), danger: true),
+          ],
+          const TitreSection('À propos'),
+          Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20),
             child: Text(
-              'Boucle 1.0 · Ton salaire, jusqu’au bout du mois.\n'
-              'Polices Fraunces et Manrope (SIL Open Font License). Effets d’après Gooey Nav, Elastic Slider et Glass Surface '
-              'de React Bits (David Haz). Motifs inspirés des calebasses pyrogravées et du cauri.',
-              style: manrope(13, couleur: p.texteDoux, hauteur: 1.5),
+              'Boucle $versionDeBoucle. Ton salaire, jusqu’au bout du mois.\n\n'
+              'Boucle t’aide à compter. Elle ne calcule pas ton impôt et ne remplace pas ton bulletin de paie.\n\n'
+              'Motifs inspirés des calebasses pyrogravées et du cauri.',
+              style: manrope(13.5, couleur: p.texteDoux, hauteur: 1.5),
             ),
           ),
-        ),
-        const SliverToBoxAdapter(child: SizedBox(height: 130)),
-      ],
+          _Ligne(
+            Icons.favorite_rounded,
+            'Licences et crédits',
+            'Les polices, les effets et les outils utilisés',
+            () => showLicensePage(context: context, applicationName: 'Boucle', applicationVersion: versionDeBoucle),
+          ),
+        ],
+      ),
     );
   }
 
-  Widget _ligne(BuildContext context, IconData icone, String titre, String valeur, VoidCallback surAppui, {bool danger = false}) {
+  Future<void> _toutEffacer(BuildContext context) async {
+    final etat = PorteeBoucle.lire(context);
+    final verrou = Services.de(context).verrou;
+    final nav = Navigator.of(context);
+    final oui = await confirmer(
+      context,
+      titre: 'Tout effacer ?',
+      texte: 'Tes ${etat.donnees.operations.length} opérations, tes calebasses, tes fiches et tes reçus seront effacés de ce téléphone. '
+          'Sans sauvegarde, on ne peut pas revenir en arrière.',
+      oui: 'Tout effacer',
+      danger: true,
+    );
+    if (!oui || !context.mounted) return;
+    if (!await demanderCode(context, 'Ton code, pour tout effacer')) return;
+    nav.popUntil((r) => r.isFirst);
+    await etat.toutEffacer();
+    await verrou.retirer();
+  }
+}
+
+class _Ligne extends StatelessWidget {
+  const _Ligne(this.icone, this.titre, this.valeur, this.surAppui, {this.danger = false});
+
+  final IconData icone;
+  final String titre;
+  final String valeur;
+  final VoidCallback surAppui;
+  final bool danger;
+
+  @override
+  Widget build(BuildContext context) {
     final p = context.palette;
     return ListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 2),
       leading: Icon(icone, color: danger ? p.piment : p.texteDoux),
       title: Text(titre, style: manrope(15.5, graisse: 650, couleur: danger ? p.piment : p.texte)),
-      subtitle: Text(valeur, style: manrope(13, couleur: p.texteDoux)),
+      subtitle: Text(valeur, style: manrope(13, couleur: p.texteDoux), maxLines: 2, overflow: TextOverflow.ellipsis),
       trailing: Icon(Icons.chevron_right_rounded, color: p.texteDoux),
       onTap: surAppui,
     );
   }
+}
 
-  static Future<bool> _confirmer(BuildContext context, String titre, String texte) async =>
-      await showDialog<bool>(
-        context: context,
-        builder: (context) => AlertDialog(
-          title: Text(titre),
-          content: Text(texte),
-          actions: [
-            TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Annuler')),
-            TextButton(onPressed: () => Navigator.pop(context, true), child: const Text('Confirmer')),
-          ],
+/// Les blocs de « Mon mois », à cocher et à glisser. Le chiffre du jour reste toujours en tête.
+class _RangerAccueil extends StatelessWidget {
+  const _RangerAccueil();
+
+  @override
+  Widget build(BuildContext context) {
+    final etat = PorteeBoucle.de(context);
+    final p = context.palette;
+    final visibles = etat.reglages!.modules;
+    final tous = [...visibles, for (final m in ModuleAccueil.values) if (!visibles.contains(m)) m];
+    void garder(List<ModuleAccueil> modules) => agir(context, () => etat.modifierReglages(etat.reglages!.copyWith(modules: modules)));
+    return Scaffold(
+      appBar: AppBar(title: const Text('Ranger « Mon mois »')),
+      body: ReorderableListView(
+        buildDefaultDragHandles: false,
+        padding: const EdgeInsets.only(bottom: 40),
+        header: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 10),
+          child: Text('Le chiffre du jour reste toujours en haut. Le reste se range comme tu veux.', style: manrope(14, couleur: p.texteDoux, hauteur: 1.4)),
         ),
-      ) ??
-      false;
+        onReorderItem: (de, vers) {
+          final ordre = [...tous];
+          ordre.insert(vers, ordre.removeAt(de));
+          garder([for (final m in ordre) if (visibles.contains(m)) m]);
+        },
+        children: [
+          for (final (i, m) in tous.indexed)
+            CheckboxListTile(
+              key: ValueKey(m),
+              contentPadding: const EdgeInsets.fromLTRB(12, 2, 20, 2),
+              controlAffinity: ListTileControlAffinity.leading,
+              activeColor: p.bissapPlein,
+              value: visibles.contains(m),
+              onChanged: (v) => garder(v! ? [...visibles, m] : [for (final x in visibles) if (x != m) x]),
+              title: Text(m.libelle, style: manrope(15.5, graisse: 650, couleur: p.texte)),
+              secondary: ReorderableDragStartListener(
+                index: i,
+                child: SizedBox.square(dimension: 48, child: Icon(Icons.drag_handle_rounded, color: p.texteDoux, semanticLabel: 'Déplacer ${m.libelle}')),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
 }
 
 /// Une grille des jours du mois pour choisir le jour de paie.
-Future<int?> choisirJourDePaie(BuildContext context, int actuel) {
-  return showModalBottomSheet<int>(
-    context: context,
-    useSafeArea: true,
-    builder: (context) => Padding(
-      padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
-      child: GrilleJours(choisi: actuel, surChoix: (j) => Navigator.pop(context, j)),
-    ),
-  );
-}
+Future<int?> choisirJourDePaie(BuildContext context, int actuel) => ouvrirFeuille<int>(
+      context,
+      (context) => SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+        child: GrilleJours(choisi: actuel, surChoix: (j) => Navigator.pop(context, j)),
+      ),
+    );
 
 class GrilleJours extends StatelessWidget {
   const GrilleJours({super.key, required this.choisi, required this.surChoix});
@@ -190,7 +240,7 @@ class GrilleJours extends StatelessWidget {
                 button: true,
                 label: 'Le $j',
                 child: Material(
-                  color: j == choisi ? p.bissap : p.surfaceRelevee,
+                  color: j == choisi ? p.bissapPlein : p.surfaceRelevee,
                   borderRadius: BorderRadius.circular(14),
                   child: InkWell(
                     borderRadius: BorderRadius.circular(14),
@@ -199,7 +249,12 @@ class GrilleJours extends StatelessWidget {
                       surChoix(j);
                     },
                     child: ExcludeSemantics(
-                      child: Center(child: Text('$j', style: fraunces(18, graisse: 580, couleur: j == choisi ? p.surBissap : p.texte))),
+                      child: Center(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text('$j', style: fraunces(18, graisse: 580, couleur: j == choisi ? p.surBissap : p.texte)),
+                        ),
+                      ),
                     ),
                   ),
                 ),

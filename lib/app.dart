@@ -1,65 +1,159 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'composants/cauri.dart';
+import 'composants/formulaire.dart';
 import 'domaine/modeles.dart';
+import 'donnees/fichiers.dart';
 import 'ecrans/bienvenue.dart';
 import 'ecrans/coquille.dart';
+import 'ecrans/secours.dart';
+import 'ecrans/verrouillage.dart';
 import 'etat/boucle_etat.dart';
+import 'securite/verrou.dart';
 import 'theme/theme.dart';
 
-class BoucleApp extends StatelessWidget {
-  const BoucleApp({super.key, required this.etat});
+class BoucleApp extends StatefulWidget {
+  const BoucleApp({super.key, required this.etat, required this.verrou, required this.fichiers});
 
   final BoucleEtat etat;
+  final Verrou verrou;
+  final Fichiers fichiers;
+
+  @override
+  State<BoucleApp> createState() => _BoucleAppState();
+}
+
+/// S'inscrit auprès du système avant l'application elle-même : quand Boucle est fermée à clé,
+/// le bouton « Retour » ne doit rien dépiler derrière l'écran du code.
+class _BoucleAppState extends State<BoucleApp> with WidgetsBindingObserver {
+  final _navigateur = GlobalKey<NavigatorState>();
+  final _navigateurDuVerrou = GlobalKey<NavigatorState>();
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    widget.etat.alerte.addListener(_montrerAlerte);
+  }
+
+  @override
+  void dispose() {
+    widget.etat.alerte.removeListener(_montrerAlerte);
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  void _montrerAlerte() {
+    final message = widget.etat.alerte.value;
+    final context = _navigateur.currentState?.overlay?.context;
+    if (message == null || context == null) return;
+    widget.etat.alerte.value = null;
+    unawaited(dire(context, message, titre: 'Pas enregistré'));
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    switch (state) {
+      case AppLifecycleState.inactive:
+        widget.verrou.voiler();
+      case AppLifecycleState.hidden || AppLifecycleState.paused:
+        widget.verrou.sortir();
+        widget.etat.montrer(false);
+      case AppLifecycleState.resumed:
+        widget.verrou.revenir();
+        widget.etat.reveiller();
+      case AppLifecycleState.detached:
+    }
+  }
+
+  @override
+  Future<bool> didPopRoute() async {
+    if (!widget.verrou.ferme) return false;
+    final nav = _navigateurDuVerrou.currentState;
+    if (nav != null && nav.canPop()) {
+      nav.pop();
+    } else {
+      await SystemNavigator.pop();
+    }
+    return true;
+  }
 
   @override
   Widget build(BuildContext context) {
+    final etat = widget.etat;
     return PorteeBoucle(
       etat: etat,
-      child: ListenableBuilder(
-        listenable: etat,
-        builder: (context, _) {
-          final choix = etat.reglages?.theme ?? ChoixTheme.systeme;
-          return MaterialApp(
-            title: 'Boucle',
-            debugShowCheckedModeBanner: false,
-            locale: const Locale('fr'),
-            supportedLocales: const [Locale('fr')],
-            localizationsDelegates: GlobalMaterialLocalizations.delegates,
-            theme: construireTheme(Palette.clair),
-            darkTheme: construireTheme(Palette.nuit),
-            themeMode: switch (choix) {
-              ChoixTheme.clair => ThemeMode.light,
-              ChoixTheme.sombre => ThemeMode.dark,
-              ChoixTheme.systeme => ThemeMode.system,
-            },
-            builder: (context, enfant) {
-              final sombre = Theme.of(context).brightness == Brightness.dark;
-              return AnnotatedRegion<SystemUiOverlayStyle>(
-                value: (sombre ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark).copyWith(
-                  statusBarColor: Colors.transparent,
-                  systemNavigationBarColor: Colors.transparent,
-                  systemNavigationBarContrastEnforced: false,
-                ),
-                child: enfant!,
-              );
-            },
-            home: !etat.pret
-                ? const _Ouverture()
-                : etat.configure
-                    ? const Coquille()
-                    : const Bienvenue(),
-          );
-        },
+      child: Services(
+        verrou: widget.verrou,
+        fichiers: widget.fichiers,
+        child: ListenableBuilder(
+          listenable: etat,
+          builder: (context, _) {
+            final choix = etat.reglages?.theme ?? ChoixTheme.systeme;
+            return MaterialApp(
+              title: 'Boucle',
+              navigatorKey: _navigateur,
+              debugShowCheckedModeBanner: false,
+              locale: const Locale('fr'),
+              supportedLocales: const [Locale('fr')],
+              localizationsDelegates: GlobalMaterialLocalizations.delegates,
+              theme: construireTheme(Palette.clair),
+              darkTheme: construireTheme(choix == ChoixTheme.noir ? Palette.noir : Palette.nuit),
+              themeMode: switch (choix) {
+                ChoixTheme.clair => ThemeMode.light,
+                ChoixTheme.sombre || ChoixTheme.noir => ThemeMode.dark,
+                ChoixTheme.systeme => ThemeMode.system,
+              },
+              builder: (context, enfant) {
+                final sombre = Theme.of(context).brightness == Brightness.dark;
+                return AnnotatedRegion<SystemUiOverlayStyle>(
+                  value: (sombre ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark).copyWith(
+                    statusBarColor: Colors.transparent,
+                    systemNavigationBarColor: Colors.transparent,
+                    systemNavigationBarContrastEnforced: false,
+                  ),
+                  child: _SousVerrou(verrou: widget.verrou, navigateur: _navigateurDuVerrou, enfant: enfant!),
+                );
+              },
+              home: etat.panne != null
+                  ? const EcranSecours()
+                  : !etat.pret
+                      ? const Voile()
+                      : etat.configure
+                          ? Coquille(key: ValueKey(etat.enVisite))
+                          : const Bienvenue(),
+            );
+          },
+        ),
       ),
     );
   }
 }
 
-class _Ouverture extends StatelessWidget {
-  const _Ouverture();
+/// Fermée à clé, l'application garde sa place mais ne se dessine plus, ne se lit plus et ne se touche plus.
+class _SousVerrou extends StatelessWidget {
+  const _SousVerrou({required this.verrou, required this.navigateur, required this.enfant});
+
+  final Verrou verrou;
+  final GlobalKey<NavigatorState> navigateur;
+  final Widget enfant;
 
   @override
-  Widget build(BuildContext context) => Scaffold(body: Center(child: Cauri(taille: 44)));
+  Widget build(BuildContext context) => ListenableBuilder(
+        listenable: verrou,
+        builder: (context, _) => Stack(
+          fit: StackFit.expand,
+          children: [
+            Offstage(offstage: verrou.ferme, child: ExcludeFocus(excluding: verrou.ferme, child: TickerMode(enabled: !verrou.ferme, child: enfant))),
+            if (verrou.ferme)
+              // Son propre navigateur : ses fenêtres de confirmation restent au-dessus de l'application fermée.
+              HeroControllerScope.none(
+                child: Navigator(key: navigateur, onGenerateRoute: (_) => MaterialPageRoute<void>(builder: (_) => EcranVerrou(verrou: verrou))),
+              ),
+            if (verrou.couvert) const Voile(),
+          ],
+        ),
+      );
 }

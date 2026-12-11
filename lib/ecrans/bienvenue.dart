@@ -9,14 +9,16 @@ import '../composants/calebasse_liquide.dart';
 import '../composants/cauri.dart';
 import '../composants/clavier.dart';
 import '../composants/elements.dart';
+import '../composants/formulaire.dart';
 import '../composants/montant.dart';
 import '../domaine/calculs.dart';
 import '../domaine/depart.dart';
 import '../domaine/format.dart';
+import '../domaine/modeles.dart';
 import '../etat/boucle_etat.dart';
 import '../theme/theme.dart';
 import 'reglages.dart';
-import 'saisie.dart';
+import 'sauvegarde.dart';
 
 class Bienvenue extends StatefulWidget {
   const Bienvenue({super.key});
@@ -31,6 +33,7 @@ class _BienvenueState extends State<Bienvenue> {
   int _page = 0;
   int _salaire = 0;
   int _jour = 28;
+  TypeCompte _compte = TypeCompte.especes;
 
   /// Ce qui reste de la dernière paie, si l'on commence entre deux paies (null : l'estimation).
   int? _reste;
@@ -76,6 +79,7 @@ class _BienvenueState extends State<Bienvenue> {
       prenom: _prenom.text,
       calebasses: [for (final c in retenues) c.copyWith(prevu: montants[c.id])],
       resteAujourdhui: _entreDeuxPaies ? _resteDeDepart : null,
+      compte: _compte,
     );
   }
 
@@ -196,9 +200,12 @@ class _BienvenueState extends State<Bienvenue> {
       bas: [
         FilledButton(onPressed: _suivant, child: const Text('Commencer')),
         const SizedBox(height: 8),
-        TextButton(
-          onPressed: () => PorteeBoucle.lire(context).chargerExemple(),
-          child: const Text('Voir avec l’exemple d’Awa'),
+        Wrap(
+          alignment: WrapAlignment.center,
+          children: [
+            TextButton(onPressed: () => PorteeBoucle.lire(context).visiter(), child: const Text('Voir avec l’exemple d’Awa')),
+            TextButton(onPressed: () => restaurer(context), child: const Text('J’ai une sauvegarde')),
+          ],
         ),
       ],
     );
@@ -252,6 +259,15 @@ class _BienvenueState extends State<Bienvenue> {
             _jour = j;
             _reste = null;
           }),
+        ),
+        const SizedBox(height: 6),
+        const EtiquetteChamp('Où arrive-t-il ?'),
+        ChoixPuces<TypeCompte>(
+          valeurs: [for (final t in TypeCompte.values) if (t != TypeCompte.epargne) t],
+          choisie: _compte,
+          libelle: (t) => t.libelle,
+          icone: (t) => t.icone,
+          surChoix: (t) => setState(() => _compte = t),
         ),
         if (_entreDeuxPaies) ...[
           const SizedBox(height: 18),
@@ -328,7 +344,7 @@ class _BienvenueState extends State<Bienvenue> {
                     style: manrope(12.5, couleur: p.texteDoux),
                   ),
                   controlAffinity: ListTileControlAffinity.trailing,
-                  activeColor: p.bissap,
+                  activeColor: p.bissapPlein,
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                 ),
             ],
