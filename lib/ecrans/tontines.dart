@@ -38,7 +38,7 @@ class EcranTontines extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(bottom: 16),
               child: Text(
-                'Boucle suit ta place dans le cercle : ce que tu as mis, les cotisations qui arrivent et le jour de ta cagnotte. Les autres membres n’y figurent pas.',
+                'Boucle suit ta place dans le cercle\u00A0: ce que tu as mis, les cotisations qui arrivent et le jour de ta cagnotte. Les autres membres n’y figurent pas.',
                 style: manrope(14.5, couleur: p.texteDoux, hauteur: 1.45),
               ),
             ),
@@ -106,7 +106,7 @@ String _phraseDuTour(SuiviTontine s, DateTime maintenant) {
   final jours = ecartJours(maintenant, s.monTour);
   if (jours < 0) return 'Ton tour était le ${dateCourte(s.monTour)}.';
   if (jours == 0) return 'C’est ton tour aujourd’hui.';
-  return 'Ton tour : le ${s.monTour.year == maintenant.year ? dateCourte(s.monTour) : dateAvecAnnee(s.monTour)}.';
+  return 'Ton tour\u00A0: le ${s.monTour.year == maintenant.year ? dateCourte(s.monTour) : dateAvecAnnee(s.monTour)}.';
 }
 
 void _ouvrirDetail(BuildContext context, String id) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => _DetailTontine(id)));
@@ -216,11 +216,11 @@ class _DetailTontine extends StatelessWidget {
       case 'recommencer':
         await ouvrirFeuille<void>(context, (_) => _FormulaireTontine(modele: t));
       case 'clore':
-        if (t.close || await confirmer(context, titre: 'Clore « ${t.nom} » ?', texte: 'Plus de rappels. Ce que tu as mis et reçu reste dans l’histoire.', oui: 'Clore')) {
+        if (t.close || await confirmer(context, titre: 'Clore «\u00A0${t.nom}\u00A0»\u00A0?', texte: 'Plus de rappels. Ce que tu as mis et reçu reste dans l’histoire.', oui: 'Clore')) {
           if (context.mounted) await agir(context, () => etat.enregistrerTontine(t.copyWith(close: !t.close)));
         }
       case 'supprimer':
-        if (await confirmer(context, titre: 'Supprimer « ${t.nom} » ?', texte: 'La tontine disparaît de Boucle.', oui: 'Supprimer', danger: true) &&
+        if (await confirmer(context, titre: 'Supprimer «\u00A0${t.nom}\u00A0»\u00A0?', texte: 'La tontine disparaît de Boucle.', oui: 'Supprimer', danger: true) &&
             context.mounted &&
             await agir(context, () => etat.supprimerTontine(t.id))) {
           nav.pop();
@@ -306,7 +306,7 @@ class _FormulaireTontineState extends State<_FormulaireTontine> {
       titre: widget.existante ? 'Modifier la tontine' : 'Nouvelle tontine',
       sousTitre: _cotisation == 0
           ? null
-          : 'Ta cagnotte : ${fcfa(_cotisation * _parts)}, le ${dateAvecAnnee(dateDuTour(_debut, _rythme, _monTour - 1))}. Dernier tour le ${dateAvecAnnee(fin)}.',
+          : 'Ta cagnotte\u00A0: ${fcfa(_cotisation * _parts)}, le ${dateAvecAnnee(dateDuTour(_debut, _rythme, _monTour - 1))}. Dernier tour le ${dateAvecAnnee(fin)}.',
       bouton: 'Enregistrer',
       surValider: _cotisation <= 0 || _nom.text.trim().isEmpty
           ? null

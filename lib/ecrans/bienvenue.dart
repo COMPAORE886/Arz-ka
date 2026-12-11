@@ -261,7 +261,7 @@ class _BienvenueState extends State<Bienvenue> {
           }),
         ),
         const SizedBox(height: 6),
-        const EtiquetteChamp('Où arrive-t-il ?'),
+        const EtiquetteChamp('Où arrive-t-il\u00A0?'),
         ChoixPuces<TypeCompte>(
           valeurs: [for (final t in TypeCompte.values) if (t != TypeCompte.epargne) t],
           choisie: _compte,

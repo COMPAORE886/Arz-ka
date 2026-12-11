@@ -54,7 +54,7 @@ String _normaliser(String secret) {
 /// Null si le mot de passe convient, sinon ce qui lui manque.
 String? defautDuMotDePasse(String secret) {
   final s = secret.trim();
-  if (s.length < 10) return 'Au moins 10 signes : une phrase courte, c’est facile à retenir.';
+  if (s.length < 10) return 'Au moins 10 signes\u00A0: une phrase courte, c’est facile à retenir.';
   if (s.split('').toSet().length < 5) return 'Trop de signes répétés.';
   return null;
 }

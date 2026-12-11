@@ -263,7 +263,7 @@ class _DetailCalebasse extends StatelessWidget {
     final etat = PorteeBoucle.lire(context);
     final vers = await choisirCalebasse(context, titre: 'Mettre l’argent de ${source.calebasse.nom} dans…', sauf: source.calebasse.id);
     if (vers == null || !context.mounted) return;
-    if (source.reste <= 0) return dire(context, 'Cette calebasse est vide : il n’y a rien à déplacer.');
+    if (source.reste <= 0) return dire(context, 'Cette calebasse est vide\u00A0: il n’y a rien à déplacer.');
     final montant = await demanderMontant(
       context,
       titre: 'Combien déplacer vers ${vers.nom} ?',
@@ -384,7 +384,7 @@ class _EditeurCalebasseState extends State<_EditeurCalebasse> {
                   final nav = Navigator.of(context);
                   final ok = await confirmer(
                     context,
-                    titre: 'Retirer ${widget.existante!.nom} ?',
+                    titre: 'Retirer ${widget.existante!.nom}\u00A0?',
                     texte: 'Ce qu’elle contient encore redevient de l’argent à répartir. Ses anciennes dépenses gardent son nom, et tu pourras la ressortir.',
                     oui: 'Retirer',
                     danger: true,

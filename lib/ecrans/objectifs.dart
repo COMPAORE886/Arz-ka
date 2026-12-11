@@ -35,7 +35,7 @@ class EcranObjectifs extends StatelessWidget {
         children: [
           Text(
             etat.livre.alloue == 0
-                ? 'Réserver, c’est mettre une étiquette sur ton argent : il ne change pas de compte, mais tu sais qu’il est promis.'
+                ? 'Réserver, c’est mettre une étiquette sur ton argent\u00A0: il ne change pas de compte, mais tu sais qu’il est promis.'
                 : '${context.f(etat.livre.alloue)} sont réservés. Il te reste ${context.f(libre)} sans étiquette.',
             style: manrope(15, couleur: p.texteDoux, hauteur: 1.45),
           ),
@@ -128,7 +128,7 @@ class _CarteObjectif extends StatelessWidget {
     final effort = s.effortMensuel(etat.maintenant);
     final v = await demanderMontant(
       context,
-      titre: sens > 0 ? 'Réserver pour « ${objectif.nom} »' : 'Reprendre de « ${objectif.nom} »',
+      titre: sens > 0 ? 'Réserver pour «\u00A0${objectif.nom}\u00A0»' : 'Reprendre de «\u00A0${objectif.nom}\u00A0»',
       initial: sens > 0 ? (effort ?? 0) : 0,
       maximum: sens < 0 ? s.alloue : null,
       bouton: sens > 0 ? 'Réserver' : 'Reprendre',
@@ -184,7 +184,7 @@ class _FormulaireObjectifState extends State<_FormulaireObjectif> {
             },
       retirer: _o == null ? null : 'Supprimer cet objectif',
       surRetirer: () async {
-        if (await confirmer(context, titre: 'Supprimer « ${_o!.nom} » ?', texte: 'L’argent réservé redevient libre. Il n’a jamais quitté tes comptes.', oui: 'Supprimer', danger: true) &&
+        if (await confirmer(context, titre: 'Supprimer «\u00A0${_o!.nom}\u00A0»\u00A0?', texte: 'L’argent réservé redevient libre. Il n’a jamais quitté tes comptes.', oui: 'Supprimer', danger: true) &&
             context.mounted &&
             await agir(context, () => etat.supprimerObjectif(_o.id))) {
           nav.pop();
@@ -195,11 +195,11 @@ class _FormulaireObjectifState extends State<_FormulaireObjectif> {
           controller: _nom,
           onChanged: (_) => setState(() {}),
           textCapitalization: TextCapitalization.sentences,
-          decoration: const InputDecoration(labelText: 'Pour quoi ?', hintText: 'Une moto, un terrain, un voyage…'),
+          decoration: const InputDecoration(labelText: 'Pour quoi\u00A0?', hintText: 'Une moto, un terrain, un voyage…'),
         ),
         LigneChamp(
           icone: Icons.flag_rounded,
-          titre: 'Combien ?',
+          titre: 'Combien\u00A0?',
           valeur: fcfa(_cible),
           montant: true,
           surAppui: () async {
@@ -209,7 +209,7 @@ class _FormulaireObjectifState extends State<_FormulaireObjectif> {
         ),
         LigneChamp(
           icone: Icons.event_rounded,
-          titre: 'Pour quand ?',
+          titre: 'Pour quand\u00A0?',
           valeur: _pour == null ? 'Pas de date' : dateAvecAnnee(_pour!),
           surAppui: () async {
             if (_pour != null) return setState(() => _pour = null);

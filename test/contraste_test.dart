@@ -23,6 +23,9 @@ void main() {
             if (contraste(t.value, f.value) < 4.5) '${t.key} sur ${f.key} : ${contraste(t.value, f.value).toStringAsFixed(2)}',
         if (contraste(p.surBissap, p.bissapPlein) < 4.5) 'texte sur bissap : ${contraste(p.surBissap, p.bissapPlein).toStringAsFixed(2)}',
         if (contraste(construireTheme(p).colorScheme.onError, p.piment) < 4.5) 'texte sur piment',
+        if (construireTheme(p).snackBarTheme case final b)
+          for (final (c, n) in [(b.contentTextStyle!.color!, 'message'), (b.actionTextColor!, '« Annuler »')])
+            if (contraste(c, b.backgroundColor!) < 4.5) '$n du bandeau : ${contraste(c, b.backgroundColor!).toStringAsFixed(2)}',
         for (final f in [p.fond, p.surface])
           if (contraste(p.bissapPlein, f) < 3) 'bouton sur son fond : ${contraste(p.bissapPlein, f).toStringAsFixed(2)}',
         for (final f in fonds.entries)

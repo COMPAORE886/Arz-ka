@@ -143,7 +143,7 @@ class BarresParMois extends StatelessWidget {
       nombre: etiquettes.length,
       choisi: choisi,
       surChoix: surChoix,
-      description: 'Barres : revenus et dépenses sur ${etiquettes.length} périodes. Les chiffres sont dans le tableau.',
+      description: 'Barres\u00A0: revenus et dépenses sur ${etiquettes.length} périodes. Les chiffres sont dans le tableau.',
       rang: (o, s) => ((o.dx - _PeintreBarres.gauche) / ((s.width - _PeintreBarres.gauche) / etiquettes.length)).floor(),
       peindre: (t, e) => _PeintreBarres(context.palette, t, e, etiquettes, entrees, sorties, choisi, masque),
     );
@@ -224,7 +224,7 @@ class LigneArgent extends StatelessWidget {
       surChoix: surChoix,
       description: points.isEmpty
           ? titre
-          : '$titre : de ${context.dit(points.first.valeur)} en ${moisEtAnnee(points.first.date)} à ${context.dit(points.last.valeur)} en ${moisEtAnnee(points.last.date)}.',
+          : '$titre\u00A0: de ${context.dit(points.first.valeur)} en ${moisEtAnnee(points.first.date)} à ${context.dit(points.last.valeur)} en ${moisEtAnnee(points.last.date)}.',
       rang: (o, s) => points.length < 2 ? 0 : ((o.dx - _PeintreLigne.gauche) / ((s.width - _PeintreLigne.gauche - _PeintreLigne.droite) / (points.length - 1))).round().clamp(0, points.length - 1),
       peindre: (t, e) => _PeintreLigne(context.palette, t, e, points, choisi, masque),
     );
@@ -442,7 +442,7 @@ class RiviereSalaire extends StatelessWidget {
       nombre: bras.length,
       choisi: choisi,
       surChoix: surChoix,
-      description: 'Où va l’argent : ${[for (final b in bras) '${b.nom} ${total == 0 ? 0 : (b.valeur * 100 / total).round()} pour cent'].join(', ')}.',
+      description: 'Où va l’argent\u00A0: ${[for (final b in bras) '${b.nom} ${total == 0 ? 0 : (b.valeur * 100 / total).round()} pour cent'].join(', ')}.',
       rang: (o, s) {
         final rangs = _PeintreRiviere.disposer(bras, s.height);
         // La ligne de texte fait partie de la cible : un bras fin se touche quand même.
@@ -575,7 +575,7 @@ class Cascade extends StatelessWidget {
       children: [
         for (final (i, m) in marches.indexed)
           Semantics(
-            label: '${m.nom} : ${m.valeur < 0 ? 'moins ' : ''}${context.dit(m.valeur.abs())}',
+            label: '${m.nom}\u00A0: ${m.valeur < 0 ? 'moins ' : ''}${context.dit(m.valeur.abs())}',
             excludeSemantics: true,
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 5),

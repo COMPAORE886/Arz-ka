@@ -58,7 +58,7 @@ class EcranAVenir extends StatelessWidget {
           if (tout.isEmpty)
             const Padding(
               padding: EdgeInsets.only(top: 14),
-              child: Vide('Ajoute ce qui revient : facture, abonnement, frais d’école. Boucle te le rappelle ici et attend ta confirmation.'),
+              child: Vide('Ajoute ce qui revient\u00A0: facture, abonnement, frais d’école. Boucle te le rappelle ici et attend ta confirmation.'),
             ),
           for (final g in groupes.entries) ...[
             TitreSection(g.key),
@@ -177,7 +177,7 @@ class _ConfirmationState extends State<_Confirmation> {
     final nav = Navigator.of(context);
     return FeuilleFormulaire(
       titre: _a.libelle,
-      sousTitre: 'Attendu : ${jourFamilier(_a.date, _etat.maintenant).toLowerCase()}. Confirme, et Boucle le note à la date d’aujourd’hui.',
+      sousTitre: 'Attendu\u00A0: ${jourFamilier(_a.date, _etat.maintenant).toLowerCase()}. Confirme, et Boucle le note à la date d’aujourd’hui.',
       bouton: _a.entrant ? 'J’ai reçu ${fcfa(_montant)}' : 'J’ai payé ${fcfa(_montant)}',
       surValider: () async {
         HapticFeedback.mediumImpact();
@@ -249,7 +249,7 @@ class _FormulaireEcheanceState extends State<_FormulaireEcheance> {
     final nav = Navigator.of(context);
     return FeuilleFormulaire(
       titre: _e == null ? 'Nouvelle échéance' : 'Modifier ${_e.libelle}',
-      sousTitre: _e == null ? 'Elle attendra ta confirmation à chaque date : rien ne part tout seul.' : null,
+      sousTitre: _e == null ? 'Elle attendra ta confirmation à chaque date\u00A0: rien ne part tout seul.' : null,
       bouton: 'Enregistrer',
       surValider: _montant <= 0 || _libelle.text.trim().isEmpty
           ? null
@@ -284,7 +284,7 @@ class _FormulaireEcheanceState extends State<_FormulaireEcheance> {
           controller: _libelle,
           onChanged: (_) => setState(() {}),
           textCapitalization: TextCapitalization.sentences,
-          decoration: const InputDecoration(labelText: 'Quoi ?', hintText: 'Facture d’eau, Canal+, frais d’école…'),
+          decoration: const InputDecoration(labelText: 'Quoi\u00A0?', hintText: 'Facture d’eau, Canal+, frais d’école…'),
         ),
         LigneChamp(
           icone: Icons.payments_rounded,
@@ -296,7 +296,7 @@ class _FormulaireEcheanceState extends State<_FormulaireEcheance> {
             if (v != null) setState(() => _montant = v);
           },
         ),
-        const EtiquetteChamp('À quel rythme ?'),
+        const EtiquetteChamp('À quel rythme\u00A0?'),
         ChoixPuces<Rythme>(valeurs: Rythme.values, choisie: _rythme, libelle: (r) => r.libelle, surChoix: (r) => setState(() => _rythme = r)),
         LigneChamp(
           icone: Icons.event_rounded,
@@ -320,7 +320,7 @@ class _FormulaireEcheanceState extends State<_FormulaireEcheance> {
             },
           ),
         if (!_revenu) ...[
-          const EtiquetteChamp('Dans quelle calebasse ?'),
+          const EtiquetteChamp('Dans quelle calebasse\u00A0?'),
           ChoixPuces<Calebasse>(
             valeurs: [for (final c in _etat.calebassesActives) if (c.genre != Genre.epargne) c],
             choisie: _etat.calebasse(_calebasse),

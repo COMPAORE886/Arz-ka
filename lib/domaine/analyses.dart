@@ -211,7 +211,7 @@ List<Observation> observer(Donnees d, Duree duree, DateTime maintenant) {
       if (v != null && v.abs() < 1000) continue;
       liste.add(Observation(
         b > a ? Ton.info : Ton.bien,
-        v == null ? '$nom : ${fcfa(b)}, rien la fois d’avant' : '$nom : ${pourcentSigne(v)}',
+        v == null ? '$nom\u00A0: ${fcfa(b)}, rien la fois d’avant' : '$nom\u00A0: ${pourcentSigne(v)}',
         '${fcfa(b)} ${vecue.libelle}, contre ${fcfa(a)} ${avant.libelle}.',
         calebasseId: id,
       ));
@@ -224,7 +224,7 @@ List<Observation> observer(Donnees d, Duree duree, DateTime maintenant) {
     liste.insert(
       0,
       Observation(Ton.attention, 'Le quotidien pourrait être vide le ${dateCourte(manque)}',
-          'Au rythme de ${fcfa(bilan.moyenne7Jours!.round())} par jour sur les 7 derniers jours ; il reste ${fcfa(bilan.resteQuotidien)} et la paie est le ${dateCourte(bilan.prochainePaie)}.'),
+          'Au rythme de ${fcfa(bilan.moyenne7Jours!.round())} par jour sur les 7 derniers jours\u00A0; il reste ${fcfa(bilan.resteQuotidien)} et la paie est le ${dateCourte(bilan.prochainePaie)}.'),
     );
   }
 
@@ -236,14 +236,14 @@ List<Observation> observer(Donnees d, Duree duree, DateTime maintenant) {
   }
 
   if (ici.frais >= 500) {
-    liste.add(Observation(Ton.info, 'Les frais de transfert : ${fcfa(ici.frais)}', 'Total des frais notés ${vecue.libelle}.'));
+    liste.add(Observation(Ton.info, 'Les frais de transfert\u00A0: ${fcfa(ici.frais)}', 'Total des frais notés ${vecue.libelle}.'));
   }
 
   final complets = [for (final m in Synthese(d, Periode.de(Duree.an, d, maintenant), maintenant).parMois) if (_complet(m.mois, ici.premiereDonnee, maintenant)) m];
   if (complets.length >= 3) {
     final tri = [...complets]..sort((a, b) => a.depenses.compareTo(b.depenses));
     if (tri.last.depenses > tri.first.depenses) {
-      liste.add(Observation(Ton.info, 'Ton mois le plus cher : ${moisEtAnnee(tri.last.mois)}',
+      liste.add(Observation(Ton.info, 'Ton mois le plus cher\u00A0: ${moisEtAnnee(tri.last.mois)}',
           '${fcfa(tri.last.depenses)} de dépenses, contre ${fcfa(tri.first.depenses)} en ${moisEtAnnee(tri.first.mois)}, le plus léger. Sur ${complets.length} mois complets.'));
     }
   }
@@ -255,8 +255,8 @@ List<Observation> observer(Donnees d, Duree duree, DateTime maintenant) {
     final suivi = SuiviObjectif(o, livre);
     final m = suivi.moisRestants(maintenant);
     if (suivi.atteint || m == null) continue;
-    liste.add(Observation(Ton.bien, '« ${o.nom} » dans $m mois environ',
-        'À ${fcfa(suivi.rythme(maintenant)!)} par mois, ta moyenne des trois derniers mois ; il manque ${fcfa(suivi.reste)}.'));
+    liste.add(Observation(Ton.bien, '«\u00A0${o.nom}\u00A0» dans $m mois environ',
+        'À ${fcfa(suivi.rythme(maintenant)!)} par mois, ta moyenne des trois derniers mois\u00A0; il manque ${fcfa(suivi.reste)}.'));
   }
 
   final paies = [...d.fiches]..sort((a, b) => a.mois.compareTo(b.mois));
@@ -267,7 +267,7 @@ List<Observation> observer(Donnees d, Duree duree, DateTime maintenant) {
       final net = SuiviFiche(ancienne, livre).net;
       final v = variation(net, derniere.net);
       if (v != null && v != 0) {
-        liste.add(Observation(v > 0 ? Ton.bien : Ton.attention, 'Ton salaire net : ${pourcentSigne(v)} en un an',
+        liste.add(Observation(v > 0 ? Ton.bien : Ton.attention, 'Ton salaire net\u00A0: ${pourcentSigne(v)} en un an',
             '${fcfa(derniere.net)} en ${moisEtAnnee(paies.last.mois)}, contre ${fcfa(net)} en ${moisEtAnnee(ancienne.mois)}.'));
       }
     }

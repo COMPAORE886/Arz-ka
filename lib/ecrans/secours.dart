@@ -28,7 +28,7 @@ class EcranSecours extends StatelessWidget {
                 Text('Tes données ne s’ouvrent pas', textAlign: TextAlign.center, style: manrope(25, graisse: 800, couleur: p.texte, espacement: -0.4)),
                 const SizedBox(height: 10),
                 Text(
-                  'Le fichier est toujours sur ton téléphone, et Boucle n’y a pas touché. Réessaie d’abord : il suffit parfois de redémarrer le téléphone.',
+                  'Le fichier est toujours sur ton téléphone, et Boucle n’y a pas touché. Réessaie d’abord\u00A0: il suffit parfois de redémarrer le téléphone.',
                   textAlign: TextAlign.center,
                   style: manrope(15, couleur: p.texte, hauteur: 1.5),
                 ),
@@ -41,7 +41,7 @@ class EcranSecours extends StatelessWidget {
                   onPressed: () async {
                     final oui = await confirmer(
                       context,
-                      titre: 'Continuer avec une base vide ?',
+                      titre: 'Continuer avec une base vide\u00A0?',
                       texte: 'L’ancien fichier est mis de côté, sans être effacé. Tu pourras ensuite ouvrir ta dernière sauvegarde, ou tout recommencer.',
                       oui: 'Continuer',
                     );

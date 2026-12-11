@@ -51,7 +51,7 @@ class _EcranFichesState extends State<EcranFiches> {
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 4, 20, 16),
               child: Text(
-                'Recopie ton bulletin une seule fois : salaire de base, indemnités, retenues. Chaque mois, Boucle prépare la fiche suivante et te dit si le compte y est. Boucle ne calcule pas l’impôt à ta place.',
+                'Recopie ton bulletin une seule fois\u00A0: salaire de base, indemnités, retenues. Chaque mois, Boucle prépare la fiche suivante et te dit si le compte y est. Boucle ne calcule pas l’impôt à ta place.',
                 style: manrope(14.5, couleur: p.texteDoux, hauteur: 1.45),
               ),
             ),
@@ -66,7 +66,7 @@ class _EcranFichesState extends State<EcranFiches> {
                     Padding(
                       padding: const EdgeInsets.only(left: 8),
                       child: Text(
-                        point == null ? 'Ton net, mois après mois' : '${majuscule(moisEtAnnee(point.date))} : ${context.f(point.valeur)}',
+                        point == null ? 'Ton net, mois après mois' : '${majuscule(moisEtAnnee(point.date))}\u00A0: ${context.f(point.valeur)}',
                         style: manrope(14, graisse: 680, couleur: p.texte),
                       ),
                     ),
@@ -83,7 +83,7 @@ class _EcranFichesState extends State<EcranFiches> {
               contentPadding: const EdgeInsets.symmetric(horizontal: 20),
               leading: const PastilleIcone('portefeuille'),
               title: Text(m.employeur, style: manrope(15.5, graisse: 650, couleur: p.texte)),
-              subtitle: Text(m.actif ? 'Net habituel : ${context.f(CalculPaie(m.rubriques).net)}' : 'Terminé', style: manrope(13, couleur: p.texteDoux)),
+              subtitle: Text(m.actif ? 'Net habituel\u00A0: ${context.f(CalculPaie(m.rubriques).net)}' : 'Terminé', style: manrope(13, couleur: p.texteDoux)),
               trailing: Icon(Icons.chevron_right_rounded, color: p.texteDoux),
               onTap: () => _ouvrir(context, (_) => EditeurPaie(modele: m)),
             ),
@@ -195,14 +195,14 @@ class _DetailFiche extends StatelessWidget {
                     surAction: () => ouvrirPaie(context, ficheId: f.id),
                   )
                 else
-                  Text(f.soldee ? 'Close : tu n’attends plus rien pour ce mois.' : 'Le compte y est.', style: manrope(14.5, graisse: 650, couleur: f.soldee ? p.texteDoux : p.nere)),
+                  Text(f.soldee ? 'Close\u00A0: tu n’attends plus rien pour ce mois.' : 'Le compte y est.', style: manrope(14.5, graisse: 650, couleur: f.soldee ? p.texteDoux : p.nere)),
                 if (s.ecartDeclare != null && s.ecartDeclare != 0)
                   Padding(
                     padding: const EdgeInsets.only(top: 10),
                     child: Bandeau(
                       icone: Icons.calculate_rounded,
                       alerte: true,
-                      texte: 'Le bulletin dit ${context.f(f.netDeclare!)}, les lignes donnent ${context.f(calcul.net)} : ${context.fSigne(s.ecartDeclare!)}. Une ligne manque peut-être.',
+                      texte: 'Le bulletin dit ${context.f(f.netDeclare!)}, les lignes donnent ${context.f(calcul.net)}\u00A0: ${context.fSigne(s.ecartDeclare!)}. Une ligne manque peut-être.',
                     ),
                   ),
               ],
@@ -257,11 +257,11 @@ class _DetailFiche extends StatelessWidget {
         await _ouvrir(context, (_) => EditeurPaie(fiche: f));
       case 'solder':
         if (f.soldee ||
-            await confirmer(context, titre: 'Ne plus attendre le reste ?', texte: 'La fiche est close. Aucun argent n’est ajouté : ce qui manque n’est pas compté comme reçu.', oui: 'Clore la fiche')) {
+            await confirmer(context, titre: 'Ne plus attendre le reste\u00A0?', texte: 'La fiche est close. Aucun argent n’est ajouté\u00A0: ce qui manque n’est pas compté comme reçu.', oui: 'Clore la fiche')) {
           if (context.mounted) await agir(context, () => etat.enregistrerFiche(f.copyWith(soldee: !f.soldee)));
         }
       case 'supprimer':
-        if (await confirmer(context, titre: 'Supprimer cette fiche ?', texte: 'Ses lignes et le bulletin joint seront effacés.', oui: 'Supprimer', danger: true) &&
+        if (await confirmer(context, titre: 'Supprimer cette fiche\u00A0?', texte: 'Ses lignes et le bulletin joint seront effacés.', oui: 'Supprimer', danger: true) &&
             context.mounted &&
             await agir(context, () => etat.supprimerFiche(f.id))) {
           nav.pop();
@@ -390,7 +390,7 @@ class _EditeurPaieState extends State<EditeurPaie> {
                     value: _actif,
                     onChanged: (v) => setState(() => _actif = v),
                     title: Text('Je travaille encore ici', style: manrope(15, graisse: 620, couleur: p.texte)),
-                    subtitle: Text('Sinon, plus de nouvelle fiche ; les anciennes restent.', style: manrope(12.5, couleur: p.texteDoux)),
+                    subtitle: Text('Sinon, plus de nouvelle fiche\u00A0; les anciennes restent.', style: manrope(12.5, couleur: p.texteDoux)),
                   ),
               ],
             ),

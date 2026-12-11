@@ -49,10 +49,10 @@ class EcranEtSi extends StatelessWidget {
             for (final s in gardes)
               _Ligne(s.nom, () {
                 final x = projeter(etat.donnees, s, etat.maintenant);
-                return 'Dans ${s.mois} mois : ${context.f(x.arrivee)}${x.premierMoisSousZero == null ? '' : ', sous zéro en ${moisEtAnnee(x.premierMoisSousZero!)}'}';
+                return 'Dans ${s.mois} mois\u00A0: ${context.f(x.arrivee)}${x.premierMoisSousZero == null ? '' : ', sous zéro en ${moisEtAnnee(x.premierMoisSousZero!)}'}';
               }(), () => essayer(s)),
           ],
-          const TitreSection('Par où commencer ?'),
+          const TitreSection('Par où commencer\u00A0?'),
           for (final s in _idees) _Ligne(s.nom, _resume(s), () => essayer(s)),
           _Ligne('Autre chose', 'Pars de zéro', () => essayer(const Scenario(id: '', nom: ''))),
         ],
@@ -160,7 +160,7 @@ class _EssaiState extends State<_Essai> {
           const SizedBox(height: 4),
           Text(
             [
-              if (ecart != 0) '${context.fSigne(ecart)} par rapport à « rien ne change ».' else 'Si rien ne change.',
+              if (ecart != 0) '${context.fSigne(ecart)} par rapport à «\u00A0rien ne change\u00A0».' else 'Si rien ne change.',
               if (sousZero != null) 'Tu passerais sous zéro en ${moisEtAnnee(sousZero)}.',
             ].join(' '),
             style: manrope(14.5, graisse: 620, couleur: sousZero != null ? p.piment : p.texteDoux, hauteur: 1.4),
@@ -176,15 +176,15 @@ class _EssaiState extends State<_Essai> {
                   padding: const EdgeInsets.fromLTRB(8, 6, 8, 4),
                   child: Text(
                     choisi == null
-                        ? 'En pointillés : une estimation. ${x.base}'
-                        : '${majuscule(moisEtAnnee(choisi.mois))} : ${context.f(choisi.entrees)} entrent, ${context.f(choisi.sorties)} sortent, il resterait ${context.f(choisi.tresorerie)}.',
+                        ? 'En pointillés\u00A0: une estimation. ${x.base}'
+                        : '${majuscule(moisEtAnnee(choisi.mois))}\u00A0: ${context.f(choisi.entrees)} entrent, ${context.f(choisi.sorties)} sortent, il resterait ${context.f(choisi.tresorerie)}.',
                     style: manrope(13, couleur: choisi == null ? p.texteDoux : p.texte, hauteur: 1.4),
                   ),
                 ),
               ],
             ),
           ),
-          const EtiquetteChamp('Sur combien de temps ?'),
+          const EtiquetteChamp('Sur combien de temps\u00A0?'),
           ChoixPuces<int>(valeurs: const [6, 12, 24, 36], choisie: _s.mois, libelle: (m) => m < 12 ? '$m mois' : '${m ~/ 12} ${pluriel(m ~/ 12, 'an')}', surChoix: (m) => _changer(_s.copyWith(mois: m, achatMois: _s.achatMois > m ? m : null))),
           _Curseur('Tes revenus', _s.salaire, -10000, 5000, 500, _s.salaire == -10000 ? 'Plus rien' : _s.salaire == 0 ? 'Comme avant' : pourcentSigne(_s.salaire), (v) => _changer(_s.copyWith(salaire: v))),
           _Curseur('Tes dépenses', _s.depenses, -5000, 5000, 500, _s.depenses == 0 ? 'Comme avant' : pourcentSigne(_s.depenses), (v) => _changer(_s.copyWith(depenses: v))),
@@ -208,11 +208,11 @@ class _EssaiState extends State<_Essai> {
             },
           ),
           if (_s.achat > 0)
-            _Curseur('Quand ?', _s.achatMois, 1, _s.mois, 1, 'Dans ${_s.achatMois} mois', (v) => _changer(_s.copyWith(achatMois: v))),
+            _Curseur('Quand\u00A0?', _s.achatMois, 1, _s.mois, 1, 'Dans ${_s.achatMois} mois', (v) => _changer(_s.copyWith(achatMois: v))),
           const SizedBox(height: 18),
           OutlinedButton.icon(onPressed: _garder, icon: const Icon(Icons.bookmark_add_outlined), label: Text(_s.id.isEmpty ? 'Garder cet essai' : 'Enregistrer les changements')),
           const SizedBox(height: 12),
-          Text('Ce calcul prolonge ton passé ; il ne sait rien des surprises. Les remboursements de tes dettes suivent leur échéancier.', style: manrope(12.5, couleur: p.texteDoux, hauteur: 1.4)),
+          Text('Ce calcul prolonge ton passé\u00A0; il ne sait rien des surprises. Les remboursements de tes dettes suivent leur échéancier.', style: manrope(12.5, couleur: p.texteDoux, hauteur: 1.4)),
         ],
       ),
     );
@@ -247,7 +247,7 @@ class _Curseur extends StatelessWidget {
             max: max.toDouble(),
             divisions: (max - min) ~/ pas,
             label: lu,
-            semanticFormatterCallback: (_) => '$titre : $lu',
+            semanticFormatterCallback: (_) => '$titre\u00A0: $lu',
             onChanged: (v) => surChangement((v / pas).round() * pas),
           ),
         ],

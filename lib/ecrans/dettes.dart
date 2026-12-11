@@ -46,7 +46,7 @@ class EcranDettes extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(bottom: 14),
               child: Text(
-                'Note ici un crédit à la banque, une avance d’un ami ou l’argent que tu as prêté. Un emprunt n’est pas un revenu, et le rembourser n’est pas une dépense : Boucle les compte à part.',
+                'Note ici un crédit à la banque, une avance d’un ami ou l’argent que tu as prêté. Un emprunt n’est pas un revenu, et le rembourser n’est pas une dépense\u00A0: Boucle les compte à part.',
                 style: manrope(14.5, couleur: p.texteDoux, hauteur: 1.45),
               ),
             ),
@@ -130,7 +130,7 @@ class _CarteDette extends StatelessWidget {
           Text(
             [
               '${context.f(suivi.rendu)} rendus sur ${context.f(d.capital)}',
-              if (suite.isNotEmpty) 'prochaine échéance le ${dateCourte(suite.first.date)} : ${context.f(suite.first.montant)}',
+              if (suite.isNotEmpty) 'prochaine échéance le ${dateCourte(suite.first.date)}\u00A0: ${context.f(suite.first.montant)}',
               if (d.tauxAnnuel > 0) '${lireTaux(d.tauxAnnuel)}$fine% par an',
             ].join(' · '),
             style: manrope(13, couleur: p.texteDoux, hauteur: 1.4),
@@ -254,11 +254,11 @@ class _DetailDette extends StatelessWidget {
         await ouvrirFeuille<void>(context, (_) => _FormulaireDette(existante: d));
       case 'clore':
         if (d.close ||
-            await confirmer(context, titre: 'Clore cette dette ?', texte: 'Elle ne comptera plus dans ce que tu dois ou ce qu’on te doit. Aucun argent ne bouge, et ses mouvements restent dans l’histoire.', oui: 'Clore')) {
+            await confirmer(context, titre: 'Clore cette dette\u00A0?', texte: 'Elle ne comptera plus dans ce que tu dois ou ce qu’on te doit. Aucun argent ne bouge, et ses mouvements restent dans l’histoire.', oui: 'Clore')) {
           if (context.mounted) await agir(context, () => etat.modifierDette(d.copyWith(close: !d.close)));
         }
       case 'supprimer':
-        if (await confirmer(context, titre: 'Supprimer « ${d.avec} » ?', texte: 'La dette disparaît de Boucle.', oui: 'Supprimer', danger: true) &&
+        if (await confirmer(context, titre: 'Supprimer «\u00A0${d.avec}\u00A0»\u00A0?', texte: 'La dette disparaît de Boucle.', oui: 'Supprimer', danger: true) &&
             context.mounted &&
             await agir(context, () => etat.supprimerDette(d.id))) {
           nav.pop();
@@ -477,12 +477,12 @@ class _FormulaireDetteState extends State<_FormulaireDette> {
           controller: _avec,
           onChanged: (_) => setState(() {}),
           textCapitalization: TextCapitalization.sentences,
-          decoration: InputDecoration(labelText: jeDois ? 'À qui ?' : 'Qui ?', hintText: jeDois ? 'La banque, la Caisse populaire, Issa…' : 'Issa, ma sœur…'),
+          decoration: InputDecoration(labelText: jeDois ? 'À qui\u00A0?' : 'Qui\u00A0?', hintText: jeDois ? 'La banque, la Caisse populaire, Issa…' : 'Issa, ma sœur…'),
         ),
         LigneChamp(
           icone: Icons.payments_rounded,
           titre: _maintenant ? 'Montant' : 'Ce qui reste dû',
-          aide: _fige ? 'Figé : de l’argent a déjà bougé.' : null,
+          aide: _fige ? 'Figé\u00A0: de l’argent a déjà bougé.' : null,
           valeur: fcfa(_capital),
           montant: true,
           surAppui: _fige
@@ -493,7 +493,7 @@ class _FormulaireDetteState extends State<_FormulaireDette> {
                 },
         ),
         if (_x == null) ...[
-          const EtiquetteChamp('L’argent bouge quand ?'),
+          const EtiquetteChamp('L’argent bouge quand\u00A0?'),
           ChoixPuces<bool>(
             valeurs: const [false, true],
             choisie: _maintenant,
@@ -538,10 +538,10 @@ class _FormulaireDetteState extends State<_FormulaireDette> {
         if (_jamaisRemboursee)
           Padding(
             padding: const EdgeInsets.only(top: 10),
-            child: Text('À ce taux, ce versement ne couvre pas les intérêts : la dette ne finirait jamais. Vérifie ton contrat.', style: manrope(13.5, graisse: 620, couleur: p.piment, hauteur: 1.4)),
+            child: Text('À ce taux, ce versement ne couvre pas les intérêts\u00A0: la dette ne finirait jamais. Vérifie ton contrat.', style: manrope(13.5, graisse: 620, couleur: p.piment, hauteur: 1.4)),
           ),
         if (jeDois) ...[
-          const EtiquetteChamp('Dans quelle calebasse ?'),
+          const EtiquetteChamp('Dans quelle calebasse\u00A0?'),
           ChoixPuces<Calebasse>(
             valeurs: [for (final c in _etat.calebassesActives) if (c.genre != Genre.epargne) c],
             choisie: _etat.calebasse(_calebasse),

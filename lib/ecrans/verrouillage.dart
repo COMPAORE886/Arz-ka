@@ -69,12 +69,12 @@ class _EcranVerrouState extends State<EcranVerrou> {
     final oui = await confirmer(
       context,
       titre: 'Code oublié',
-      texte: 'Personne ne peut retrouver ton code, Boucle non plus. La seule issue : tout effacer de ce téléphone, puis rouvrir ta dernière sauvegarde, si tu en as une et son mot de passe.',
+      texte: 'Personne ne peut retrouver ton code, Boucle non plus. La seule issue\u00A0: tout effacer de ce téléphone, puis rouvrir ta dernière sauvegarde, si tu en as une et son mot de passe.',
       oui: 'Tout effacer',
       danger: true,
     );
     if (!oui || !mounted) return;
-    if (!await confirmer(context, titre: 'Vraiment tout effacer ?', texte: 'Tes opérations, tes fiches et tes reçus disparaîtront de ce téléphone pour toujours.', oui: 'Oui, effacer', danger: true)) return;
+    if (!await confirmer(context, titre: 'Vraiment tout effacer\u00A0?', texte: 'Tes opérations, tes fiches et tes reçus disparaîtront de ce téléphone pour toujours.', oui: 'Oui, effacer', danger: true)) return;
     if (etat.enVisite) etat.quitterVisite();
     await etat.toutEffacer();
     await _v.retirer();
@@ -108,7 +108,7 @@ class _EcranVerrouState extends State<EcranVerrou> {
                 const SizedBox(height: 18),
                 PaveCode(longueur: _v.longueur, actif: !bloque, surCode: _essayer, surBiometrie: _v.parBiometrie ? _v.ouvrirParBiometrie : null),
                 const SizedBox(height: 10),
-                TextButton(onPressed: _oublie, child: const Text('Code oublié ?')),
+                TextButton(onPressed: _oublie, child: const Text('Code oublié\u00A0?')),
               ],
             ),
           ),

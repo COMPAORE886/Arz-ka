@@ -150,7 +150,7 @@ Future<Uint8List> _ecrire((Donnees, Periode, DateTime, List<ByteData>) x) async 
         for (final c in d.comptes) if (!c.archive) [c.nom, fcfa(livre.soldes[c.id]!)],
         if (patrimoine.onMeDoit != 0) ['Ce qu’on me doit', fcfa(patrimoine.onMeDoit)],
         if (patrimoine.tontines != 0) [patrimoine.tontines > 0 ? 'Dans les tontines' : 'À rendre aux tontines', fcfa(patrimoine.tontines)],
-        for (final x in dettes) if (x.dette.sens == SensDette.jeDois) ['Dette : ${x.dette.avec}', fcfa(-x.reste)],
+        for (final x in dettes) if (x.dette.sens == SensDette.jeDois) ['Dette\u00A0: ${x.dette.avec}', fcfa(-x.reste)],
         ['En tout', fcfa(patrimoine.net)],
       ], total: true),
       if (operations.isNotEmpty && operations.length <= operationsMaxPdf) ...[
@@ -169,7 +169,7 @@ Future<Uint8List> _ecrire((Donnees, Periode, DateTime, List<ByteData>) x) async 
           largeurs: const {0: pw.FixedColumnWidth(64), 1: pw.FixedColumnWidth(78), 2: pw.FlexColumnWidth(3), 3: pw.FlexColumnWidth(1.6), 4: pw.FixedColumnWidth(78)},
         ),
       ] else if (operations.isNotEmpty)
-        pw.Padding(padding: const pw.EdgeInsets.only(top: 18), child: pw.Text('${operations.length} opérations : trop pour ce document. L’export Excel ou CSV les contient toutes.', style: petit)),
+        pw.Padding(padding: const pw.EdgeInsets.only(top: 18), child: pw.Text('${operations.length} opérations\u00A0: trop pour ce document. L’export Excel ou CSV les contient toutes.', style: petit)),
     ],
   ));
   return document.save();

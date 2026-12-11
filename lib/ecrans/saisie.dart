@@ -118,7 +118,7 @@ class _FeuilleSaisieState extends State<FeuilleSaisie> {
     if (!mounted) return;
     if (!ok) return setState(() => _enCours = false);
     Navigator.of(context).pop();
-    final montant = discret ? '' : ' : ${fcfa(o.montant)}';
+    final montant = discret ? '' : '\u00A0: ${fcfa(o.montant)}';
     messager
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(
@@ -247,12 +247,12 @@ class _FeuilleSaisieState extends State<FeuilleSaisie> {
         if (e != null && jour(_date) == jour(_etat.maintenant)) {
           final reste = e.reste - _partPrincipale;
           alerte = reste < 0;
-          texte = alerte ? '${e.calebasse.nom} : il manquera ${context.f(-reste)}' : '${e.calebasse.nom} : il restera ${context.f(reste)}';
+          texte = alerte ? '${e.calebasse.nom}\u00A0: il manquera ${context.f(-reste)}' : '${e.calebasse.nom}\u00A0: il restera ${context.f(reste)}';
         }
       }
       if (_type != TypeOperation.revenu && _montant > 0 && soldeApres < 0) {
         alerte = true;
-        texte = '${_etat.compte(_compte)?.nom} : ce compte passerait à ${context.f(soldeApres)}';
+        texte = '${_etat.compte(_compte)?.nom}\u00A0: ce compte passerait à ${context.f(soldeApres)}';
       }
     }
     return Padding(
@@ -322,9 +322,9 @@ class _FeuilleSaisieState extends State<FeuilleSaisie> {
 
   Future<void> _ajouterPart() async {
     final libres = [for (final c in _calebassesRangees()) if (c.id != _calebasse && !_autresParts.containsKey(c.id) && c.genre != Genre.epargne) c];
-    final c = await choisirDans<Calebasse>(context, titre: 'Quelle autre calebasse ?', valeurs: libres, libelle: (c) => c.nom, icone: (c) => c.icone);
+    final c = await choisirDans<Calebasse>(context, titre: 'Quelle autre calebasse\u00A0?', valeurs: libres, libelle: (c) => c.nom, icone: (c) => c.icone);
     if (c == null || !mounted) return;
-    final v = await demanderMontant(context, titre: 'Quelle part pour ${c.nom} ?', maximum: _partPrincipale - 1, bouton: 'Ajouter cette part');
+    final v = await demanderMontant(context, titre: 'Quelle part pour ${c.nom}\u00A0?', maximum: _partPrincipale - 1, bouton: 'Ajouter cette part');
     if (v != null) setState(() => _autresParts[c.id] = v);
   }
 

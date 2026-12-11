@@ -158,7 +158,7 @@ class _EcranOperationsState extends State<EcranOperations> {
             child: Padding(
               padding: const EdgeInsets.only(top: 18),
               child: Vide(
-                filtre.texte.isEmpty && filtre.nombre == 0 ? 'Rien de noté sur cette période. Le bouton « + » note une dépense en deux gestes.' : 'Aucune opération ne correspond.',
+                filtre.texte.isEmpty && filtre.nombre == 0 ? 'Rien de noté sur cette période. Le bouton «\u00A0+\u00A0» note une dépense en deux gestes.' : 'Aucune opération ne correspond.',
                 action: filtre.texte.isEmpty && filtre.nombre == 0 ? null : 'Enlever les filtres',
                 surAction: () => setState(() => _filtre = const Filtre()),
               ),
@@ -293,7 +293,7 @@ Future<void> effacerAvecRetour(BuildContext context, Operation o) async {
   final liees = corbeille.operations.length - 1;
   annoncer(
     context,
-    '${context.masque ? 'Opération effacée' : 'Effacé : ${fcfa(o.montant)}'}${liees > 0 ? ', avec $liees ${pluriel(liees, 'remboursement')}' : ''}',
+    '${context.masque ? 'Opération effacée' : 'Effacé\u00A0: ${fcfa(o.montant)}'}${liees > 0 ? ', avec $liees ${pluriel(liees, 'remboursement')}' : ''}',
     action: 'Annuler',
     surAction: () => etat.restaurer(corbeille),
   );
@@ -400,10 +400,10 @@ class _Detail extends StatelessWidget {
     final calebasse = o.parts.isEmpty
         ? o.calebasseId
         : (await choisirDans<Calebasse>(context,
-                titre: 'Pour quelle part ?', valeurs: [for (final id in o.parts.keys) etat.calebasse(id)!], libelle: (c) => c.nom, icone: (c) => c.icone))
+                titre: 'Pour quelle part\u00A0?', valeurs: [for (final id in o.parts.keys) etat.calebasse(id)!], libelle: (c) => c.nom, icone: (c) => c.icone))
             ?.id;
     if (!context.mounted || (o.parts.isNotEmpty && calebasse == null)) return;
-    final montant = await demanderMontant(context, titre: 'Combien t’a-t-on rendu ?', initial: maximum, maximum: maximum, bouton: 'Noter le remboursement');
+    final montant = await demanderMontant(context, titre: 'Combien t’a-t-on rendu\u00A0?', initial: maximum, maximum: maximum, bouton: 'Noter le remboursement');
     if (montant == null || !context.mounted) return;
     await agir(
       context,
@@ -415,7 +415,7 @@ class _Detail extends StatelessWidget {
         compteId: etat.compte(o.compteId)?.archive == false ? o.compteId : etat.compteHabituel,
         calebasseId: calebasse,
         origineId: o.id,
-        note: o.note.isEmpty ? '' : 'Remboursé : ${o.note}',
+        note: o.note.isEmpty ? '' : 'Remboursé\u00A0: ${o.note}',
       )),
     );
   }

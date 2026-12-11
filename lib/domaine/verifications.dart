@@ -25,11 +25,11 @@ void verifierOperation(Donnees d, Operation o, DateTime maintenant, {Operation? 
   if (o.montant <= 0) throw const Refus('Le montant doit être plus grand que zéro.');
   if (!livre.comptes.containsKey(o.compteId)) throw const Refus('Ce compte n’existe plus.');
   if (!o.date.isBefore(plusJours(maintenant, 1))) {
-    throw const Refus('Cette date n’est pas encore arrivée. Note-la plutôt dans « Ce qui arrive ».');
+    throw const Refus('Cette date n’est pas encore arrivée. Note-la plutôt dans «\u00A0Ce qui arrive\u00A0».');
   }
   final debut = premierJour(d);
   if (debut != null && o.date.isBefore(debut)) {
-    throw Refus('Boucle connaît ton argent depuis le ${dateAvecAnnee(debut)} : avant, tout est déjà compté dans tes soldes de départ.');
+    throw Refus('Boucle connaît ton argent depuis le ${dateAvecAnnee(debut)}\u00A0: avant, tout est déjà compté dans tes soldes de départ.');
   }
   if (o.type == TypeOperation.transfert && (o.versCompteId == null || o.versCompteId == o.compteId)) {
     throw const Refus('Choisis deux comptes différents.');
@@ -41,7 +41,7 @@ void verifierOperation(Donnees d, Operation o, DateTime maintenant, {Operation? 
     final depense = d.operations.where((x) => x.id == origine).firstOrNull;
     final deja = (livre.rembourseParOperation[origine] ?? 0) - (avant?.montant ?? 0);
     if (depense != null && deja + o.montant > depense.montant) {
-      throw Refus('Cette dépense était de ${fcfa(depense.montant)} : il ne reste que ${fcfa(depense.montant - deja)} à rembourser.');
+      throw Refus('Cette dépense était de ${fcfa(depense.montant)}\u00A0: il ne reste que ${fcfa(depense.montant - deja)} à rembourser.');
     }
   }
   if (o.type == TypeOperation.dette) {

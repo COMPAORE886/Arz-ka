@@ -248,7 +248,7 @@ ThemeData construireTheme(Palette p) {
       backgroundColor: p.texte,
       contentTextStyle: manrope(14.5, graisse: 600, couleur: p.fond),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      actionTextColor: p.miel,
+      actionTextColor: p.sombre ? Palette.clair.bissap : p.miel, // Le bandeau prend la couleur du texte : clair la nuit.
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(

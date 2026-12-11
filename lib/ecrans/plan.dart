@@ -58,9 +58,9 @@ class EcranPlan extends StatelessWidget {
             _Porte(
               titre: 'Ce qui arrive',
               texte: prochain == null
-                  ? 'Factures, abonnements, frais d’école : Boucle te prévient ici.'
+                  ? 'Factures, abonnements, frais d’école\u00A0: Boucle te prévient ici.'
                   : avantPaie.isEmpty
-                      ? 'Rien à sortir avant la paie. Ensuite : ${prochain.libelle}, le ${dateCourte(prochain.date)}.'
+                      ? 'Rien à sortir avant la paie. Ensuite\u00A0: ${prochain.libelle}, le ${dateCourte(prochain.date)}.'
                       : '${context.f(avantPaie.fold(0, (s, a) => s + a.montant))} à sortir avant la paie, en ${avantPaie.length} ${pluriel(avantPaie.length, 'fois', 'fois')}.',
               surAppui: () => ouvrirAVenir(context),
               dessin: const PastilleIcone('calendrier', taille: 52),
@@ -97,7 +97,7 @@ class EcranPlan extends StatelessWidget {
             const SizedBox(height: 12),
             _Porte(
               titre: 'Tontines',
-              texte: tontine == null ? 'Tes cotisations et le jour de ta cagnotte.' : '${tontine.tontine.nom}. ${tontine.aRecu ? 'Tu as eu ta cagnotte.' : 'Ton tour : le ${dateCourte(tontine.monTour)}.'}',
+              texte: tontine == null ? 'Tes cotisations et le jour de ta cagnotte.' : '${tontine.tontine.nom}. ${tontine.aRecu ? 'Tu as eu ta cagnotte.' : 'Ton tour\u00A0: le ${dateCourte(tontine.monTour)}.'}',
               surAppui: () => ouvrirTontines(context),
               dessin: tontine == null
                   ? const PastilleIcone('cercle', taille: 52)
@@ -106,7 +106,7 @@ class EcranPlan extends StatelessWidget {
             const SizedBox(height: 12),
             _Porte(
               titre: 'Et si…',
-              texte: 'Un loyer plus cher, une moto, un salaire perdu : essaie avant de décider.',
+              texte: 'Un loyer plus cher, une moto, un salaire perdu\u00A0: essaie avant de décider.',
               surAppui: () => ouvrirEtSi(context),
               dessin: const PastilleIcone('essai', taille: 52),
             ),
@@ -196,7 +196,7 @@ class _FichesState extends State<_Fiches> {
     final manque = suivis.where((s) => s.etat == EtatFiche.partielle).firstOrNull;
     final prochaine = suivis.where((s) => s.etat == EtatFiche.attendue).firstOrNull;
     final texte = suivis.isEmpty
-        ? 'Recopie ton bulletin une fois : Boucle suit ton brut, tes retenues et ton net.'
+        ? 'Recopie ton bulletin une fois\u00A0: Boucle suit ton brut, tes retenues et ton net.'
         : manque != null
             ? 'Il manque ${context.f(manque.reste)} sur ${moisEtAnnee(manque.fiche.mois)}.'
             : prochaine != null

@@ -217,7 +217,7 @@ List<Attendu> attendus(Donnees d, DateTime maintenant, DateTime fin) {
         liste.add(Attendu(origine: OrigineAttendu.tontine, id: t.id, libelle: t.nom, date: date, montant: t.cotisation, entrant: false));
       }
       if (tour == t.monTour && !suivi.aRecu) {
-        liste.add(Attendu(origine: OrigineAttendu.cagnotte, id: t.id, libelle: 'Ton tour : ${t.nom}', date: date, montant: t.cagnotte, entrant: true));
+        liste.add(Attendu(origine: OrigineAttendu.cagnotte, id: t.id, libelle: 'Ton tour\u00A0: ${t.nom}', date: date, montant: t.cagnotte, entrant: true));
       }
     }
   }

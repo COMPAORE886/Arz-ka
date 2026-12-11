@@ -223,8 +223,8 @@ class _EcranAnalysesState extends State<EcranAnalyses> {
               const SizedBox(height: 10),
               Text(
                 s.epargnePlacee > 0
-                    ? '« Gardé » : ce que tu n’as pas consommé, dont ${context.f(s.epargnePlacee)} mis en épargne. La tontine et le capital d’une dette rendue en font partie.'
-                    : '« Gardé » : ce que tu n’as pas consommé. La tontine et le capital d’une dette rendue en font partie.',
+                    ? '«\u00A0Gardé\u00A0»\u00A0: ce que tu n’as pas consommé, dont ${context.f(s.epargnePlacee)} mis en épargne. La tontine et le capital d’une dette rendue en font partie.'
+                    : '«\u00A0Gardé\u00A0»\u00A0: ce que tu n’as pas consommé. La tontine et le capital d’une dette rendue en font partie.',
                 style: manrope(12.5, couleur: p.texteDoux, hauteur: 1.4),
               ),
             ],
@@ -280,7 +280,7 @@ class _EcranAnalysesState extends State<EcranAnalyses> {
                 child: Text(
                   choisie == null
                       ? 'Touche une barre pour lire ses chiffres.${enCours ? ' Le dernier mois n’est pas fini.' : ''}'
-                      : '${choisie.nom} : ${context.f(choisie.revenus)} gagnés, ${context.f(choisie.depenses)} dépensés, ${context.fSigne(choisie.excedent)}.',
+                      : '${choisie.nom}\u00A0: ${context.f(choisie.revenus)} gagnés, ${context.f(choisie.depenses)} dépensés, ${context.fSigne(choisie.excedent)}.',
                   style: manrope(13.5, graisse: choisie == null ? 500 : 620, couleur: choisie == null ? p.texteDoux : p.texte, hauteur: 1.4),
                 ),
               ),
@@ -298,7 +298,7 @@ class _EcranAnalysesState extends State<EcranAnalyses> {
               Padding(
                 padding: const EdgeInsets.fromLTRB(8, 6, 8, 4),
                 child: Text(
-                  point == null ? 'Épargne comprise, dettes non déduites.' : '${majuscule(moisEtAnnee(point.mois))} : ${context.f(point.tresorerieFin)}.',
+                  point == null ? 'Épargne comprise, dettes non déduites.' : '${majuscule(moisEtAnnee(point.mois))}\u00A0: ${context.f(point.tresorerieFin)}.',
                   style: manrope(13.5, graisse: point == null ? 500 : 620, couleur: point == null ? p.texteDoux : p.texte),
                 ),
               ),
@@ -344,7 +344,7 @@ class _EcranAnalysesState extends State<EcranAnalyses> {
             if (choisi != null)
               Row(children: [
                 Expanded(
-                  child: Text('${majuscule(dateLongue(choisi))} : ${(v.ici.parJour[choisi] ?? 0) <= 0 ? 'rien dépensé' : context.f(v.ici.parJour[choisi]!)}.',
+                  child: Text('${majuscule(dateLongue(choisi))}\u00A0: ${(v.ici.parJour[choisi] ?? 0) <= 0 ? 'rien dépensé' : context.f(v.ici.parJour[choisi]!)}.',
                       style: manrope(13.5, graisse: 620, couleur: p.texte)),
                 ),
                 if ((v.ici.parJour[choisi] ?? 0) > 0)

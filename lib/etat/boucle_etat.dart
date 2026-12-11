@@ -133,7 +133,7 @@ class BoucleEtat extends ChangeNotifier {
     } on Object {
       if (identical(_donnees, nouvelles)) _donnees = avant;
       notifyListeners();
-      alerte.value = 'L’enregistrement a échoué : rien n’a été changé. Vérifie qu’il reste de la place sur ton téléphone.';
+      alerte.value = 'L’enregistrement a échoué\u00A0: rien n’a été changé. Vérifie qu’il reste de la place sur ton téléphone.';
       throw const EcritureImpossible();
     }
   }
@@ -490,7 +490,7 @@ class BoucleEtat extends ChangeNotifier {
 
   Future<void> modifierCompte(Compte c) async {
     if (compte(c.id)!.estEpargne != c.estEpargne) {
-      throw const Refus('Un compte d’épargne et un compte de tous les jours ne se comptent pas pareil : crée un nouveau compte et transfère l’argent.');
+      throw const Refus('Un compte d’épargne et un compte de tous les jours ne se comptent pas pareil\u00A0: crée un nouveau compte et transfère l’argent.');
     }
     await _changer(_donnees.copyWith(comptes: _avec(_donnees.comptes, c, (x) => x.id)));
   }

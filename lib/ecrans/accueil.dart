@@ -199,7 +199,7 @@ class Accueil extends StatelessWidget {
         return [
           SliverToBoxAdapter(child: TitreSection('Calebasses du quotidien', action: 'Toutes', surAction: () => ouvrirCalebasses(context))),
           if (quotidien.isEmpty)
-            const SliverToBoxAdapter(child: Vide('Aucune calebasse du quotidien : sans elle, pas de chiffre du jour.'))
+            const SliverToBoxAdapter(child: Vide('Aucune calebasse du quotidien\u00A0: sans elle, pas de chiffre du jour.'))
           else
             SliverToBoxAdapter(
               child: SizedBox(
@@ -266,7 +266,7 @@ class Accueil extends StatelessWidget {
             child: TitreSection('Dernières opérations', action: recentes.isEmpty ? null : 'Tout voir', surAction: () => CoquilleState.de(context)?.aller(1)),
           ),
           if (recentes.isEmpty)
-            const SliverToBoxAdapter(child: Vide('Rien de noté pour l’instant. Le bouton « + » note une dépense en deux gestes.'))
+            const SliverToBoxAdapter(child: Vide('Rien de noté pour l’instant. Le bouton «\u00A0+\u00A0» note une dépense en deux gestes.'))
           else
             SliverList.list(children: [for (final o in recentes) LigneOperation(operation: o, avecDate: true, surAppui: () => ouvrirDetail(context, o.id))]),
         ];

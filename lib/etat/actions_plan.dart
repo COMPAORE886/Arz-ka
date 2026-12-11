@@ -95,7 +95,7 @@ extension ActionsPlan on BoucleEtat {
     if (montant < 0 && deja + montant < 0) throw const Refus('Tu ne peux pas reprendre plus que ce que tu as réservé.');
     final libre = livre.tresorerie - livre.alloue;
     if (montant > 0 && montant > libre) {
-      throw const Refus('Tu n’as pas autant d’argent libre : le reste est déjà réservé à tes objectifs.');
+      throw const Refus('Tu n’as pas autant d’argent libre\u00A0: le reste est déjà réservé à tes objectifs.');
     }
     return _changer(_donnees.copyWith(allocations: [
       ..._donnees.allocations,
@@ -142,7 +142,7 @@ extension ActionsPlan on BoucleEtat {
 
   Future<void> supprimerDette(String id) {
     if (_donnees.operations.any((o) => o.detteId == id)) {
-      throw const Refus('De l’argent a déjà bougé pour cette dette. Tu peux la clore : elle restera dans l’histoire.');
+      throw const Refus('De l’argent a déjà bougé pour cette dette. Tu peux la clore\u00A0: elle restera dans l’histoire.');
     }
     return _changer(_donnees.copyWith(dettes: [for (final x in _donnees.dettes) if (x.id != id) x]));
   }
@@ -153,7 +153,7 @@ extension ActionsPlan on BoucleEtat {
 
   Future<void> supprimerTontine(String id) {
     if (_donnees.operations.any((o) => o.tontineId == id)) {
-      throw const Refus('Tu as déjà cotisé ou reçu. Tu peux clore la tontine : elle restera dans l’histoire.');
+      throw const Refus('Tu as déjà cotisé ou reçu. Tu peux clore la tontine\u00A0: elle restera dans l’histoire.');
     }
     return _changer(_donnees.copyWith(tontines: [for (final t in _donnees.tontines) if (t.id != id) t]));
   }

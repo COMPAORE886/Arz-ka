@@ -45,12 +45,12 @@ class EcranSauvegarde extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  derniere == null ? 'Jamais sauvegardé' : 'Dernière sauvegarde : ${jourFamilier(derniere, etat.maintenant).toLowerCase()}',
+                  derniere == null ? 'Jamais sauvegardé' : 'Dernière sauvegarde\u00A0: ${jourFamilier(derniere, etat.maintenant).toLowerCase()}',
                   style: manrope(16, graisse: 720, couleur: p.texte),
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'Un seul fichier, chiffré, avec tes reçus. Range-le ailleurs : un ordinateur, une clé USB, ton Drive.',
+                  'Un seul fichier, chiffré, avec tes reçus. Range-le ailleurs\u00A0: un ordinateur, une clé USB, ton Drive.',
                   style: manrope(13.5, couleur: p.texteDoux, hauteur: 1.4),
                 ),
                 const SizedBox(height: 14),
@@ -139,7 +139,7 @@ class _NouvelleSauvegardeState extends State<_NouvelleSauvegarde> {
     final defaut = _propose || _secret.text.isEmpty ? null : _defaut;
     return FeuilleFormulaire(
       titre: 'Protéger la sauvegarde',
-      sousTitre: 'Sans ce mot de passe, personne ne peut l’ouvrir. Boucle non plus : il n’est gardé nulle part.',
+      sousTitre: 'Sans ce mot de passe, personne ne peut l’ouvrir. Boucle non plus\u00A0: il n’est gardé nulle part.',
       bouton: 'Créer la sauvegarde',
       surValider: (_propose ? _note : _secret.text.isNotEmpty && _defaut == null) ? _faire : null,
       children: [

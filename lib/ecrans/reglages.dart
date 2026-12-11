@@ -65,9 +65,9 @@ class EcranReglages extends StatelessWidget {
             value: r.discret,
             onChanged: (v) => changer(r.copyWith(discret: v)),
             title: Text('Mode discret', style: manrope(15.5, graisse: 650, couleur: p.texte)),
-            subtitle: Text('Cache les montants tant que tu ne touches pas l’œil, en haut de « Mon mois ».', style: manrope(13, couleur: p.texteDoux)),
+            subtitle: Text('Cache les montants tant que tu ne touches pas l’œil, en haut de «\u00A0Mon mois\u00A0».', style: manrope(13, couleur: p.texteDoux)),
           ),
-          _Ligne(Icons.dashboard_customize_rounded, 'Ranger « Mon mois »', 'Choisir et ordonner ce qui s’affiche', () => pousser(const _RangerAccueil())),
+          _Ligne(Icons.dashboard_customize_rounded, 'Ranger «\u00A0Mon mois\u00A0»', 'Choisir et ordonner ce qui s’affiche', () => pousser(const _RangerAccueil())),
           const TitreSection('Tes données'),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -85,7 +85,7 @@ class EcranReglages extends StatelessWidget {
           _Ligne(
             Icons.shield_moon_rounded,
             'Sauvegarde',
-            sauvegarde == null ? 'Jamais faite' : 'La dernière : ${jourFamilier(sauvegarde, etat.maintenant).toLowerCase()}',
+            sauvegarde == null ? 'Jamais faite' : 'La dernière\u00A0: ${jourFamilier(sauvegarde, etat.maintenant).toLowerCase()}',
             () => ouvrirSauvegarde(context),
           ),
           _Ligne(Icons.ios_share_rounded, 'Rapports et exports', 'PDF, Excel, CSV', () => ouvrirRapports(context)),
@@ -124,7 +124,7 @@ class EcranReglages extends StatelessWidget {
     final nav = Navigator.of(context);
     final oui = await confirmer(
       context,
-      titre: 'Tout effacer ?',
+      titre: 'Tout effacer\u00A0?',
       texte: 'Tes ${etat.donnees.operations.length} opérations, tes calebasses, tes fiches et tes reçus seront effacés de ce téléphone. '
           'Sans sauvegarde, on ne peut pas revenir en arrière.',
       oui: 'Tout effacer',
@@ -173,7 +173,7 @@ class _RangerAccueil extends StatelessWidget {
     final tous = [...visibles, for (final m in ModuleAccueil.values) if (!visibles.contains(m)) m];
     void garder(List<ModuleAccueil> modules) => agir(context, () => etat.modifierReglages(etat.reglages!.copyWith(modules: modules)));
     return Scaffold(
-      appBar: AppBar(title: const Text('Ranger « Mon mois »')),
+      appBar: AppBar(title: const Text('Ranger «\u00A0Mon mois\u00A0»')),
       body: ReorderableListView(
         buildDefaultDragHandles: false,
         padding: const EdgeInsets.only(bottom: 40),

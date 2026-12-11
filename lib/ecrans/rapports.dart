@@ -23,7 +23,7 @@ void ouvrirRapports(BuildContext context) => Navigator.of(context).push(Material
 
 enum Format {
   pdf('Rapport PDF', 'Une mise en page à lire ou à imprimer', Icons.picture_as_pdf_rounded, 'pdf'),
-  xlsx('Classeur Excel', 'Cinq onglets : opérations, mois, calebasses, paies, comptes', Icons.table_chart_rounded, 'xlsx'),
+  xlsx('Classeur Excel', 'Cinq onglets\u00A0: opérations, mois, calebasses, paies, comptes', Icons.table_chart_rounded, 'xlsx'),
   csv('Opérations en CSV', 'Une ligne par opération, pour n’importe quel tableur', Icons.list_alt_rounded, 'csv'),
   json('Toutes les données', 'Un fichier JSON complet, sans les pièces jointes', Icons.data_object_rounded, 'json');
 
@@ -54,7 +54,7 @@ class _EcranRapportsState extends State<EcranRapports> {
       body: ListView(
         padding: const EdgeInsets.only(bottom: 40),
         children: [
-          const Padding(padding: EdgeInsets.fromLTRB(20, 4, 20, 8), child: EtiquetteChamp('Quelle période ?')),
+          const Padding(padding: EdgeInsets.fromLTRB(20, 4, 20, 8), child: EtiquetteChamp('Quelle période\u00A0?')),
           ChoixPuces<Duree>(valeurs: Duree.values, choisie: _duree, libelle: (d) => d.libelle, surChoix: (d) => setState(() => _duree = d), defile: true, marges: const EdgeInsets.symmetric(horizontal: 20)),
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 10, 20, 8),
@@ -73,7 +73,7 @@ class _EcranRapportsState extends State<EcranRapports> {
             padding: EdgeInsets.fromLTRB(20, 16, 20, 0),
             child: Bandeau(
               icone: Icons.lock_open_rounded,
-              texte: 'Ces fichiers ne sont pas chiffrés : qui les ouvre lit tout. Pour garder tes données à l’abri, fais plutôt une sauvegarde.',
+              texte: 'Ces fichiers ne sont pas chiffrés\u00A0: qui les ouvre lit tout. Pour garder tes données à l’abri, fais plutôt une sauvegarde.',
             ),
           ),
         ],
@@ -88,7 +88,7 @@ Future<void> _exporter(BuildContext context, Format f, Periode periode) async {
   if (!await confirmer(
     context,
     titre: f.titre,
-    texte: 'Le fichier sera lisible par toute personne qui y a accès. Le téléphone va te demander où le ranger : évite un dossier partagé.',
+    texte: 'Le fichier sera lisible par toute personne qui y a accès. Le téléphone va te demander où le ranger\u00A0: évite un dossier partagé.',
     oui: 'Continuer',
   )) {
     return;
@@ -132,7 +132,7 @@ Future<void> exporterOperations(BuildContext context, List<Operation> operations
   final etat = PorteeBoucle.lire(context);
   final d = etat.donnees;
   if (!await confirmer(context,
-      titre: 'Exporter ${operations.length} ${pluriel(operations.length, 'opération')} ?', texte: 'Un fichier CSV, non chiffré, que n’importe quel tableur sait ouvrir.', oui: 'Continuer')) {
+      titre: 'Exporter ${operations.length} ${pluriel(operations.length, 'opération')}\u00A0?', texte: 'Un fichier CSV, non chiffré, que n’importe quel tableur sait ouvrir.', oui: 'Continuer')) {
     return;
   }
   if (!context.mounted) return;

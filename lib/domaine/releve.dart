@@ -53,7 +53,7 @@ Releve lireReleve(List<int> octets) {
     if (colonnes != null) break;
   }
   if (colonnes == null) {
-    throw const Refus('Boucle ne trouve pas les titres des colonnes. Il faut une colonne « Date », et une colonne « Montant » ou deux colonnes « Débit » et « Crédit ».');
+    throw const Refus('Boucle ne trouve pas les titres des colonnes. Il faut une colonne «\u00A0Date\u00A0», et une colonne «\u00A0Montant\u00A0» ou deux colonnes «\u00A0Débit\u00A0» et «\u00A0Crédit\u00A0».');
   }
   if (lignes[titres].$2.any((c) => plat(c) == 'effet sur les comptes')) {
     throw const Refus('Ce fichier vient de Boucle. Pour retrouver tes données sur un autre téléphone, utilise plutôt une sauvegarde.');
@@ -70,7 +70,7 @@ Releve lireReleve(List<int> octets) {
       refus.add((numero, e.message));
     }
   }
-  if (lues.isEmpty) throw Refus(refus.isEmpty ? 'Ce fichier ne contient aucune opération.' : 'Aucune ligne n’a pu être lue. La ligne ${refus.first.$1} : ${refus.first.$2}.');
+  if (lues.isEmpty) throw Refus(refus.isEmpty ? 'Ce fichier ne contient aucune opération.' : 'Aucune ligne n’a pu être lue. La ligne ${refus.first.$1}\u00A0: ${refus.first.$2}.');
   return Releve(lues, refus);
 }
 
@@ -113,7 +113,7 @@ Map<String, String> calebassesParLibelle(Donnees d) {
 
 String _texte(List<int> octets) {
   final o = octets.length >= 3 && octets[0] == 0xEF && octets[1] == 0xBB && octets[2] == 0xBF ? octets.sublist(3) : octets;
-  if (o.contains(0)) throw const Refus('Ce n’est pas un fichier CSV. Dans Excel, choisis « Enregistrer sous », puis « CSV ».');
+  if (o.contains(0)) throw const Refus('Ce n’est pas un fichier CSV. Dans Excel, choisis «\u00A0Enregistrer sous\u00A0», puis «\u00A0CSV\u00A0».');
   try {
     return utf8.decode(o);
   } on FormatException {
@@ -213,12 +213,12 @@ class _Colonnes {
 DateTime _date(String s) {
   final fr = RegExp(r'^(\d{1,2})[/.\-](\d{1,2})[/.\-](\d{4}|\d{2})\b').firstMatch(s);
   final iso = RegExp(r'^(\d{4})[/.\-](\d{1,2})[/.\-](\d{1,2})').firstMatch(s);
-  if (fr == null && iso == null) throw FormatException(s.isEmpty ? 'sans date' : 'date « $s » incomprise');
+  if (fr == null && iso == null) throw FormatException(s.isEmpty ? 'sans date' : 'date «\u00A0$s\u00A0» incomprise');
   int n(Match m, int i) => int.parse(m[i]!);
   final (a, m, j) = iso != null ? (n(iso, 1), n(iso, 2), n(iso, 3)) : (n(fr!, 3), n(fr, 2), n(fr, 1));
   final heure = RegExp(r'\b([01]?\d|2[0-3]):([0-5]\d)').firstMatch(s);
   final d = DateTime(a < 100 ? 2000 + a : a, m, j, heure == null ? 12 : n(heure, 1), heure == null ? 0 : n(heure, 2));
-  if (d.month != m || d.day != j) throw FormatException('date « $s » impossible');
+  if (d.month != m || d.day != j) throw FormatException('date «\u00A0$s\u00A0» impossible');
   return d;
 }
 
@@ -230,11 +230,11 @@ int? _montant(String brut) {
   s = s.replaceAll(RegExp(r'^[-+(]|[-)]$'), '');
   final decimales = RegExp(r'[.,](\d{1,2})$').firstMatch(s);
   if (decimales != null) {
-    if (int.parse(decimales[1]!) != 0) throw FormatException('« $brut » a des centimes');
+    if (int.parse(decimales[1]!) != 0) throw FormatException('«\u00A0$brut\u00A0» a des centimes');
     s = s.substring(0, decimales.start);
   }
-  if (!RegExp(r'^\d+$|^\d{1,3}([.,]\d{3})+$').hasMatch(s)) throw FormatException('montant « $brut » incompris');
+  if (!RegExp(r'^\d+$|^\d{1,3}([.,]\d{3})+$').hasMatch(s)) throw FormatException('montant «\u00A0$brut\u00A0» incompris');
   final v = int.parse(s.replaceAll(RegExp('[.,]'), ''));
-  if (v > 1000000000) throw FormatException('« ${fcfa(v)} » est trop grand');
+  if (v > 1000000000) throw FormatException('«\u00A0${fcfa(v)}\u00A0» est trop grand');
   return negatif ? -v : v;
 }

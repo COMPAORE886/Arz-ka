@@ -190,7 +190,7 @@ class _DetailCompte extends StatelessWidget {
   /// Compare avec la réalité : l'écart devient une dépense oubliée ou une correction, jamais un solde changé en douce.
   Future<void> _verifier(BuildContext context, BoucleEtat etat, Compte c) async {
     final connu = etat.solde(c.id);
-    final reel = await demanderMontant(context, titre: 'Combien y a-t-il vraiment ?', initial: connu < 0 ? 0 : connu, zeroPossible: true);
+    final reel = await demanderMontant(context, titre: 'Combien y a-t-il vraiment\u00A0?', initial: connu < 0 ? 0 : connu, zeroPossible: true);
     if (reel == null || !context.mounted) return;
     final ecart = reel - connu;
     if (ecart == 0) return annoncer(context, 'Le compte est bon.');
@@ -198,7 +198,7 @@ class _DetailCompte extends StatelessWidget {
     if (ecart < 0 && !c.estEpargne) {
       final choix = await choisirDans<(String?, String, String)>(
         context,
-        titre: 'Il manque ${fcfa(-ecart)}. Qu’est-ce que c’est ?',
+        titre: 'Il manque ${fcfa(-ecart)}. Qu’est-ce que c’est\u00A0?',
         valeurs: [for (final x in etat.calebassesActives) if (x.genre != Genre.epargne) (x.id, x.nom, x.icone), (null, 'Je ne sais pas, corrige le solde', 'autre')],
         libelle: (v) => v.$2,
         icone: (v) => v.$3,
@@ -261,7 +261,7 @@ class _NouveauCompteState extends State<_NouveauCompte> {
           },
         ),
         if (_solde > 0) ...[
-          EtiquetteChamp('Ces ${fcfa(_solde)} étaient-ils déjà comptés dans Boucle ?'),
+          EtiquetteChamp('Ces ${fcfa(_solde)} étaient-ils déjà comptés dans Boucle\u00A0?'),
           ChoixPuces<String?>(
             valeurs: [null, for (final c in etat.comptesActifs) c.id],
             choisie: _depuis,
@@ -272,9 +272,9 @@ class _NouveauCompteState extends State<_NouveauCompte> {
             padding: const EdgeInsets.only(top: 8),
             child: Text(
               _depuis != null
-                  ? 'L’argent sortira de ${etat.compte(_depuis)!.nom} : rien n’est compté deux fois.'
+                  ? 'L’argent sortira de ${etat.compte(_depuis)!.nom}\u00A0: rien n’est compté deux fois.'
                   : _type == TypeCompte.epargne
-                      ? 'L’épargne reste à part : ton chiffre du jour ne change pas.'
+                      ? 'L’épargne reste à part\u00A0: ton chiffre du jour ne change pas.'
                       : 'Cet argent attendra d’être réparti dans tes calebasses.',
               style: manrope(13, couleur: context.palette.texteDoux, hauteur: 1.4),
             ),

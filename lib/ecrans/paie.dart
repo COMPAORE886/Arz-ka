@@ -96,14 +96,14 @@ class _EcranPaieState extends State<EcranPaie> {
   }
 
   Future<void> _choisirDate() async {
-    final d = await demanderDate(context, initiale: _date, premiere: _enCours.debut, derniere: _etat.maintenant, aide: 'Quand est-il arrivé ?');
+    final d = await demanderDate(context, initiale: _date, premiere: _enCours.debut, derniere: _etat.maintenant, aide: 'Quand est-il arrivé\u00A0?');
     if (d != null) setState(() => _date = ecartJours(d, _etat.maintenant) == 0 ? _etat.maintenant : DateTime(d.year, d.month, d.day, 8));
   }
 
   Future<void> _choisirCompte() async {
     final c = await ouvrirFeuille<String>(
       context,
-      (context) => FeuilleFormulaire(titre: 'Sur quel compte ?', children: [
+      (context) => FeuilleFormulaire(titre: 'Sur quel compte\u00A0?', children: [
         for (final c in _etat.comptesCourants)
           LigneChamp(icone: Icons.account_balance_wallet_rounded, titre: c.nom, valeur: c.type.libelle, surAppui: () => Navigator.pop(context, c.id)),
       ]),
@@ -143,14 +143,14 @@ class _EcranPaieState extends State<EcranPaie> {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(20, 4, 20, 12),
             children: [
-              Text('Combien as-tu reçu ?', style: manrope(25, graisse: 800, couleur: p.texte, espacement: -0.5)),
+              Text('Combien as-tu reçu\u00A0?', style: manrope(25, graisse: 800, couleur: p.texte, espacement: -0.5)),
               const SizedBox(height: 4),
               Text(
                 fiche == null
                     ? 'Le salaire net qui est arrivé, sur ton compte ou en main propre.'
                     : fiche.recu > 0
-                        ? '${fiche.fiche.employeur} : ${fcfa(fiche.recu)} déjà reçus sur ${fcfa(fiche.net)}.'
-                        : '${fiche.fiche.employeur}, ${moisEtAnnee(fiche.fiche.mois)} : ${fcfa(fiche.net)} attendus.',
+                        ? '${fiche.fiche.employeur}\u00A0: ${fcfa(fiche.recu)} déjà reçus sur ${fcfa(fiche.net)}.'
+                        : '${fiche.fiche.employeur}, ${moisEtAnnee(fiche.fiche.mois)}\u00A0: ${fcfa(fiche.net)} attendus.',
                 style: manrope(14.5, couleur: p.texteDoux, hauteur: 1.4),
               ),
               const SizedBox(height: 18),

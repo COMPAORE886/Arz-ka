@@ -99,7 +99,7 @@ class _EcranImportState extends State<EcranImport> {
                 'Un fichier CSV de ta banque ou d’un tableur, avec une date, un libellé et un montant (ou débit et crédit). Tu regardes tout avant d’ajouter.',
                 style: manrope(14.5, couleur: p.texte, hauteur: 1.45),
               ),
-              const EtiquetteChamp('C’est le relevé de quel compte ?'),
+              const EtiquetteChamp('C’est le relevé de quel compte\u00A0?'),
               ChoixPuces<Compte>(
                 valeurs: comptes,
                 choisie: etat.livre.comptes[compteId],
@@ -129,7 +129,7 @@ class _EcranImportState extends State<EcranImport> {
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        'Le solde passera de ${context.f(solde)} à ${context.f(solde + effet)}.',
+                        _choisies.isEmpty ? 'Aucune ligne cochée\u00A0: ton solde ne change pas.' : 'Le solde passera de ${context.f(solde)} à ${context.f(solde + effet)}.',
                         style: manrope(14, couleur: solde + effet < 0 && solde >= 0 ? p.piment : p.texteDoux, hauteur: 1.4),
                       ),
                     ],
@@ -140,9 +140,9 @@ class _EcranImportState extends State<EcranImport> {
                     padding: const EdgeInsets.only(top: 12),
                     child: Bandeau(
                       icone: Icons.help_outline_rounded,
-                      texte: '${releve.refus.length} ${pluriel(releve.refus.length, 'ligne')} non ${pluriel(releve.refus.length, 'comprise')}. Ligne ${releve.refus.first.$1} : ${releve.refus.first.$2}.',
+                      texte: '${releve.refus.length} ${pluriel(releve.refus.length, 'ligne')} non ${pluriel(releve.refus.length, 'comprise')}. Ligne ${releve.refus.first.$1}\u00A0: ${releve.refus.first.$2}.',
                       action: releve.refus.length > 1 ? 'Voir' : null,
-                      surAction: () => dire(context, [for (final (n, r) in releve.refus.take(30)) 'Ligne $n : $r'].join('\n'), titre: 'Lignes laissées de côté'),
+                      surAction: () => dire(context, [for (final (n, r) in releve.refus.take(30)) 'Ligne $n\u00A0: $r'].join('\n'), titre: 'Lignes laissées de côté'),
                     ),
                   ),
               ],
@@ -162,7 +162,7 @@ class _EcranImportState extends State<EcranImport> {
                     value: _choisies.contains(i),
                     enabled: !impossible,
                     activeColor: p.bissapPlein,
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 12),
+                    contentPadding: const EdgeInsets.only(left: 12, right: 20),
                     controlAffinity: ListTileControlAffinity.leading,
                     title: Text(l.libelle.isEmpty ? 'Sans libellé' : l.libelle, maxLines: 2, overflow: TextOverflow.ellipsis, style: manrope(15, graisse: 640, couleur: impossible ? p.texteDoux : p.texte)),
                     subtitle: context.grandTexte

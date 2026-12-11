@@ -8,10 +8,10 @@ import 'plan.dart';
 export 'plan.dart';
 
 enum Genre {
-  chargeFixe('Charge fixe', 'Payée une fois dans le mois : réservée, elle ne compte pas dans le chiffre du jour.'),
-  quotidien('Quotidien', 'Les dépenses de tous les jours : elles font le chiffre du jour.'),
-  engagement('Engagement', 'Ce que tu as promis : famille, tontine, dettes.'),
-  imprevu('Imprévu', 'Mis de côté pour ce qu’on ne prévoit pas : santé, cérémonies.'),
+  chargeFixe('Charge fixe', 'Payée une fois dans le mois\u00A0: réservée, elle ne compte pas dans le chiffre du jour.'),
+  quotidien('Quotidien', 'Les dépenses de tous les jours\u00A0: elles font le chiffre du jour.'),
+  engagement('Engagement', 'Ce que tu as promis\u00A0: famille, tontine, dettes.'),
+  imprevu('Imprévu', 'Mis de côté pour ce qu’on ne prévoit pas\u00A0: santé, cérémonies.'),
   epargne('Épargne', 'Ce que tu gardes pour plus tard.');
 
   const Genre(this.libelle, this.explication);

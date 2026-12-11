@@ -93,7 +93,7 @@ class EcranSecurite extends StatelessWidget {
                   (Icons.lock_rounded, 'Tes données sont toujours chiffrées sur le téléphone, avec ou sans code. La clé est gardée dans le coffre du système.'),
                   (Icons.pin_rounded, 'Le code empêche d’ouvrir Boucle à qui tient ton téléphone déverrouillé. Il ne remplace pas le verrou du téléphone lui-même.'),
                   (Icons.hourglass_bottom_rounded, 'Après cinq essais manqués, il faut attendre de plus en plus longtemps. Rien n’est jamais effacé tout seul.'),
-                  (Icons.wifi_off_rounded, 'Boucle n’a pas accès à Internet : elle ne peut rien envoyer.'),
+                  (Icons.wifi_off_rounded, 'Boucle n’a pas accès à Internet\u00A0: elle ne peut rien envoyer.'),
                 ])
                   Padding(
                     padding: const EdgeInsets.fromLTRB(20, 6, 20, 6),
@@ -215,7 +215,7 @@ class _NouveauCodeState extends State<_NouveauCode> {
   @override
   Widget build(BuildContext context) => _Page(
         titre: _premier == null ? 'Choisis un code' : 'Encore une fois',
-        message: _erreur ?? (_premier == null ? 'Évite ton année de naissance. Si tu l’oublies, il faudra tout effacer : fais une sauvegarde.' : 'Pour vérifier que tu l’as bien en tête.'),
+        message: _erreur ?? (_premier == null ? 'Évite ton année de naissance. Si tu l’oublies, il faudra tout effacer\u00A0: fais une sauvegarde.' : 'Pour vérifier que tu l’as bien en tête.'),
         alerte: _erreur != null,
         enfant: Column(children: [
           PaveCode(key: ValueKey((_longueur, _premier == null)), longueur: _longueur, surCode: _recevoir),

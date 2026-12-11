@@ -30,7 +30,7 @@ class RangeePieces extends StatelessWidget {
             onPressed: () => _ouvrir(context, x),
             onDeleted: () async {
               final etat = PorteeBoucle.lire(context);
-              if (await confirmer(context, titre: 'Retirer ce fichier ?', texte: '${x.nom} sera effacé de Boucle.', oui: 'Retirer', danger: true) && context.mounted) {
+              if (await confirmer(context, titre: 'Retirer ce fichier\u00A0?', texte: '${x.nom} sera effacé de Boucle.', oui: 'Retirer', danger: true) && context.mounted) {
                 await agir(context, () => etat.retirerPiece(x.id));
               }
             },
@@ -46,7 +46,7 @@ class RangeePieces extends StatelessWidget {
     if (x.estImage) {
       await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => _Image(x, octets)));
     } else if (await confirmer(context,
-        titre: 'Ouvrir ${x.nom} ?', texte: 'Boucle en garde une copie chiffrée. Pour le lire, enregistre-le dans tes fichiers : cette copie-là ne sera pas protégée.', oui: 'Enregistrer')) {
+        titre: 'Ouvrir ${x.nom}\u00A0?', texte: 'Boucle en garde une copie chiffrée. Pour le lire, enregistre-le dans tes fichiers\u00A0: cette copie-là ne sera pas protégée.', oui: 'Enregistrer')) {
       await fichiers.enregistrer(x.nom, octets);
     }
   }

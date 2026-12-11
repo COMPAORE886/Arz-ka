@@ -65,6 +65,7 @@ Regarder les écrans pour de vrai : clair, sombre, grand texte (200 %), petit é
 ## Écrire dans l'application
 
 - Tutoiement, phrases courtes, mots du quotidien : « il te reste », « tu dois », « on te doit ».
+- Une espace insécable (`\u00A0`) devant `? ! : ;` et dans les guillemets : un signe ne reste jamais seul en début de ligne.
 - Jamais de reproche. « Le marché dépasse de 3 000 F », pas « tu as trop dépensé ».
 - Une prévision annonce sa base : « au rythme des 7 derniers jours ».
 - Un pourcentage ne s'affiche que si la base n'est ni nulle ni absente.
