@@ -16,6 +16,7 @@ class Palette extends ThemeExtension<Palette> {
     required this.miel,
     required this.mielProfond,
     required this.bissap,
+    required this.bissapPlein,
     required this.surBissap,
     required this.piment,
     required this.nere,
@@ -31,7 +32,11 @@ class Palette extends ThemeExtension<Palette> {
   final Color filet;
   final Color miel;
   final Color mielProfond;
+  /// Le bissap des mots, des icônes et des traits.
   final Color bissap;
+
+  /// Celui des boutons et des pastilles : il reste profond la nuit, alors que les mots doivent s'éclaircir.
+  final Color bissapPlein;
   final Color surBissap;
   final Color piment;
   final Color nere;
@@ -50,9 +55,10 @@ class Palette extends ThemeExtension<Palette> {
     miel: Color(0xFFD9A13B),
     mielProfond: Color(0xFFB07A1C),
     bissap: Color(0xFF8E1F48),
+    bissapPlein: Color(0xFF8E1F48),
     surBissap: Color(0xFFFFF4F7),
-    piment: Color(0xFFC8402A),
-    nere: Color(0xFF5E7A22),
+    piment: Color(0xFFB83823),
+    nere: Color(0xFF546E1D),
     pyrogravure: Color(0xFF6E4421),
     sombre: false,
   );
@@ -66,8 +72,28 @@ class Palette extends ThemeExtension<Palette> {
     filet: Color(0xFF3A3129),
     miel: Color(0xFFE4B356),
     mielProfond: Color(0xFFC79236),
-    bissap: Color(0xFFD65B86),
-    surBissap: Color(0xFF2A0A17),
+    bissap: Color(0xFFDC6A92),
+    bissapPlein: Color(0xFFB83F6C),
+    surBissap: Color(0xFFFFF4F7),
+    piment: Color(0xFFF0745E),
+    nere: Color(0xFFA3C25A),
+    pyrogravure: Color(0xFFE2C79E),
+    sombre: true,
+  );
+
+  /// Pour les écrans OLED : le fond s'éteint, les surfaces gardent la chaleur de la nuit.
+  static const noir = Palette(
+    fond: Color(0xFF000000),
+    surface: Color(0xFF14110D),
+    surfaceRelevee: Color(0xFF221C16),
+    texte: Color(0xFFF3EBDD),
+    texteDoux: Color(0xFFBDAE9B),
+    filet: Color(0xFF332B24),
+    miel: Color(0xFFE4B356),
+    mielProfond: Color(0xFFC79236),
+    bissap: Color(0xFFDC6A92),
+    bissapPlein: Color(0xFFB83F6C),
+    surBissap: Color(0xFFFFF4F7),
     piment: Color(0xFFF0745E),
     nere: Color(0xFFA3C25A),
     pyrogravure: Color(0xFFE2C79E),
@@ -90,6 +116,7 @@ class Palette extends ThemeExtension<Palette> {
       miel: Color.lerp(miel, other.miel, t)!,
       mielProfond: Color.lerp(mielProfond, other.mielProfond, t)!,
       bissap: Color.lerp(bissap, other.bissap, t)!,
+      bissapPlein: Color.lerp(bissapPlein, other.bissapPlein, t)!,
       surBissap: Color.lerp(surBissap, other.surBissap, t)!,
       piment: Color.lerp(piment, other.piment, t)!,
       nere: Color.lerp(nere, other.nere, t)!,
@@ -99,8 +126,27 @@ class Palette extends ThemeExtension<Palette> {
   }
 }
 
+/// Les couleurs des graphiques. L'ordre compte : deux voisines se distinguent aussi pour un daltonien
+/// (mesuré, voir docs/VALIDATION.md). L'indigo est celui des teinturiers.
+extension CouleursDesGraphiques on Palette {
+  Color get serieMiel => sombre ? const Color(0xFFB98428) : const Color(0xFFB07A1C);
+  Color get serieIndigo => sombre ? const Color(0xFF5B8DD6) : const Color(0xFF2C5AA0);
+  Color get serieNere => sombre ? const Color(0xFF7F9C3A) : const Color(0xFF5E7A22);
+  Color get serieBissap => sombre ? const Color(0xFFD65B86) : const Color(0xFF8E1F48);
+  Color get serieMauve => sombre ? const Color(0xFF8C7BE0) : const Color(0xFF7A5BC7);
+
+  /// Du moins au plus, en une seule teinte.
+  List<Color> get rampe => sombre
+      ? const [Color(0xFF6B5026), Color(0xFF94702C), Color(0xFFC79236), Color(0xFFF0CE8A)]
+      : const [Color(0xFFD3A95A), Color(0xFFB07A1C), Color(0xFF835418), Color(0xFF4A2C12)];
+}
+
 extension PaletteDuContexte on BuildContext {
   Palette get palette => Theme.of(this).extension<Palette>()!;
+  bool get calme => MediaQuery.disableAnimationsOf(this);
+
+  /// Le texte est réglé si grand qu'un montant ne tient plus à côté de son nom : il passe dessous.
+  bool get grandTexte => MediaQuery.textScalerOf(this).scale(10) > 15;
 }
 
 /// Manrope, la police de l'interface, à la graisse voulue (police variable).
@@ -134,7 +180,7 @@ ThemeData construireTheme(Palette p) {
     secondary: p.miel,
     onSecondary: const Color(0xFF2B1A0E),
     error: p.piment,
-    onError: Colors.white,
+    onError: p.sombre ? const Color(0xFF2A0A07) : Colors.white,
     surface: p.surface,
     onSurface: p.texte,
   );
@@ -158,6 +204,44 @@ ThemeData construireTheme(Palette p) {
     fontFamily: 'Manrope',
     extensions: [p],
     splashFactory: InkSparkle.splashFactory,
+    chipTheme: ChipThemeData(
+      backgroundColor: p.surfaceRelevee,
+      selectedColor: p.bissapPlein,
+      side: BorderSide.none,
+      shape: const StadiumBorder(),
+      showCheckmark: false,
+      labelStyle: manrope(14, graisse: 650, couleur: p.texte),
+      secondaryLabelStyle: manrope(14, graisse: 650, couleur: p.surBissap),
+    ),
+    segmentedButtonTheme: SegmentedButtonThemeData(
+      style: SegmentedButton.styleFrom(
+        foregroundColor: p.texte,
+        selectedForegroundColor: p.surBissap,
+        selectedBackgroundColor: p.bissapPlein,
+        side: BorderSide(color: p.filet),
+        textStyle: manrope(13.5, graisse: 680),
+        visualDensity: VisualDensity.compact,
+      ),
+    ),
+    dialogTheme: DialogThemeData(
+      backgroundColor: p.surface,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(26)),
+      titleTextStyle: manrope(19, graisse: 760, couleur: p.texte),
+      contentTextStyle: manrope(15, couleur: p.texteDoux, hauteur: 1.45),
+    ),
+    appBarTheme: AppBarTheme(
+      backgroundColor: p.fond,
+      foregroundColor: p.texte,
+      surfaceTintColor: Colors.transparent,
+      elevation: 0,
+      scrolledUnderElevation: 0,
+      titleTextStyle: manrope(19, graisse: 780, couleur: p.texte, espacement: -0.2),
+    ),
+    switchTheme: SwitchThemeData(
+      trackColor: WidgetStateProperty.resolveWith((e) => e.contains(WidgetState.selected) ? p.bissapPlein : p.surfaceRelevee),
+      thumbColor: WidgetStateProperty.resolveWith((e) => e.contains(WidgetState.selected) ? p.surBissap : p.texteDoux),
+      trackOutlineColor: WidgetStateProperty.resolveWith((e) => e.contains(WidgetState.selected) ? Colors.transparent : p.texteDoux),
+    ),
     dividerTheme: DividerThemeData(color: p.filet, thickness: 1, space: 1),
     snackBarTheme: SnackBarThemeData(
       behavior: SnackBarBehavior.floating,
@@ -168,8 +252,8 @@ ThemeData construireTheme(Palette p) {
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
-        backgroundColor: p.bissap,
-        foregroundColor: schema.onPrimary,
+        backgroundColor: p.bissapPlein,
+        foregroundColor: p.surBissap,
         minimumSize: const Size.fromHeight(56),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
         textStyle: manrope(16, graisse: 750),

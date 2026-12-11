@@ -3,6 +3,7 @@
 /// deux gouttes floutées puis seuillées se rejoignent pendant le trajet (effet « metaball »).
 library;
 
+import 'dart:math' as math;
 import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/services.dart';
@@ -55,8 +56,13 @@ class _BarreGluanteState extends State<BarreGluante> with SingleTickerProviderSt
     super.dispose();
   }
 
-  /// Centre horizontal (de 0 à 1) d'un onglet : deux à gauche du « + », deux à droite.
-  double _centre(int i) => const [1 / 11, 3 / 11, 8 / 11, 10 / 11][i];
+  /// Les bords arrondis et la place du « + » : le reste se partage en quatre, deux onglets de chaque côté.
+  static const double _bord = 6;
+  static double _milieu(double largeur) => math.max(70, largeur * 0.24);
+  static double _place(double largeur) => (largeur - 2 * _bord - _milieu(largeur)) / 4;
+
+  /// Centre horizontal d'un onglet dans une barre de cette largeur.
+  static double _centre(int i, double largeur) => _bord + _place(largeur) * (i + 0.5) + (i > 1 ? _milieu(largeur) : 0);
 
   @override
   Widget build(BuildContext context) {
@@ -89,25 +95,28 @@ class _BarreGluanteState extends State<BarreGluante> with SingleTickerProviderSt
                               final t = _trajet.isAnimating || _trajet.value > 0 ? _trajet.value : 1.0;
                               final tete = Curves.easeOutCubic.transform(t);
                               final queue = Curves.easeInOutCubic.transform((t * 1.25 - 0.25).clamp(0.0, 1.0));
-                              final de = _centre(_depart), vers = _centre(widget.indice);
-                              final xTete = (de + (vers - de) * tete) * c.maxWidth;
-                              final xQueue = (de + (vers - de) * queue) * c.maxWidth;
+                              final de = _centre(_depart, c.maxWidth), vers = _centre(widget.indice, c.maxWidth);
+                              final xTete = de + (vers - de) * tete;
+                              final xQueue = de + (vers - de) * queue;
                               return Stack(children: [
-                                _goutte(xQueue, 15, p.bissap),
-                                _goutte(xTete, 16.5, p.bissap),
+                                _goutte(xQueue, 15, p.bissapPlein),
+                                _goutte(xTete, 16.5, p.bissapPlein),
                               ]);
                             },
                           ),
                         ),
                       ),
                     ),
-                    Row(
-                      children: [
-                        for (var i = 0; i < widget.onglets.length; i++) ...[
-                          if (i == 2) const Spacer(flex: 3),
-                          Expanded(flex: 2, child: _onglet(context, i)),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: _bord),
+                      child: Row(
+                        children: [
+                          for (var i = 0; i < widget.onglets.length; i++) ...[
+                            if (i == 2) SizedBox(width: _milieu(c.maxWidth)),
+                            Expanded(child: _onglet(context, i, c.maxWidth < 330 ? 10 : 11.5)),
+                          ],
                         ],
-                      ],
+                      ),
                     ),
                   ],
                 ),
@@ -139,7 +148,7 @@ class _BarreGluanteState extends State<BarreGluante> with SingleTickerProviderSt
   /// Hauteur du centre des icônes dans la barre de 76 points.
   static const double _centreIcone = 28;
 
-  Widget _onglet(BuildContext context, int i) {
+  Widget _onglet(BuildContext context, int i, double taille) {
     final p = context.palette;
     final actif = i == widget.indice;
     final o = widget.onglets[i];
@@ -166,7 +175,7 @@ class _BarreGluanteState extends State<BarreGluante> with SingleTickerProviderSt
                 fit: BoxFit.scaleDown,
                 child: Text(
                   o.libelle,
-                  style: manrope(11.5, graisse: actif ? 780 : 600, couleur: actif ? p.bissap : p.texteDoux),
+                  style: manrope(taille, graisse: actif ? 780 : 600, couleur: actif ? p.bissap : p.texteDoux),
                   maxLines: 1,
                   softWrap: false,
                 ),
@@ -217,12 +226,12 @@ class _BoutonAjoutState extends State<_BoutonAjout> {
               gradient: LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                colors: [Color.lerp(p.bissap, Colors.white, 0.12)!, p.bissap],
+                colors: [Color.lerp(p.bissapPlein, Colors.white, 0.12)!, p.bissapPlein],
               ),
-              boxShadow: [BoxShadow(color: p.bissap.withValues(alpha: 0.38), blurRadius: 20, offset: const Offset(0, 8))],
+              boxShadow: [BoxShadow(color: p.bissapPlein.withValues(alpha: 0.38), blurRadius: 20, offset: const Offset(0, 8))],
               border: Border.all(color: p.fond, width: 4),
             ),
-            child: Icon(Icons.add_rounded, size: 32, color: p.sombre ? const Color(0xFF2A0A17) : Colors.white),
+            child: Icon(Icons.add_rounded, size: 32, color: p.surBissap),
           ),
         ),
       ),
