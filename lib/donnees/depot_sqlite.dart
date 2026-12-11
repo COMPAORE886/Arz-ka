@@ -183,6 +183,7 @@ class DepotSqlite implements Depot {
       tontines: m['tontines']!.cast<Tontine>().toList(),
       scenarios: m['scenarios']!.cast<Scenario>().toList(),
       pieces: m['pieces']!.cast<Piece>().toList(),
+      notes: m['notes']!.cast<NoteFinanciere>().toList(),
     );
   }
 

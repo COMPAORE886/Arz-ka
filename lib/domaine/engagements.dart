@@ -163,11 +163,11 @@ class SuiviObjectif {
   }
 }
 
-enum OrigineAttendu { echeance, dette, tontine, cagnotte, salaire }
+enum OrigineAttendu { echeance, dette, tontine, cagnotte, salaire, note }
 
 /// Un mouvement attendu, qui n'a encore touché à rien.
 class Attendu {
-  const Attendu({required this.origine, required this.id, required this.libelle, required this.date, required this.montant, required this.entrant});
+  const Attendu({required this.origine, required this.id, required this.libelle, required this.date, required this.montant, required this.entrant, this.calebasseId});
 
   final OrigineAttendu origine;
   final String id;
@@ -175,6 +175,16 @@ class Attendu {
   final DateTime date;
   final int montant;
   final bool entrant;
+  final String? calebasseId;
+
+  /// La chose de Boucle d'où vient cette attente ; null pour une note, qui a son propre écran.
+  Lien? get lien => switch (origine) {
+        OrigineAttendu.echeance => Lien(CibleLien.echeance, id),
+        OrigineAttendu.dette => Lien(CibleLien.dette, id),
+        OrigineAttendu.tontine || OrigineAttendu.cagnotte => Lien(CibleLien.tontine, id),
+        OrigineAttendu.salaire => Lien(CibleLien.fiche, id),
+        OrigineAttendu.note => null,
+      };
 
   bool enRetard(DateTime aujourdhui) => date.isBefore(jour(aujourdhui));
 }
@@ -190,7 +200,7 @@ List<Attendu> attendus(Donnees d, DateTime maintenant, DateTime fin) {
   for (final e in d.echeances.where((e) => e.active)) {
     for (final date in datesDuRythme(e.debut, e.rythme, depuis, fin, fin: e.fin)) {
       if (fait(e.id, date) || e.ignorees.any((i) => jour(i) == date)) continue;
-      liste.add(Attendu(origine: OrigineAttendu.echeance, id: e.id, libelle: e.libelle, date: date, montant: e.montant, entrant: e.revenu));
+      liste.add(Attendu(origine: OrigineAttendu.echeance, id: e.id, libelle: e.libelle, date: date, montant: e.montant, entrant: e.revenu, calebasseId: e.calebasseId));
     }
   }
   for (final x in d.dettes) {
@@ -204,6 +214,7 @@ List<Attendu> attendus(Donnees d, DateTime maintenant, DateTime fin) {
         date: l.date,
         montant: l.montant,
         entrant: x.sens == SensDette.onMeDoit,
+        calebasseId: x.calebasseId,
       ));
     }
   }
@@ -214,7 +225,7 @@ List<Attendu> attendus(Donnees d, DateTime maintenant, DateTime fin) {
       if (date.isAfter(fin)) break;
       if (date.isBefore(depuis)) continue;
       if (!suivi.cotisationFaite(tour)) {
-        liste.add(Attendu(origine: OrigineAttendu.tontine, id: t.id, libelle: t.nom, date: date, montant: t.cotisation, entrant: false));
+        liste.add(Attendu(origine: OrigineAttendu.tontine, id: t.id, libelle: t.nom, date: date, montant: t.cotisation, entrant: false, calebasseId: t.calebasseId));
       }
       if (tour == t.monTour && !suivi.aRecu) {
         liste.add(Attendu(origine: OrigineAttendu.cagnotte, id: t.id, libelle: 'Ton tour\u00A0: ${t.nom}', date: date, montant: t.cagnotte, entrant: true));
@@ -225,6 +236,18 @@ List<Attendu> attendus(Donnees d, DateTime maintenant, DateTime fin) {
     final suivi = SuiviFiche(f, livre);
     if (suivi.reste <= 0 || f.prevueLe.isAfter(fin)) continue;
     liste.add(Attendu(origine: OrigineAttendu.salaire, id: f.id, libelle: 'Salaire, ${f.employeur}', date: jour(f.prevueLe), montant: suivi.reste, entrant: true));
+  }
+  for (final n in d.notes) {
+    if (!n.prevoit || livre.reglee(n) || n.date.isAfter(fin) || n.date.isBefore(depuis)) continue;
+    liste.add(Attendu(
+      origine: OrigineAttendu.note,
+      id: n.id,
+      libelle: n.texte,
+      date: jour(n.date),
+      montant: n.montant!,
+      entrant: n.genre == GenreNote.rentree,
+      calebasseId: n.idDe(CibleLien.calebasse),
+    ));
   }
   return liste..sort((a, b) => a.date.compareTo(b.date));
 }

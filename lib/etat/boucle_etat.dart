@@ -20,6 +20,7 @@ import '../donnees/depot.dart';
 
 export '../domaine/verifications.dart' show Refus;
 
+part 'actions_notes.dart';
 part 'actions_plan.dart';
 
 /// La base a refusé d'écrire (mémoire pleine, fichier abîmé). L'alerte a déjà été montrée.

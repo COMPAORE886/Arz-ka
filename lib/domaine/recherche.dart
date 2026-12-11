@@ -7,12 +7,20 @@ import 'regles.dart';
 /// Minuscules et sans accents : « electricite » trouve « Électricité ».
 String plat(String s) {
   const avec = 'àâäáãéèêëíìîïóòôöõúùûüçñ’', sans = "aaaaaeeeeiiiiooooouuuucn'";
-  final b = StringBuffer();
-  for (final c in s.toLowerCase().split('')) {
-    final i = avec.indexOf(c);
-    b.write(i < 0 ? c : sans[i]);
+  final bas = s.toLowerCase();
+  StringBuffer? b;
+  for (var i = 0; i < bas.length; i++) {
+    final c = bas.codeUnitAt(i);
+    // La plupart des lettres n'ont pas d'accent : rien à chercher, et rien à recopier tant qu'aucune n'en a.
+    if (c < 128) {
+      b?.writeCharCode(c);
+      continue;
+    }
+    b ??= StringBuffer(bas.substring(0, i));
+    final k = avec.indexOf(bas[i]);
+    b.write(k < 0 ? bas[i] : sans[k]);
   }
-  return b.toString().replaceAll('œ', 'oe');
+  return b == null ? bas : b.toString().replaceAll('œ', 'oe');
 }
 
 class Filtre {

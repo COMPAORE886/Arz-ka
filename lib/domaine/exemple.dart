@@ -190,7 +190,28 @@ Donnees exempleAwa(DateTime maintenant, {int mois = 14}) {
       Dette(id: 'mariam', avec: 'Mariam', sens: SensDette.onMeDoit, capital: 15000, debut: plusJours(prochaine, -20), note: 'Pour la rentrée de sa fille'),
     ],
     tontines: [tontine],
+    notes: _carnet(prochaine, maintenant),
     scenarios: const [Scenario(id: 'loyer-plus-cher', nom: 'Un loyer plus cher', mois: 12, chargeEnPlus: 15000)],
   );
   return donnees.copyWith(cycles: reporterLesRestes(donnees));
+}
+
+/// Le carnet d'Awa : des prix, des heures en plus, des envies, et l'argent que Mariam doit lui rendre.
+List<NoteFinanciere> _carnet(DateTime paie, DateTime maintenant) {
+  final auj = jour(maintenant);
+  NoteFinanciere note(String id, int apres, GenreNote genre, String texte, {int? montant, List<Lien> liens = const []}) {
+    final date = plusJours(paie, apres);
+    return NoteFinanciere(id: id, date: date, genre: genre, texte: texte, montant: montant, liens: liens, creeLe: date.isBefore(auj) ? date : plusJours(auj, -1));
+  }
+
+  return [
+    note('heures', -9, GenreNote.travail, 'Trois heures en plus samedi, pour l’inventaire'),
+    note('riz', 3, GenreNote.note, 'Le sac de riz a encore augmenté chez Issa. Comparer à Sankaryaré.', montant: 24000, liens: const [Lien(CibleLien.calebasse, 'marche')]),
+    // Ce qui ne se sait qu'une fois le jour passé.
+    if (!plusJours(paie, 6).isAfter(auj)) note('absence', 6, GenreNote.travail, 'Absente le matin, rendez-vous médical avec certificat'),
+    note('pneus', 14, GenreNote.rappel, 'Demander le prix des pneus avant de décider pour la moto',
+        liens: const [Lien(CibleLien.objectif, 'moto'), Lien(CibleLien.calebasse, 'transport')]),
+    note('mariam-rend', 15, GenreNote.rentree, 'Mariam doit me rendre une première partie', montant: 5000, liens: const [Lien(CibleLien.dette, 'mariam')]),
+    note('tenues', 25, GenreNote.depense, 'Tenues de fin d’année pour les enfants', montant: 4000, liens: const [Lien(CibleLien.calebasse, 'ceremonies')]),
+  ];
 }

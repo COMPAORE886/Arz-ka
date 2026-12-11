@@ -187,6 +187,23 @@ CREATE TABLE contenus (
   octets BLOB NOT NULL
 ) STRICT;
 ''',
+  // 1.2 : le carnet. Les liens et l'opération née d'une note restent écrits même si leur cible s'efface :
+  // « Annuler » la ramène, et le lien avec elle.
+  '''
+CREATE TABLE notes (
+  id TEXT PRIMARY KEY,
+  date TEXT NOT NULL,
+  genre TEXT NOT NULL,
+  texte TEXT NOT NULL CHECK (texte <> ''),
+  montant INTEGER CHECK (montant > 0),
+  faite INTEGER NOT NULL CHECK (faite IN (0, 1)),
+  liens TEXT NOT NULL CHECK (json_valid(liens)),
+  operation TEXT,
+  cree_le TEXT NOT NULL
+) STRICT;
+
+CREATE INDEX notes_par_date ON notes (date);
+''',
 ];
 
 /// Le lien entre une liste de [Donnees] et sa table : les colonnes portent le nom des clés JSON.
@@ -235,6 +252,8 @@ final List<TableDe<Object?>> tables = [
   _t<Scenario>('scenarios', ['id', 'nom', 'mois', 'salaire', 'depenses', 'inflation', 'charge_en_plus', 'achat', 'achat_mois'], (d) => d.scenarios, (x) => x.id, (x) => x.versJson(),
       Scenario.depuisJson),
   _t<Piece>('pieces', ['id', 'nom', 'type_mime', 'taille', 'operation', 'fiche'], (d) => d.pieces, (x) => x.id, (x) => x.versJson(), Piece.depuisJson),
+  _t<NoteFinanciere>('notes', ['id', 'date', 'genre', 'texte', 'montant', 'faite', 'liens', 'operation', 'cree_le'], (d) => d.notes, (x) => x.id, (x) => x.versJson(),
+      NoteFinanciere.depuisJson),
 ];
 
 TableDe<Object?> _t<T>(

@@ -141,6 +141,15 @@ class Livre {
   late final Map<String, Calebasse> calebasses = {for (final c in donnees.calebasses) c.id: c};
   late final Map<String, Compte> comptes = {for (final c in donnees.comptes) c.id: c};
 
+  /// Les notes dont l'argent a bougé : leur opération existe toujours.
+  late final Set<String> notesPayees = () {
+    final parOperation = {for (final n in donnees.notes) ?n.operationId: n.id};
+    return parOperation.isEmpty ? const <String>{} : {for (final o in donnees.operations) ?parOperation[o.id]};
+  }();
+
+  /// Une note qui n'attend plus rien : cochée, ou devenue une vraie opération.
+  bool reglee(NoteFinanciere n) => n.faite || notesPayees.contains(n.id);
+
   void _dette(Operation o) {
     final id = o.detteId!;
     // Rendre de l'argent : il sort pour une dette, il rentre pour une créance. L'inverse est le prêt lui-même.

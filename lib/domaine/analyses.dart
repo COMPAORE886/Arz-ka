@@ -239,7 +239,7 @@ List<Observation> observer(Donnees d, Duree duree, DateTime maintenant) {
     liste.add(Observation(Ton.info, 'Les frais de transfert\u00A0: ${fcfa(ici.frais)}', 'Total des frais notés ${vecue.libelle}.'));
   }
 
-  final complets = [for (final m in Synthese(d, Periode.de(Duree.an, d, maintenant), maintenant).parMois) if (_complet(m.mois, ici.premiereDonnee, maintenant)) m];
+  final complets = moisComplets(d, maintenant, 11);
   if (complets.length >= 3) {
     final tri = [...complets]..sort((a, b) => a.depenses.compareTo(b.depenses));
     if (tri.last.depenses > tri.first.depenses) {
@@ -248,8 +248,11 @@ List<Observation> observer(Donnees d, Duree duree, DateTime maintenant) {
     }
   }
 
-  final semaine = _jourLePlusCher(d, maintenant);
-  if (semaine != null) liste.add(semaine);
+  final cher = jourLePlusCher(d, maintenant);
+  if (cher != null) {
+    liste.add(Observation(Ton.info, 'Le ${joursDeLaSemaine[cher.jour]} est ton jour le plus cher',
+        '${fcfa(cher.moyenne)} en moyenne pour le quotidien, contre ${fcfa(cher.tousLesJours)} tous jours confondus, sur $_semainesRegardees semaines.'));
+  }
 
   for (final o in d.objectifs.where((o) => !o.clos)) {
     final suivi = SuiviObjectif(o, livre);
@@ -275,11 +278,19 @@ List<Observation> observer(Donnees d, Duree duree, DateTime maintenant) {
   return liste;
 }
 
-bool _complet(DateTime mois, DateTime? premiere, DateTime maintenant) =>
-    premiere != null && !premiere.isAfter(mois) && !DateTime(mois.year, mois.month + 1).isAfter(jour(maintenant));
+/// Les [nombre] derniers mois civils finis que Boucle connaît en entier, du plus ancien au plus récent.
+List<MoisDeSynthese> moisComplets(Donnees d, DateTime maintenant, int nombre) {
+  final s = Synthese(d, Periode(DateTime(maintenant.year, maintenant.month - nombre), DateTime(maintenant.year, maintenant.month)), maintenant);
+  final premiere = s.premiereDonnee;
+  return [for (final m in s.parMois) if (premiere != null && !premiere.isAfter(m.mois)) m];
+}
 
-Observation? _jourLePlusCher(Donnees d, DateTime maintenant) {
-  const semaines = 12;
+const joursDeLaSemaine = ['', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'];
+const _semainesRegardees = 12;
+
+/// Le jour où le quotidien coûte nettement plus (un quart de plus que la moyenne) ; null si aucun ne se détache.
+({int jour, int moyenne, int tousLesJours})? jourLePlusCher(Donnees d, DateTime maintenant) {
+  const semaines = _semainesRegardees;
   final periode = Periode(plusJours(maintenant, -7 * semaines), jour(maintenant));
   final s = Synthese(d, periode, maintenant);
   if (s.premiereDonnee == null || s.premiereDonnee!.isAfter(periode.debut)) return null;
@@ -297,9 +308,7 @@ Observation? _jourLePlusCher(Donnees d, DateTime maintenant) {
     if (totaux[j] > totaux[pire]) pire = j;
   }
   if (total == 0 || totaux[pire] * 7 < total * 1.25) return null;
-  const noms = ['', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'];
-  return Observation(Ton.info, 'Le ${noms[pire]} est ton jour le plus cher',
-      '${fcfa(totaux[pire] ~/ semaines)} en moyenne pour le quotidien, contre ${fcfa(total ~/ (7 * semaines))} les autres jours confondus, sur $semaines semaines.');
+  return (jour: pire, moyenne: totaux[pire] ~/ semaines, tousLesJours: total ~/ (7 * semaines));
 }
 
 /// Un mois d'une projection.
@@ -330,8 +339,7 @@ class Projection {
 Projection projeter(Donnees d, Scenario s, DateTime maintenant) {
   final livre = Livre.de(d);
   final r = d.reglages!;
-  final passes = Synthese(d, Periode(DateTime(maintenant.year, maintenant.month - 6), DateTime(maintenant.year, maintenant.month)), maintenant);
-  final complets = [for (final m in passes.parMois) if (_complet(m.mois, passes.premiereDonnee, maintenant)) m];
+  final complets = moisComplets(d, maintenant, 6);
   final int revenu, depense;
   final String base;
   if (complets.isEmpty) {

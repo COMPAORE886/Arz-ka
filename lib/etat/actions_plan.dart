@@ -46,18 +46,24 @@ extension ActionsPlan on BoucleEtat {
   }
 
   /// L'attendu est arrivé : il devient une vraie opération, une seule fois pour cette date.
-  Future<void> confirmer(Attendu a, {int? montant, String? compteId, int? interets}) {
+  Future<void> confirmer(Attendu a, {int? montant, String? compteId, int? interets}) async {
     final somme = montant ?? a.montant;
     final e = _donnees.echeances.where((x) => x.id == a.id).firstOrNull;
-    final dette = _donnees.dettes.where((x) => x.id == a.id).firstOrNull;
-    final tontine = _donnees.tontines.where((x) => x.id == a.id).firstOrNull;
+    final n = a.origine == OrigineAttendu.note ? _donnees.notes.firstWhere((x) => x.id == a.id) : null;
+    // Une note reliée à une dette ou à une tontine fait bouger cette dette ou cette tontine, pas une dépense ordinaire.
+    final dette = _donnees.dettes
+        .where((x) => n == null ? x.id == a.id : x.id == n.idDe(CibleLien.dette) && !x.close && (x.sens == SensDette.onMeDoit) == a.entrant)
+        .firstOrNull;
+    final tontine = _donnees.tontines.where((x) => n == null ? x.id == a.id : dette == null && x.id == n.idDe(CibleLien.tontine) && !x.close).firstOrNull;
     final propose = e?.compteId != null && !(compte(e!.compteId)?.archive ?? true) ? e.compteId! : compteHabituel;
     if (a.origine == OrigineAttendu.salaire) return encaisserSalaire(montant: somme, compteId: compteId, ficheId: a.id);
-    return enregistrerOperation(Operation(
+    final o = Operation(
       id: _id('o'),
       type: switch (a.origine) {
         OrigineAttendu.dette => TypeOperation.dette,
         OrigineAttendu.tontine || OrigineAttendu.cagnotte => TypeOperation.tontine,
+        OrigineAttendu.note when dette != null => TypeOperation.dette,
+        OrigineAttendu.note when tontine != null => TypeOperation.tontine,
         _ => a.entrant ? TypeOperation.revenu : TypeOperation.depense,
       },
       montant: somme,
@@ -65,14 +71,22 @@ extension ActionsPlan on BoucleEtat {
       compteId: compteId ?? propose,
       entrant: a.entrant,
       interets: dette == null ? 0 : math.min(somme, interets ?? SuiviDette(dette, livre).interetsProposes),
-      calebasseId: a.entrant ? null : (e?.calebasseId ?? dette?.calebasseId ?? tontine?.calebasseId),
+      calebasseId: a.entrant ? null : (a.calebasseId ?? dette?.calebasseId ?? tontine?.calebasseId),
       note: a.libelle,
       echeanceId: e?.id,
       detteId: dette?.id,
       tontineId: tontine?.id,
       // La cagnotte tombe le même jour qu'une cotisation : seule la cotisation porte la date du tour.
-      echeanceDate: a.origine == OrigineAttendu.cagnotte ? null : a.date,
-    ));
+      // Une note garde elle-même la trace de son opération.
+      echeanceDate: a.origine == OrigineAttendu.cagnotte || a.origine == OrigineAttendu.note ? null : a.date,
+    );
+    if (n == null) {
+      await enregistrerOperation(o);
+      return;
+    }
+    verifierOperation(_donnees, o, maintenant);
+    final (d, mise) = _versEpargne(_donnees, o);
+    await _changer(_avecOperations(d.copyWith(notes: BoucleEtat._avec(d.notes, n.copyWith(operationId: () => mise.id), (x) => x.id)), [mise]));
   }
 
   Future<void> sauter(Attendu a) {

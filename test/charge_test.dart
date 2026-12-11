@@ -7,6 +7,9 @@ import 'dart:math' as math;
 
 import 'package:boucle/domaine/analyses.dart';
 import 'package:boucle/domaine/calculs.dart';
+import 'package:boucle/domaine/calendrier.dart';
+import 'package:boucle/domaine/conseiller.dart';
+import 'package:boucle/domaine/depenses.dart';
 import 'package:boucle/domaine/exemple.dart';
 import 'package:boucle/domaine/modeles.dart';
 import 'package:boucle/domaine/recherche.dart';
@@ -64,6 +67,14 @@ void main() {
     await mesurer('chercher un mot', 3000, () async => filtrer(x, const Filtre(texte: 'numéro 4242')));
     await mesurer('totaux de cinq ans', 3000, () async => Synthese(x, Periode.de(Duree.cinqAns, x, maintenant), maintenant).parMois);
     await mesurer('observations sur cinq ans', 6000, () async => observer(x, Duree.cinqAns, maintenant));
+    // Ce que l'accueil recalcule à chaque changement : la note, les conseils, la semaine.
+    await mesurer('note du conseiller', 1500, () async => Sante.de(x, maintenant));
+    await mesurer('conseils', 1500, () async => conseils(x, maintenant));
+    await mesurer('mois du calendrier', 1500, () async => MoisVu.de(x, maintenant, moisDePaie(x, maintenant, 0)!));
+    await mesurer('dépenses sur cinq ans', 3000, () async => Depenses(x, Periode.de(Duree.cinqAns, x, maintenant), maintenant));
+    await mesurer('ce qui revient', 3000, () async => recurrentes(x, maintenant));
+    await mesurer('six paies vécues', 3000, () async => cyclesVecus(x, maintenant));
+    await mesurer('chemin de la note', 3000, () async => chemin(x, maintenant));
     expect(Livre.de(x).tresorerie, isNotNull);
     expect(calculerBilan(x, maintenant), isNotNull);
     depot.fermer();

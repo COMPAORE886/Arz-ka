@@ -10,7 +10,8 @@ DateTime? dateOuNull(Object? v) => v == null ? null : DateTime.parse(v as String
 
 Map<String, int> francsParCle(Object? v) => {for (final e in (v as Map? ?? const {}).entries) e.key as String: e.value as int};
 
-List<Object?> _liste(Object? v) => v == null ? const [] : (v is String ? jsonDecode(v) as List : v as List);
+/// Une liste, rangée en texte JSON par SQLite et telle quelle par la sauvegarde.
+List<Object?> listeJson(Object? v) => v == null ? const [] : (v is String ? jsonDecode(v) as List : v as List);
 
 enum Nature { gain, retenue }
 
@@ -65,7 +66,7 @@ class Rubrique {
         mensuelle: vrai(j['mensuelle']),
       );
 
-  static List<Rubrique> lire(Object? v) => [for (final r in _liste(v)) Rubrique.depuisJson((r as Map).cast<String, Object?>())];
+  static List<Rubrique> lire(Object? v) => [for (final r in listeJson(v)) Rubrique.depuisJson((r as Map).cast<String, Object?>())];
 }
 
 /// Le modèle d'un employeur : ce qui se répète d'un mois à l'autre.
@@ -234,7 +235,7 @@ class Echeance {
         revenu: vrai(j['revenu']),
         calebasseId: j['calebasse'] as String?,
         compteId: j['compte'] as String?,
-        ignorees: [for (final d in _liste(j['ignorees'])) DateTime.parse(d as String)],
+        ignorees: [for (final d in listeJson(j['ignorees'])) DateTime.parse(d as String)],
         active: vrai(j['active']),
       );
 }

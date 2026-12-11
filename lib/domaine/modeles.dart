@@ -3,8 +3,10 @@
 /// Les dates sont celles du téléphone au moment de l'opération, sans conversion de fuseau.
 library;
 
+import 'carnet.dart';
 import 'plan.dart';
 
+export 'carnet.dart';
 export 'plan.dart';
 
 enum Genre {
@@ -330,8 +332,11 @@ enum ChoixTheme {
 
 /// Les blocs de l'accueil que l'on peut masquer et ranger. Le chiffre du jour, lui, reste toujours en tête.
 enum ModuleAccueil {
+  conseiller('Le conseil du moment'),
+  semaine('Ma semaine'),
   aVenir('Ce qui arrive'),
   calebasses('Les calebasses'),
+  depenses('Où part l’argent'),
   comptes('Mes comptes'),
   objectifs('Mes objectifs'),
   dernieres('Dernières opérations');
@@ -349,6 +354,8 @@ class Reglages {
     this.discret = false,
     this.modules = ModuleAccueil.values,
     this.derniereSauvegarde,
+    this.conseilsRanges = const {},
+    this.joursDeTravail = const {1, 2, 3, 4, 5},
   });
 
   final int salaireHabituel;
@@ -365,6 +372,12 @@ class Reglages {
   final List<ModuleAccueil> modules;
   final DateTime? derniereSauvegarde;
 
+  /// Les conseils mis de côté, et le jour où ils pourront revenir.
+  final Map<String, DateTime> conseilsRanges;
+
+  /// Les jours travaillés, de 1 (lundi) à 7 (dimanche).
+  final Set<int> joursDeTravail;
+
   Reglages copyWith({
     int? salaireHabituel,
     int? jourDePaie,
@@ -373,6 +386,8 @@ class Reglages {
     bool? discret,
     List<ModuleAccueil>? modules,
     DateTime? derniereSauvegarde,
+    Map<String, DateTime>? conseilsRanges,
+    Set<int>? joursDeTravail,
   }) =>
       Reglages(
         salaireHabituel: salaireHabituel ?? this.salaireHabituel,
@@ -382,6 +397,8 @@ class Reglages {
         discret: discret ?? this.discret,
         modules: modules ?? this.modules,
         derniereSauvegarde: derniereSauvegarde ?? this.derniereSauvegarde,
+        conseilsRanges: conseilsRanges ?? this.conseilsRanges,
+        joursDeTravail: joursDeTravail ?? this.joursDeTravail,
       );
 
   Map<String, Object?> versJson() => {
@@ -391,7 +408,11 @@ class Reglages {
         'theme': theme.name,
         'discret': discret,
         'modules': [for (final m in modules) m.name],
+        // Les blocs qui existaient à ce moment : un bloc arrivé depuis se montre de lui-même une première fois.
+        'modules_connus': [for (final m in ModuleAccueil.values) m.name],
         'derniere_sauvegarde': derniereSauvegarde?.toIso8601String(),
+        'conseils_ranges': {for (final e in conseilsRanges.entries) e.key: e.value.toIso8601String()},
+        'jours_de_travail': [...joursDeTravail]..sort(),
       };
 
   factory Reglages.depuisJson(Map<String, Object?> j) => Reglages(
@@ -400,9 +421,26 @@ class Reglages {
         prenom: (j['prenom'] as String?) ?? '',
         theme: ChoixTheme.values.byName((j['theme'] as String?) ?? 'systeme'),
         discret: vrai(j['discret']),
-        modules: j['modules'] == null ? ModuleAccueil.values : [for (final m in j['modules'] as List) ModuleAccueil.values.byName(m as String)],
+        modules: _modules(j['modules'] as List?, j['modules_connus'] as List?),
         derniereSauvegarde: dateOuNull(j['derniere_sauvegarde']),
+        conseilsRanges: {for (final e in (j['conseils_ranges'] as Map? ?? const {}).entries) e.key as String: DateTime.parse(e.value as String)},
+        joursDeTravail: {...(j['jours_de_travail'] as List? ?? const [1, 2, 3, 4, 5]).cast<int>()},
       );
+
+  /// Les blocs de la version 1.1, la dernière à ne pas écrire ceux qu'elle connaissait.
+  static const _avant12 = ['aVenir', 'calebasses', 'comptes', 'objectifs', 'dernieres'];
+
+  static List<ModuleAccueil> _modules(List<Object?>? choisis, List<Object?>? connus) {
+    if (choisis == null) return ModuleAccueil.values;
+    final liste = [for (final m in ModuleAccueil.values) if (choisis.contains(m.name)) m]..sort((a, b) => choisis.indexOf(a.name).compareTo(choisis.indexOf(b.name)));
+    // Chaque nouveau bloc prend sa place d'origine, devant le premier bloc déjà choisi qui le suit.
+    for (final m in ModuleAccueil.values) {
+      if ((connus ?? _avant12).contains(m.name)) continue;
+      final place = liste.indexWhere((x) => x.index > m.index);
+      liste.insert(place < 0 ? liste.length : place, m);
+    }
+    return liste;
+  }
 }
 
 /// Tout ce que Boucle connaît, à un instant donné. Immuable : chaque action en produit une nouvelle version.
@@ -422,6 +460,7 @@ class Donnees {
     this.tontines = const [],
     this.scenarios = const [],
     this.pieces = const [],
+    this.notes = const [],
   });
 
   final Reglages? reglages;
@@ -441,6 +480,9 @@ class Donnees {
   final List<Scenario> scenarios;
   final List<Piece> pieces;
 
+  /// Le carnet, dans l'ordre où les notes ont été écrites.
+  final List<NoteFinanciere> notes;
+
   bool get configure => reglages != null && cycles.isNotEmpty && comptes.isNotEmpty;
 
   Donnees copyWith({
@@ -458,6 +500,7 @@ class Donnees {
     List<Tontine>? tontines,
     List<Scenario>? scenarios,
     List<Piece>? pieces,
+    List<NoteFinanciere>? notes,
   }) =>
       Donnees(
         reglages: reglages ?? this.reglages,
@@ -474,6 +517,7 @@ class Donnees {
         tontines: tontines ?? this.tontines,
         scenarios: scenarios ?? this.scenarios,
         pieces: pieces ?? this.pieces,
+        notes: notes ?? this.notes,
       );
 
   /// Version du format de sauvegarde. La version 1 se lit avec migration_v1.dart.
@@ -496,6 +540,7 @@ class Donnees {
         'tontines': [for (final x in tontines) x.versJson()],
         'scenarios': [for (final x in scenarios) x.versJson()],
         'pieces': [for (final x in pieces) x.versJson()],
+        'notes': [for (final x in notes) x.versJson()],
       };
 
   factory Donnees.depuisJson(Map<String, Object?> j) {
@@ -516,6 +561,7 @@ class Donnees {
       tontines: liste('tontines', Tontine.depuisJson),
       scenarios: liste('scenarios', Scenario.depuisJson),
       pieces: liste('pieces', Piece.depuisJson),
+      notes: liste('notes', NoteFinanciere.depuisJson),
     );
   }
 }

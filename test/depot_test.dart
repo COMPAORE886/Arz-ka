@@ -181,6 +181,39 @@ void main() {
     db.close();
   });
 
+  test('une base de Boucle 1.1 s’ouvre sans rien perdre, et gagne le carnet', () async {
+    final avant = awa.copyWith(notes: const []);
+    await (await ouvrir()).enregistrer(const Donnees(), avant);
+    ouverts.removeLast().fermer();
+    // On ramène le fichier à ce que la 1.1 écrivait : pas de table des notes, pas de réglages nés avec la 1.2.
+    final ancien = sqlite3.open(fichier().path)
+      ..execute("PRAGMA cipher = 'sqlcipher'")
+      ..execute("PRAGMA key = \"x'${coffre.contenu['cle-base']}'\"")
+      ..execute('DROP TABLE notes')
+      ..execute("""UPDATE reglages SET contenu = json_remove(json_set(contenu, '\$.modules', json('["comptes","aVenir"]')), '\$.modules_connus', '\$.conseils_ranges', '\$.jours_de_travail')""")
+      ..execute('PRAGMA user_version = 1')
+      ..close();
+    expect(ancien, isNotNull);
+
+    final depot = await ouvrir();
+    final relu = await depot.charger();
+    expect(Livre.de(relu).soldes, Livre.de(avant).soldes);
+    final attendu = avant.versJson(), obtenu = relu.versJson();
+    for (final cle in attendu.keys.where((c) => c != 'operations' && c != 'reglages')) {
+      expect(obtenu[cle], attendu[cle], reason: cle);
+    }
+    expect(relu.operations.length, avant.operations.length);
+    expect(relu.reglages!.joursDeTravail, {1, 2, 3, 4, 5});
+    // L'ordre choisi en 1.1 est gardé ; les blocs nouveaux s'y ajoutent, ceux que la personne avait masqués le restent.
+    expect(relu.reglages!.modules, containsAllInOrder([ModuleAccueil.comptes, ModuleAccueil.aVenir]));
+    expect(relu.reglages!.modules, containsAll([ModuleAccueil.conseiller, ModuleAccueil.semaine, ModuleAccueil.depenses]));
+    expect(relu.reglages!.modules, isNot(contains(ModuleAccueil.objectifs)));
+
+    final note = NoteFinanciere(id: 'n', date: DateTime(2026, 12, 12), genre: GenreNote.note, texte: 'Premier mot', creeLe: DateTime(2026, 12, 10, 18));
+    await depot.enregistrer(relu, relu.copyWith(notes: [note]));
+    expect((await depot.charger()).notes.single.texte, 'Premier mot');
+  });
+
   group('données de Boucle 1.0', () {
     final v1 = {
       'version': 1,
