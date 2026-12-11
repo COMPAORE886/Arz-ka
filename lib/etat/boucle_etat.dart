@@ -12,7 +12,9 @@ import '../domaine/engagements.dart';
 import '../domaine/exemple.dart';
 import '../domaine/modeles.dart';
 import '../domaine/paie.dart';
+import '../domaine/recherche.dart';
 import '../domaine/regles.dart';
+import '../domaine/releve.dart';
 import '../domaine/verifications.dart';
 import '../donnees/depot.dart';
 
@@ -268,6 +270,34 @@ class BoucleEtat extends ChangeNotifier {
         _avecOperations(c.pieces.isEmpty ? _donnees : _donnees.copyWith(pieces: [..._donnees.pieces, ...c.pieces]), c.operations),
         contenus: c.contenus,
       );
+
+  /// Ajoute en une fois les lignes choisies d'un relevé. Une dépense déjà vue retrouve sa calebasse ; les autres
+  /// restent sans calebasse, à ranger ensuite. Rend les identifiants créés, pour pouvoir tout annuler.
+  Future<Set<String>> importerReleve(String compteId, List<LigneReleve> lignes) async {
+    final habitudes = calebassesParLibelle(_donnees);
+    final ops = [
+      for (final l in lignes)
+        Operation(
+          id: _id('o'),
+          type: l.montant < 0 ? TypeOperation.depense : TypeOperation.revenu,
+          montant: l.montant.abs(),
+          date: l.date,
+          compteId: compteId,
+          calebasseId: l.montant < 0 ? habitudes[plat(l.libelle)] : null,
+          note: l.libelle,
+        ),
+    ];
+    for (final o in ops) {
+      verifierOperation(_donnees, o, maintenant);
+    }
+    await _changer(_avecOperations(_donnees, ops));
+    return {for (final o in ops) o.id};
+  }
+
+  Future<void> annulerImport(Set<String> ids) => _changer(_reporter(
+        _donnees.copyWith(operations: [for (final o in _donnees.operations) if (!ids.contains(o.id)) o]),
+        _donnees.operations.where((o) => ids.contains(o.id)),
+      ));
 
   /// Range des opérations à leur place dans le temps, à la place de celles qui portent le même identifiant.
   Donnees _avecOperations(Donnees d, List<Operation> nouvelles) {

@@ -13,6 +13,7 @@ import '../etat/boucle_etat.dart';
 import '../theme/theme.dart';
 import 'comptes.dart';
 import 'paie.dart';
+import 'import.dart';
 import 'rapports.dart';
 import 'sauvegarde.dart';
 import 'securite.dart';
@@ -89,6 +90,7 @@ class EcranReglages extends StatelessWidget {
           ),
           _Ligne(Icons.ios_share_rounded, 'Rapports et exports', 'PDF, Excel, CSV', () => ouvrirRapports(context)),
           if (!etat.enVisite) ...[
+            _Ligne(Icons.upload_file_rounded, 'Importer un relevé', 'Un fichier CSV de ta banque ou d’un tableur', () => ouvrirImport(context)),
             _Ligne(Icons.auto_stories_rounded, 'Visiter l’exemple d’Awa', 'Tes données ne bougent pas', () {
               Navigator.of(context).popUntil((r) => r.isFirst);
               etat.visiter();

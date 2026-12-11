@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:boucle/app.dart';
 import 'package:boucle/composants/argent.dart';
 import 'package:boucle/composants/clavier.dart';
@@ -16,6 +18,7 @@ import 'package:boucle/ecrans/comptes.dart';
 import 'package:boucle/ecrans/dettes.dart';
 import 'package:boucle/ecrans/et_si.dart';
 import 'package:boucle/ecrans/fiches.dart';
+import 'package:boucle/ecrans/import.dart';
 import 'package:boucle/ecrans/objectifs.dart';
 import 'package:boucle/ecrans/operations.dart';
 import 'package:boucle/ecrans/paie.dart';
@@ -49,6 +52,13 @@ class AucunFichier implements Fichiers {
   Future<bool> enregistrer(String nom, Uint8List octets) async => false;
 }
 
+/// Un relevé de banque : deux lignes nouvelles, une déjà notée par Awa, une trop ancienne, une incomprise.
+class UnReleve extends AucunFichier {
+  @override
+  Future<FichierJoint?> choisir({List<String>? extensions}) async => FichierJoint('releve-decembre.csv', 'text/csv',
+      utf8.encode('Date;Libellé;Débit;Crédit\n09/12/2026;Pharmacie du Progrès, avenue Kwamé N’Krumah;6 500;\n08/12/2026;Virement reçu;;20 000\n29/11/2026;Loyer;40 000;\n01/01/2020;Ancien;500;\nhier;Café;300;\n'));
+}
+
 class DepotEnPanne extends DepotMemoire {
   DepotEnPanne(super.donnees);
   @override
@@ -58,7 +68,7 @@ class DepotEnPanne extends DepotMemoire {
 const onglets = ['Opérations', 'Plan', 'Analyses', 'Mon mois'];
 
 /// Un téléphone récent (390 × 844 points), animations coupées pour que les tests se posent.
-Future<BoucleEtat> lancer(WidgetTester tester, {Donnees? donnees, Future<Depot> Function()? ouvrir, Verrou? verrou, Size ecran = const Size(390, 844), double texte = 1}) async {
+Future<BoucleEtat> lancer(WidgetTester tester, {Donnees? donnees, Future<Depot> Function()? ouvrir, Verrou? verrou, Size ecran = const Size(390, 844), double texte = 1, Fichiers? fichiers}) async {
   tester.view.physicalSize = ecran * 3;
   tester.view.devicePixelRatio = 3;
   tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(disableAnimations: true);
@@ -71,7 +81,7 @@ Future<BoucleEtat> lancer(WidgetTester tester, {Donnees? donnees, Future<Depot> 
   await tester.pumpWidget(BoucleApp(
     etat: etat,
     verrou: verrou ?? Verrou(CoffreMemoire(), biometrie: SansBiometrie()),
-    fichiers: AucunFichier(),
+    fichiers: fichiers ?? AucunFichier(),
   ));
   await tester.pumpAndSettle();
   return etat;
@@ -79,7 +89,7 @@ Future<BoucleEtat> lancer(WidgetTester tester, {Donnees? donnees, Future<Depot> 
 
 Future<BoucleEtat> lancerAvecAwa(WidgetTester tester, {Size ecran = const Size(390, 844), double texte = 1, ChoixTheme theme = ChoixTheme.systeme}) {
   final d = exempleAwa(_le);
-  return lancer(tester, donnees: d.copyWith(reglages: d.reglages!.copyWith(theme: theme)), ecran: ecran, texte: texte);
+  return lancer(tester, donnees: d.copyWith(reglages: d.reglages!.copyWith(theme: theme)), ecran: ecran, texte: texte, fichiers: UnReleve());
 }
 
 Future<void> taper(WidgetTester tester, String chiffres) async {
@@ -230,6 +240,16 @@ void main() {
           nav.pop();
           await tester.pumpAndSettle();
         }
+        ou = 'import';
+        nav.push(MaterialPageRoute<void>(builder: (_) => const EcranImport()));
+        await tester.pumpAndSettle();
+        await tester.ensureVisible(find.text('Choisir un fichier CSV', skipOffstage: false));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Choisir un fichier CSV'));
+        await tester.pumpAndSettle();
+        await toutParcourir(tester);
+        nav.pop();
+        await tester.pumpAndSettle();
         ou = 'visite';
         etat.visiter();
         await tester.pumpAndSettle();
@@ -256,6 +276,26 @@ void main() {
         await tester.pumpWidget(const SizedBox());
       }
     });
+  });
+
+  testWidgets('importer un relevé : on voit tout avant, les doublons restent décochés, tout s’annule', (tester) async {
+    final etat = await lancerAvecAwa(tester);
+    final avant = etat.donnees.operations.length, solde = etat.livre.soldes['banque']!;
+    tester.state<NavigatorState>(find.byType(Navigator).first).push(MaterialPageRoute<void>(builder: (_) => const EcranImport()));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Compte en banque'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Choisir un fichier CSV'));
+    await tester.pumpAndSettle();
+    expect(find.text('4 opérations lues, dont 1 déjà notée'), findsOneWidget);
+    expect(find.textContaining('Ligne 6'), findsOneWidget);
+    expect(etat.donnees.operations, hasLength(avant));
+    await tester.tap(find.text('Ajouter 2 opérations'));
+    await tester.pumpAndSettle();
+    expect(etat.livre.soldes['banque'], solde - 6500 + 20000);
+    await tester.tap(find.text('Annuler'));
+    await tester.pumpAndSettle();
+    expect(etat.donnees.operations, hasLength(avant));
   });
 
   testWidgets('visiter l’exemple ne touche pas aux vraies données', (tester) async {

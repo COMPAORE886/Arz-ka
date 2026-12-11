@@ -4,6 +4,7 @@ import 'package:boucle/domaine/depart.dart';
 import 'package:boucle/domaine/engagements.dart';
 import 'package:boucle/domaine/modeles.dart';
 import 'package:boucle/domaine/paie.dart';
+import 'package:boucle/domaine/releve.dart';
 import 'package:boucle/donnees/depot.dart';
 import 'package:boucle/etat/boucle_etat.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -293,5 +294,24 @@ void main() {
     await etat.repartirDeZero();
     expect(etat.pret, isTrue);
     expect(etat.panne, isNull);
+  });
+
+  test('importer un relevé, puis tout annuler', () async {
+    final b = await demarrer();
+    final compte = b.etat.compteHabituel;
+    await b.etat.noterDepense(montant: 1500, calebasseId: 'marche', note: 'Riz gras');
+    final avant = b.etat.donnees.versJson();
+    b.le = b.le.add(const Duration(hours: 5));
+    final lignes = [LigneReleve(2, DateTime(2026, 12, 10, 12), 'RIZ GRAS', -2000), LigneReleve(3, DateTime(2026, 12, 10, 8), 'Inconnu', -700), LigneReleve(4, DateTime(2026, 12, 10, 12), 'Remise', 5000)];
+    final ids = await b.etat.importerReleve(compte, lignes);
+    b.verifier();
+    expect(b.etat.livre.soldes[compte], 90000 - 1500 - 2000 - 700 + 5000);
+    expect({for (final o in b.etat.donnees.operations) if (ids.contains(o.id)) o.note: (o.type, o.calebasseId)},
+        {'RIZ GRAS': (TypeOperation.depense, 'marche'), 'Remise': (TypeOperation.revenu, null), 'Inconnu': (TypeOperation.depense, null)});
+    await b.etat.annulerImport(ids);
+    expect(b.etat.donnees.versJson(), avant);
+    // Une seule ligne refusée, et rien n'entre.
+    await expectLater(b.etat.importerReleve(compte, [lignes.first, LigneReleve(5, DateTime(2026, 11), 'Trop tôt', -10)]), throwsA(isA<Refus>()));
+    expect(b.etat.donnees.versJson(), avant);
   });
 }
