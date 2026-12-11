@@ -1,17 +1,19 @@
 # Validation
 
-Ce qui a été vérifié pour la version 1.1.0, comment le refaire, et ce qui ne l'a pas été. Mesures du 11 décembre 2026 sur l'ordinateur de développement (Windows 11).
+Ce qui a été vérifié pour la version 1.2.0, comment le refaire, et ce qui ne l'a pas été. Mesures du 11 décembre 2026 sur l'ordinateur de développement (Windows 11).
 
 ## Tests automatiques
 
-`flutter analyze` ne signale rien. `flutter test` passe en entier :
+`flutter analyze` ne signale rien. `flutter test` passe en entier (177 tests) :
 
 | Fichier | Ce qu'il protège |
 |---|---|
 | `acceptation_test.dart` | Les cas chiffrés de référence : fiche de paie, paiement partiel, transfert avec frais, dépense partagée, dette, tontine, totaux par période |
 | `calculs_test.dart` | Part du jour, report, paie en avance ou en retard, cohérence de l'exemple d'Awa |
 | `etat_test.dart` | Chaque action et son annulation |
-| `depot_test.dart` | Base chiffrée, migrations, reprise des données de la 1.0 |
+| `depot_test.dart` | Base chiffrée, migrations, reprise des données de la 1.0 et d'une base de la 1.1 |
+| `carnet_test.dart` | Lecture d'une phrase, calendrier, soldes passés et prévus, liens, rapprochement |
+| `conseiller_test.dart` | Dépenses, note et ses cinq appuis, conseils, cinq questions |
 | `securite_test.dart` | Code, attente après les erreurs, sauvegarde chiffrée, mauvais mot de passe, fichier abîmé |
 | `recherche_test.dart` | Recherche sans accents, filtres combinés |
 | `releve_test.dart` | Relevés CSV : séparateurs, encodages, lignes refusées, doublons |
@@ -19,20 +21,28 @@ Ce qui a été vérifié pour la version 1.1.0, comment le refaire, et ce qui ne
 | `contraste_test.dart` | Chaque couple de couleurs dans les trois thèmes |
 | `charge_test.dart` | 100 000 opérations |
 | `app_test.dart` | Les parcours à l'écran, sur petit écran et en texte à 200 % |
+| `parcours_test.dart` | Les parcours de la 1.2 : carnet, calendrier, anneau, conseiller, ouverture, et aucun montant visible ou lu en mode discret |
 
 ## 100 000 opérations
 
-Cela représente plus de 50 opérations par jour pendant cinq ans. La base pèse 14,8 Mo. Fourchettes sur plusieurs passages :
+Cela représente plus de 50 opérations par jour pendant cinq ans. La base pèse 14,9 Mo. Fourchettes sur plusieurs passages :
 
 | Action | Temps mesuré |
 |---|---|
-| Ouvrir l'application | 1,5 à 3,1 s |
+| Ouvrir l'application | 1,5 à 4,5 s |
 | Calculer le bilan du mois | 24 à 60 ms |
 | Noter une dépense | 30 à 77 ms |
-| Chercher un mot | 259 à 477 ms |
-| Totaux sur cinq ans | 109 à 201 ms |
-| Observations | 175 à 266 ms |
-| Tout écrire d'un coup (restauration) | 2,9 à 7,5 s |
+| Chercher un mot | 246 à 477 ms |
+| Totaux sur cinq ans | 109 à 241 ms |
+| Observations | 175 à 348 ms |
+| Note du conseiller | 69 à 88 ms |
+| Conseils | 430 à 436 ms |
+| Un mois du calendrier | 22 à 31 ms |
+| Analyse des dépenses sur cinq ans | 1,6 à 1,8 s |
+| Chemin de la note | 569 à 714 ms |
+| Tout écrire d'un coup (restauration) | 2,9 à 8,6 s |
+
+La première mesure de l'analyse des dépenses donnait 5,3 s : le calcul du jour et du mois se refaisait à chaque ligne. Corrigé.
 
 Un téléphone d'entrée de gamme sera plus lent : ces temps ne sont pas une promesse. Avec quelques milliers d'opérations, le cas normal, la marge est large.
 
@@ -46,11 +56,13 @@ Règle WCAG 2.2 : 4,5 pour un texte, 3 pour un repère. Le premier passage a tro
 
 ## APK
 
-`python outils/verifier_apk.py CHEMIN` échoue si l'application peut atteindre Internet, si une permission imprévue est arrivée avec une bibliothèque, si Android peut copier les données dans le nuage ou sur un autre téléphone, si l'application est débogable, ou si une bibliothèque n'est pas alignée sur 16 Ko.
+`python outils/verifier_apk.py CHEMIN` échoue si l'application peut atteindre Internet, si une permission imprévue est arrivée avec une bibliothèque, si Android peut copier les données dans le nuage ou sur un autre téléphone, si l'application est débogable, ou si une bibliothèque n'est pas alignée sur 16 Ko. Les trois APK de la 1.2.0 passent (24 à 27 Mo) ; leurs seules permissions sont l'empreinte et le visage. L'écran de lancement d'Android 12 et plus y est bien de la couleur de l'ouverture.
 
 ## Écrans
 
-Parcourus en version web, au format 390 × 844 et 320 × 568, en clair, sombre et noir profond, avec l'exemple d'Awa.
+Parcourus en version web, au format 390 × 844 et 320 × 568, avec l'exemple d'Awa. Pour la 1.2 : clair et sombre au grand format, clair au petit ; le noir profond n'a été revu que par les tests de contraste et de débordement. L'ouverture a été regardée image par image, puis dans l'application.
+
+Ce passage a fait corriger la barre du bas (icône collée au bord de sa pastille), une fleur de santé trop verte, un tableau des mois trop sombre, et le mot « foncé », faux la nuit.
 
 ## Ce qui n'a pas été vérifié
 

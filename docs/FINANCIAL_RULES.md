@@ -101,6 +101,91 @@ brut = somme des gains          net = brut − retenues
 
 Réserver de l'argent pour un objectif est une **étiquette** : aucun compte ne bouge. On ne peut pas réserver plus que ce qu'on a.
 
+## Le calendrier
+
+Le calendrier montre un mois de paie (du jour de paie à la veille de la suivante) ou un mois civil. Pour chaque soir, il donne l'argent des **comptes courants** : l'épargne n'y est pas.
+
+- **Le passé** se remonte depuis les soldes d'aujourd'hui, opération par opération. Avant la première donnée, aucun solde n'est inventé.
+- **L'avenir** s'arrête la veille de la paie. Après, tout dépend d'un argent pas encore reçu.
+
+```
+solde prévu ce soir = solde prévu la veille − rythme du quotidien − échéances de ce jour
+```
+
+- Le rythme est la moyenne du quotidien des sept derniers jours ; à défaut, la part du jour.
+- Une échéance en retard compte pour demain.
+- L'argent attendu (une créance, un tour de tontine) **n'est pas compté** tant qu'il n'est pas là.
+- Une charge fixe ni payée ni datée ne peut pas être placée : le calendrier l'écrit sous la courbe au lieu de l'ignorer.
+- **Jour de travail** = salaire habituel ÷ jours ouvrés du mois de paie. Du lundi au vendredi au départ, réglable. Les jours fériés ne sont pas retirés : la liste officielle change chaque année, et Boucle n'affirme pas ce qu'il n'a pas vérifié.
+
+## Le carnet
+
+Une note a un jour, un genre (note, à faire, dépense prévue, argent attendu, au travail) et, si on veut, un montant et des liens vers une calebasse, un compte, un objectif, une dette, une tontine, une échéance ou une fiche.
+
+- Boucle **lit** la date, la somme et les noms connus dans la phrase, puis les montre avant d'enregistrer. Il propose, la personne décide.
+- Une « dépense prévue » ou un « argent attendu » avec un montant rejoint ce qui arrive et le calendrier. La confirmer crée l'opération ; aucune note ne touche à l'argent toute seule.
+- Une note « Au travail » se retrouve sur la fiche de paie du mois concerné.
+- **Rapprocher** : quand on note une opération, Boucle demande si c'est celle qu'on attendait. Il faut le même sens, dix jours d'écart au plus, un montant à 20 % près, et la même calebasse ou un mot commun.
+
+## Les dépenses
+
+- Une calebasse **a suffi** si ce qui en est sorti ne dépasse pas ce qu'elle avait reçu, à 2 % près. La même règle sert au tableau « Prévu et dépensé », à la note et aux conseils.
+- **Petite dépense** : 1 000 F ou moins.
+- **Ce qui revient** : même libellé, au moins trois fois en 190 jours, montants à 30 % près, à un mois d'écart (26 à 35 jours) ou une semaine (6 à 8 jours).
+- **Tableau des mois** : chaque case se compare à la moyenne de sa propre ligne, sans le dernier mois, souvent en cours. Cinq tons : moins de 60 %, 90 %, 111 %, 141 % de l'habitude, et au-delà.
+- **Les heures** : une opération notée à minuit pile vient d'un relevé sans heure ; elle est laissée de côté.
+
+## La note du conseiller
+
+Cinq appuis de vingt points. Un appui pas encore mesurable n'est pas compté : la note se ramène à cent avec les autres. Il en faut trois au moins ; sinon, Boucle attend.
+
+| Appui | Ce qui est mesuré | 20 points | 0 point |
+|---|---|---|---|
+| Vivre avec ce que tu gagnes | Part des revenus gardée, trois derniers mois civils complets | 20 % gardés (8 points si rien n'est gardé) | 20 % dépensés en trop |
+| Avoir un matelas | Épargne ou argent réservé, le plus grand des deux, en mois de dépenses | Trois mois d'avance | Rien de côté |
+| Des dettes légères | Mensualités ÷ revenus mensuels | Aucune dette | 40 % des revenus |
+| Des calebasses qui tiennent | Part des calebasses suivies qui ont suffi, trois derniers mois de paie | Toutes | Aucune |
+| Voir venir | Rien en retard (8), tout réparti (4), de l'argent mis de côté depuis deux mois (4), un quotidien qui tient (4) | Les quatre | Aucun |
+
+Le chemin de la note, paie après paie, **refait le calcul** avec ce que Boucle savait à ce moment-là.
+
+Cette note est la nôtre. Elle ne mesure pas la solvabilité, aucune banque ne l'utilise, et elle ne quitte pas le téléphone. « Trois mois d'avance » et « un tiers des revenus en dettes » sont des repères courants, cités comme tels, pas des règles officielles.
+
+## Les conseils
+
+Des règles écrites, pas une intelligence artificielle. Chaque conseil dit ce qui l'a déclenché, et on peut le ranger trente jours.
+
+| Conseil | Il paraît quand |
+|---|---|
+| Paiement en retard | Une échéance est passée sans être confirmée |
+| Comptes à sec, ou quotidien trop rapide | La prévision du calendrier passe sous zéro, ou les calebasses du quotidien se vident avant la paie |
+| Argent sans place | De l'argent reçu n'est dans aucune calebasse |
+| Vérifier le bulletin | Une note « Au travail » attend, et la paie du mois est tombée |
+| Calebasse trop petite, trop grande | Trois mois de suite au-dessus du prévu, ou sous la moitié |
+| Préparer une grosse dépense | Elle est à vingt jours ou plus et pèse au moins un quart d'un mois de revenus |
+| Tour de tontine | La cagnotte est attendue dans les 45 jours |
+| Matelas | Moins d'un mois de dépenses de côté, et aucun objectif pour cela |
+| Objectif en retard sur sa date | Le rythme des trois derniers mois est sous 90 % de l'effort nécessaire |
+| Dettes lourdes | Les mensualités dépassent un tiers des revenus |
+| Payer un peu plus | Au moins 1 000 F d'intérêts gagnés sur la dette la plus chère |
+| Mettre une date | De l'argent prêté depuis trente jours, sans date de retour |
+| En faire une échéance | Une dépense revient sans être connue, ou une charge du mois n'a pas de date |
+| Petites dépenses, frais | 5 % des revenus en petites dépenses (quinze au moins), ou 1 000 F de frais, en trente jours |
+| Jour le plus cher | Un jour de la semaine se détache, sur douze semaines |
+| Le mois qui vient | Il avait coûté 15 % de plus que d'habitude l'an dernier |
+| Sauvegarde | Vingt opérations notées, et aucune sauvegarde depuis trente jours |
+| Bonne nouvelle | Toutes les calebasses du quotidien ont tenu au dernier mois de paie |
+
+## Les cinq questions
+
+- **« Est-ce que je peux me l'offrir ? »** Argent libre = comptes courants − ce que gardent les calebasses − ce qui doit sortir avant la paie − l'argent réservé aux objectifs. Oui si le prix y tient. « Avec prudence » s'il faut prendre sur le quotidien sans faire baisser la part du jour de plus de 30 %. « Attends » sinon.
+- **« Quand pourrai-je ? »** Prix ÷ somme mise de côté par mois, au mois supérieur.
+- **« Combien mettre de côté ? »** Ce que laissait le mois le plus serré des six derniers, à 500 F vers le bas. Si ce mois était à sec, un quart d'un mois ordinaire.
+- **« Par quelle dette commencer ? »** Le taux le plus élevé d'abord ; à taux égal, la plus petite.
+- **« Combien me coûte cette habitude ? »** Prix × fois par semaine × 52, et le douzième pour un mois.
+
+Boucle ne conseille aucun placement et ne calcule aucun impôt.
+
 ## Import d'un relevé
 
 - Une ligne « déjà notée » a le même montant, sur le même compte, à deux jours près. Deux dépenses identiques le même jour comptent pour deux.

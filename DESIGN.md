@@ -38,7 +38,9 @@ Cinq couleurs, toujours dans le même ordre, chacune attachée à un genre de ca
 | Imprévus (mauve) | #7A5BC7 | #8C7BE0 |
 | Gardé (néré) | #5E7A22 | #7F9C3A |
 
-Le calendrier des dépenses va du clair au foncé d'un seul miel. Chaque graphique a sa légende, sa valeur au toucher et sa version en tableau. Une estimation est en pointillés.
+Les calendriers et le tableau des mois montent en intensité d'un seul miel ; la nuit, plus fort veut dire plus clair, donc le texte dit « plus coloré », jamais « plus foncé ».
+
+L'anneau des dépenses s'ouvre d'un niveau à l'autre (famille, calebasse, opérations). Le nom, la somme et la part sont écrits à côté : la couleur ne porte jamais seule le sens. La **fleur de bissap** du conseiller a cinq pétales, un par appui ; leur taille dit les points, et la fleur grande ouverte reste visible en fond. Une seule teinte : la note n'a pas besoin de feu tricolore. Chaque graphique a sa légende, sa valeur au toucher et sa version en tableau. Une estimation est en pointillés.
 
 ## Typographie
 
@@ -46,9 +48,17 @@ Le calendrier des dépenses va du clair au foncé d'un seul miel. Chaque graphiq
 - **Manrope** (SIL OFL, variable) : toute l'interface.
 - Chiffres tabulaires pour les colonnes de montants.
 
+### La douceur (version 1.2)
+
+L'application avait des objets trop chargés pour leur taille. Trois règles depuis :
+
+- **La calebasse** n'a plus de contour ni de motif gravé : une coque claire, le miel qui se devine à travers, un seul rang de points. La calebasse détaillée reste sur l'icône du téléphone, où elle a la place d'être lue.
+- **La barre du bas** est une pilule pleine. Seul l'onglet ouvert dit son nom ; une teinte de bissap à 10 % glisse de l'un à l'autre. Le « + » est posé à côté, pas au milieu.
+- **Les choix** entre deux ou trois vues partagent un même composant : une pastille claire sous le mot choisi.
+
 ## Formes et gestes
 
-- La zone du pouce d'abord : les actions sont en bas de l'écran, le bouton « + » au centre de la barre.
+- La zone du pouce d'abord : les actions sont en bas de l'écran, le bouton « + » à droite de la barre. Un appui long sur « + » montre tout ce qu'on peut noter.
 - Zones tactiles de 48 dp au moins. Une vibration courte à chaque enregistrement.
 - Coins généreux (20 dp aux cartes, 28 dp aux feuilles), à la manière des téléphones récents.
 - Affichage bord à bord, sous la barre d'état et au-dessus de la barre de gestes.
@@ -57,9 +67,11 @@ Le calendrier des dépenses va du clair au foncé d'un seul miel. Chaque graphiq
 
 | Effet | Où | Source |
 |---|---|---|
-| Gooey Nav : la barre d'onglets, dont la pastille coule d'un onglet à l'autre | Navigation | React Bits, porté en Flutter |
+| L'ouverture : un cauri trace un anneau de miel dans l'espace, la boucle se ferme dans un éclat, le nom monte, puis l'anneau devient la fenêtre qui découvre l'application. 1,75 s, et un toucher la passe | Au lancement | Création, sur le principe de Loopsii (Codrops) : le cercle du logo est le décor d'entrée |
+| La pilule douce : le nom n'apparaît que sur l'onglet ouvert | Navigation | Création, d'après le principe de `clean_pill_navbar` |
+| La fleur de bissap : les pétales s'ouvrent l'un après l'autre | Conseiller | Création |
+| L'anneau qui se redessine en changeant de niveau | Dépenses | Création |
 | Elastic Slider : un curseur élastique qui résiste et rebondit | Répartir le salaire entre les calebasses | React Bits, porté en Flutter |
-| Glass Surface : du verre dépoli qui laisse voir le contenu dessous | Barre d'onglets et feuilles | React Bits, porté en Flutter |
 | Folder : un dossier qui s'entrouvre et laisse voir les bulletins | Fiches de paie | React Bits, porté en Flutter |
 | La rivière du salaire : les flux se tracent depuis la paie vers chaque usage | Analyses | Création, d'après le principe de Sankey |
 | Le cercle de la tontine : les tours payés autour de la cagnotte, un cauri sur le mien | Tontines | Création |
@@ -68,4 +80,6 @@ Le calendrier des dépenses va du clair au foncé d'un seul miel. Chaque graphiq
 | La pluie de cauris : des cauris qui tombent dans la grande calebasse | Jour de paie | Création, moteur physique |
 | L'arc de lune : le mois comme une lune qui décroît jusqu'à la paie | Mon mois | Création |
 
-Avec « Réduire les animations » activé sur le téléphone, rien ne bouge : les niveaux et les chiffres s'affichent directement.
+Deux effets de la version 1.1 ont été retirés avec l'ancienne barre : Gooey Nav et Glass Surface.
+
+Avec « Réduire les animations » activé sur le téléphone, rien ne bouge et l'ouverture ne se joue pas : les niveaux et les chiffres s'affichent directement.

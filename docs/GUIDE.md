@@ -23,10 +23,41 @@ Réglages, « Déclarer une paie ». Tu choisis le montant reçu, puis tu le ran
 
 Si la paie arrive en deux fois, laisse « Commencer un nouveau mois » éteint pour le complément.
 
+## Le calendrier et ton carnet
+
+L'onglet **Calendrier** montre ton mois de paie, jour par jour : ce que tu as dépensé, ce qui reste à payer, ce qui doit entrer, et l'argent qu'il te restera chaque soir. Touche un jour pour tout voir, ou pour noter quelque chose à cette date.
+
+**Écris comme tu parles.** « Vendredi, payer 25 000 F au menuisier » : Boucle lit le jour et la somme, te les montre, et les range au bon endroit. Le carnet a cinq genres de notes :
+
+- **Note** et **À faire** : pour t'en souvenir.
+- **Dépense prévue** et **Argent attendu** : ils comptent dans ton calendrier. Le jour venu, tu confirmes.
+- **Au travail** : une heure en plus, une absence. Tu la retrouves sur le bulletin du mois, pour vérifier qu'elle est bien payée.
+
+Réglages, « Jours travaillés » : dis à Boucle quels jours tu travailles. Il te dira combien vaut une journée.
+
+## Tes dépenses
+
+L'onglet **Dépenses** a trois vues.
+
+- **Dépenses** : l'anneau de tes familles de dépenses. Touche une part pour y entrer : la famille, la calebasse, puis les opérations. Dessous : ta vitesse par rapport au mois d'avant, ce qui a changé, chaque calebasse mois par mois, ce qui était prévu et ce qui a été dépensé, tes jours et tes heures les plus chers, les petites dépenses, ce qui revient tout seul.
+- **Opérations** : toutes les lignes, avec la recherche et les filtres.
+- **Bilan** : gagné, dépensé, gardé.
+
+Tu choisis la durée, de 7 jours à 5 ans, et les flèches remontent le temps.
+
+## Ton conseiller
+
+Dans « Plan », en premier. Il te donne une note sur cent, en cinq appuis : touche un appui pour voir comment il se compte. Il te montre ensuite ce qui mérite un geste, avec le bouton pour le faire.
+
+Tu peux aussi lui poser cinq questions : est-ce que je peux me l'offrir ? quand pourrai-je ? combien mettre de côté ? par quelle dette commencer ? combien me coûte cette habitude ?
+
+Ce n'est pas une intelligence artificielle : il applique des règles écrites à tes propres chiffres, sur ton téléphone. Un conseil ne te convient pas ? « Plus tard » le range pour trente jours.
+
 ## Ce que tu trouves dans « Plan »
 
 | | |
 |---|---|
+| **Ton conseiller** | Ta note, ses conseils, et cinq questions à lui poser |
 | **Mes calebasses** | Ce qui reste dans chaque poste. Tu peux déplacer de l'argent de l'une à l'autre |
 | **Fiches de paie** | Recopie ton bulletin : gains, retenues, net. Boucle te dit si la paie reçue est complète |
 | **Ce qui arrive** | Les échéances à venir. Rien ne part tout seul : tu confirmes d'un geste |
@@ -61,4 +92,4 @@ Code oublié ? « Code oublié » sur l'écran de verrouillage efface tout et pe
 
 ## Ce que Boucle ne fait pas
 
-Elle ne paie rien, ne lit pas tes SMS, ne calcule pas tes impôts et ne donne pas de conseil de placement. Elle ne rappelle pas encore les échéances par une notification : pense à l'ouvrir.
+Elle ne paie rien, ne lit pas tes SMS, ne calcule pas tes impôts et ne donne pas de conseil de placement. Elle ne connaît pas non plus les jours fériés : note-les dans ton carnet. Elle ne rappelle pas encore les échéances par une notification : pense à l'ouvrir.

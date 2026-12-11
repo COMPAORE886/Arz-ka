@@ -21,11 +21,12 @@ cycles ── repartitions ── calebasses ─┼── operations ── vent
 echeances ────────────────────────────┘     │  │  └── origine (remboursement d'une dépense)
 objectifs ── allocations               dettes  tontines
 scenarios                              pieces ── contenus (les reçus eux-mêmes)
+notes ┄┄ liens vers tout le reste
 ```
 
 | Table | Ce qu'elle garde |
 |---|---|
-| `reglages` | Salaire habituel, jour de paie, prénom, thème, mode discret, ordre de l'accueil. Colonne `devise`, toujours `XOF` aujourd'hui |
+| `reglages` | Salaire habituel, jour de paie, prénom, thème, mode discret, ordre de l'accueil, jours travaillés, conseils rangés. Colonne `devise`, toujours `XOF` aujourd'hui |
 | `comptes` | Espèces, banque, mobile money, épargne ; solde de départ et date d'ouverture |
 | `calebasses` | Les postes du budget, leur genre et leur montant prévu |
 | `cycles`, `repartitions` | Chaque mois de paie à paie, ce qu'il a reçu du précédent, et ce que chaque calebasse a reçu |
@@ -37,6 +38,9 @@ scenarios                              pieces ── contenus (les reçus eux-m�
 | `dettes`, `tontines` | Ce qu'on doit, ce qu'on nous doit, les cercles |
 | `scenarios` | Les essais « Et si… » gardés |
 | `pieces`, `contenus` | Les reçus : leur fiche, puis leur contenu, lu seulement quand on l'ouvre |
+| `notes` (1.2) | Le carnet : jour, genre, texte, montant éventuel, liens en JSON, et l'opération née de la note |
+
+Les liens d'une note ne sont **pas** des clés étrangères, exprès. Si la dette citée est supprimée puis ramenée par « Annuler », le lien revient avec elle ; en attendant, un lien sans cible ne s'affiche pas.
 
 ## Ce que la base refuse elle-même
 
@@ -50,6 +54,7 @@ Chaque action s'écrit en **une seule transaction**. Si l'écriture échoue, l'�
 
 - **Une migration livrée ne se modifie plus.** On en ajoute une à la suite, et son test.
 - Une base venue d'une version plus récente n'est pas ouverte : elle serait abîmée.
+- **1 → 2** (version 1.2) : la table `notes`. Un test ouvre une base telle que la 1.1 l'écrivait et vérifie que rien n'est perdu. Les blocs de l'accueil nés avec la 1.2 se montrent une première fois, sans déplacer ceux que la personne avait rangés.
 - Les données de Boucle 1.0 (JSON dans les préférences) sont traduites au premier lancement de la 1.1, relues, et seulement ensuite effacées.
 
 ## Le fichier de sauvegarde, format 1

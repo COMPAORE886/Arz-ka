@@ -36,7 +36,7 @@ Publiées sur Contra ; les écrans sont des images, seul le texte a été lu. Au
 |---|---|---|---|
 | 20 | [Budget Space, refonte](https://contra.com/p/lXZYMkRl-budget-space-app-uiux-redesign) (Irvan Wibowo, 03/10/2026) | Des tableaux denses remplacés par des demi-anneaux de limite | Déjà le rôle des calebasses : le niveau se voit avant de se lire |
 | 21 | [Finova](https://contra.com/p/AeveAk6v-finova-personal-finance-mobile-app-uxui-case-study) (Tayyab Malik, 19/11/2026) | Cinq onglets ; le vert et le rouge ne servent jamais de décor | Couleurs d'état réservées |
-| 22 | [Samurai](https://contra.com/p/e7mr3lNl-a-premium-fintech-mobile-experience) (Pranaw K, 24/08/2026) | Sombre, très contrasté, dégradés vitreux | Écarté : le verre reste à la barre et aux feuilles |
+| 22 | [Samurai](https://contra.com/p/e7mr3lNl-a-premium-fintech-mobile-experience) (Pranaw K, 24/08/2026) | Sombre, très contrasté, dégradés vitreux | Écarté ; depuis la 1.2, la barre elle-même n'est plus en verre |
 | 23 | [Kaizen](https://contra.com/p/UEoomRvr-kaizen-personal-finance-os) (Ishwarya Suresh, 31/05/2026) | Trois directions comparées avant de choisir ; l'accueil commence par « pour quoi épargnes-tu ? » | Une question, pas un formulaire |
 | 24 | [User-Centric Finance](https://contra.com/p/o2WeNvMk-user-centric-personal-finance-app-design) (Monodeep Samanta, 03/09/2026) | Situation, puis tendance, puis opération, puis détail, puis action | Ordre de l'écran Analyses |
 | 25 | [Android Personal Finance](https://contra.com/p/X6ZmvsNQ-designing-an-android-personal-finance-app) (Ajeya S, 21/09/2026) | Police choisie pour ses chiffres de même largeur | Conforte Fraunces en chiffres tabulaires |
@@ -55,6 +55,21 @@ Publiées sur Contra ; les écrans sont des images, seul le texte a été lu. Au
 | 33 | [React Bits](https://github.com/DavidHDev/react-bits) | Code lu pour la géométrie et les ressorts | Voir `THIRD_PARTY_NOTICES.md`. MIT + Commons Clause |
 | 34 | [Kolonell, la tontine numérique](https://kolonell.com/en/blog/digital-tontine-rotating-savings-app-2026) (29/06/2026) | Article commercial : calendrier des tours fixé d'avance, reçus, rappels | Le calendrier des tours affiché en entier |
 
+## Ajoutées pour la version 1.2
+
+Consultées les 10 et 11 décembre 2026.
+
+| # | Source | Observation | Retenu |
+|---|---|---|---|
+| 35 | [Exness, par Moving Brands](https://movingbrands.com/work/exness/) | L'identité entière repose sur un mouvement : le signe s'anime avant d'être un logo fixe. Propriétaire, rien n'est repris | L'ouverture raconte le nom : une boucle qui se ferme |
+| 36 | [Loopsii, raconté sur Codrops](https://tympanus.net/codrops/?p=127164) (Stas Bondar, Oleksandr Burdin) | Le cercle du logo est aussi le décor d'entrée de la page. Aucune licence sur le code | Le principe seulement : l'anneau devient la fenêtre. Dessin et code refaits en Dart |
+| 37 | [clean_pill_navbar](https://pub.dev/packages/clean_pill_navbar) | Barre en pilule où l'onglet ouvert s'élargit pour montrer son nom. MIT | Le principe ; aucun code repris, aucun paquet ajouté |
+| 38 | [Applications de budget à calendrier, par Rob Berger](https://robberger.com/calendar-based-budgeting-apps/) | Le calendrier sert à voir le solde futur, jour par jour, pas seulement les échéances | « L'argent, soir après soir », arrêté la veille de la paie |
+| 39 | [CFPB, le fonds d'urgence](https://www.consumerfinance.gov/an-essential-guide-to-building-an-emergency-fund/) | Commencer petit, de façon régulière ; le bon montant dépend de la situation | Le matelas commence par un mois ; « trois mois » est annoncé comme un repère |
+| 40 | [CFPB, le rapport dettes sur revenus](https://www.consumerfinance.gov/ask-cfpb/what-is-a-debt-to-income-ratio-en-1791/) | Définition : mensualités divisées par revenu brut mensuel ; la limite varie selon le prêteur | La même division, sur les revenus notés. « Un tiers » est annoncé comme un repère courant |
+
+Le CFPB est une agence des États-Unis : ses pages servent à définir des mots, pas à fixer une règle pour le Burkina Faso.
+
 ## Pages qui ont refusé la lecture
 
 - Revolut (money-management) : accès refusé (403).
@@ -64,7 +79,7 @@ Publiées sur Contra ; les écrans sont des images, seul le texte a été lu. Au
 - m3.material.io : seul le titre s'affiche sans navigateur.
 - Google Play (Money Manager, Djamo) : texte non fourni.
 
-Elles ne comptent pas dans les 34 et ne fondent aucune décision.
+Elles ne comptent dans aucun tableau et ne fondent aucune décision.
 
 ## Directions comparées
 

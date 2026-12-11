@@ -17,10 +17,12 @@ Ce n’est ni un logiciel de paie d’entreprise, ni une banque : l’applicatio
 
 | | |
 |---|---|
-| **Mon mois** | Le chiffre du jour, l’arc jusqu’à la paie, les charges à payer, la projection. Les blocs se rangent à son goût |
-| **Opérations** | Dépenses, revenus, transferts ; recherche sans accents, filtres, dépense partagée, reçu joint, calendrier |
-| **Plan** | Calebasses, fiches de paie, échéances, objectifs, dettes, tontines, simulations « Et si… » |
-| **Analyses** | De 7 jours à 5 ans, à durée comparable : la rivière du salaire, mois par mois, observations avec leur base |
+| **Mon mois** | Le chiffre du jour, l’arc jusqu’à la paie, les charges à payer, la projection, le conseil du moment. Les blocs se rangent à son goût |
+| **Calendrier** | Le mois de paie jour par jour, l’argent prévu chaque soir, les jours travaillés, et un carnet qui comprend « vendredi, payer 25 000 F au menuisier » |
+| **Dépenses** | De 7 jours à 5 ans : l’anneau que l’on ouvre jusqu’à l’opération, la vitesse, les mois, le prévu et le réel, les jours et les heures. À côté, la liste des opérations et le bilan |
+| **Plan** | Conseiller, calebasses, fiches de paie, échéances, objectifs, dettes, tontines, simulations « Et si… » |
+| **Conseiller** | Une note sur cent en cinq appuis, des conseils qui disent d’où ils viennent, cinq questions. Des règles écrites, pas une intelligence artificielle |
+| **Liens** | Chaque chose montre ce à quoi elle est reliée : une calebasse, ses échéances ; une dette, ses paiements ; une note, ce qu’elle cite |
 | **Comptes** | Espèces, mobile money, banque, épargne ; transferts avec frais, correction de solde |
 | **Sortir ses données** | PDF, Excel, CSV, JSON, sauvegarde chiffrée |
 | **Faire entrer un relevé** | CSV avec aperçu ligne par ligne et doublons repérés |
@@ -47,7 +49,7 @@ Flutter 3.50 (Dart 3.14). Les dépendances vont toujours du haut vers le bas : u
 ```
 lib/
   ecrans/      une page par fichier
-  composants/  calebasse liquide, arc de lune, graphiques, cercle de tontine, pavés, formulaires
+  composants/  calebasse, ouverture, barre du bas, graphiques, grille du mois, arc de lune, pavés, formulaires
   etat/        BoucleEtat : les données, le bilan, et toutes les actions qui les changent
   rapports/    PDF, XLSX et CSV, écrits sur le téléphone
   donnees/     base SQLite chiffrée, migrations, coffre du téléphone, fichiers

@@ -12,10 +12,10 @@ Les versions figées pour les rapports PDF viennent des mêmes fichiers (`outils
 Réécrits en Dart d'après des composants de React Bits, © David Haz (reactbits.dev), licence MIT avec Commons Clause.
 Aucun fichier de React Bits n'est repris ; la géométrie et les réglages des ressorts ont été étudiés dans le code d'origine.
 
-- Gooey Nav : la barre d'onglets.
 - Elastic Slider : les curseurs de la paie.
-- Glass Surface : le verre dépoli.
 - Folder : le dossier des fiches de paie.
+
+L'ouverture de l'application reprend un principe du site Loopsii, de Stas Bondar et Oleksandr Burdin, raconté sur Codrops : le cercle du logo sert de décor d'entrée. La barre du bas reprend le principe du paquet clean_pill_navbar (licence MIT) : l'onglet ouvert montre son nom. Dans les deux cas, aucun code ni dessin n'est repris.
 
 ## Méthodes
 
