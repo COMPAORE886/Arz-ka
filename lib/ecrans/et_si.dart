@@ -11,7 +11,7 @@ import '../composants/montant.dart';
 import '../domaine/analyses.dart';
 import '../domaine/format.dart';
 import '../domaine/modeles.dart';
-import '../etat/boucle_etat.dart';
+import '../etat/etat_app.dart';
 import '../theme/theme.dart';
 
 void ouvrirEtSi(BuildContext context) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const EcranEtSi()));
@@ -31,7 +31,7 @@ class EcranEtSi extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final etat = PorteeBoucle.de(context);
+    final etat = PorteeEtat.de(context);
     final p = context.palette;
     void essayer(Scenario s) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => _Essai(s)));
     final gardes = etat.donnees.scenarios;
@@ -107,7 +107,7 @@ class _EssaiState extends State<_Essai> {
       });
 
   Future<void> _garder() async {
-    final etat = PorteeBoucle.lire(context);
+    final etat = PorteeEtat.lire(context);
     final nom = await demanderTexte(context, titre: 'Nom de cet essai', initial: _s.nom, indice: 'Un loyer plus cher…');
     if (nom == null || nom.trim().isEmpty || !mounted) return;
     final s = Scenario(
@@ -129,7 +129,7 @@ class _EssaiState extends State<_Essai> {
 
   @override
   Widget build(BuildContext context) {
-    final etat = PorteeBoucle.de(context);
+    final etat = PorteeEtat.de(context);
     final p = context.palette;
     final x = projeter(etat.donnees, _s, etat.maintenant);
     final sans = projeter(etat.donnees, Scenario(id: '', nom: '', mois: _s.mois), etat.maintenant);

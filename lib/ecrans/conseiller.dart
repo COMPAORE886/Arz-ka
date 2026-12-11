@@ -16,8 +16,9 @@ import '../domaine/calculs.dart';
 import '../domaine/conseiller.dart';
 import '../domaine/format.dart';
 import '../domaine/modeles.dart';
+import '../domaine/nom.dart';
 import '../domaine/questions.dart';
-import '../etat/boucle_etat.dart';
+import '../etat/etat_app.dart';
 import '../theme/theme.dart';
 import 'a_venir.dart';
 import 'calebasses.dart';
@@ -47,7 +48,7 @@ class _EcranConseillerState extends State<EcranConseiller> {
   /// Rejouer six mois de notes prend du temps : on ne le refait que si les données changent.
   (Donnees, DateTime, bool, Sante, List<(DateTime, int)>)? _cache;
 
-  (Sante, List<(DateTime, int)>) _calculer(BoucleEtat etat, bool masque) {
+  (Sante, List<(DateTime, int)>) _calculer(EtatApp etat, bool masque) {
     final auj = jour(etat.maintenant), c = _cache;
     if (c != null && identical(c.$1, etat.donnees) && c.$2 == auj && c.$3 == masque) return (c.$4, c.$5);
     final sante = Sante.de(etat.donnees, etat.maintenant, f: context.f);
@@ -58,7 +59,7 @@ class _EcranConseillerState extends State<EcranConseiller> {
 
   @override
   Widget build(BuildContext context) {
-    final etat = PorteeBoucle.de(context);
+    final etat = PorteeEtat.de(context);
     final p = context.palette;
     final (sante, points) = _calculer(etat, context.masque);
     final tous = conseils(etat.donnees, etat.maintenant, f: context.f, tous: true);
@@ -92,7 +93,7 @@ class _EcranConseillerState extends State<EcranConseiller> {
               const SizedBox(height: 4),
               Text(
                 total == null
-                    ? 'Boucle te connaît trop peu pour une note juste. Continue de noter\u00A0: elle arrive avec ton premier mois complet.'
+                    ? '$nomApp te connaît trop peu pour une note juste. Continue de noter\u00A0: elle arrive avec ton premier mois complet.'
                     : 'Cinq appuis de vingt points. Touche-les pour voir comment ils se comptent.',
                 textAlign: TextAlign.center,
                 style: manrope(14, couleur: p.texteDoux, hauteur: 1.45),
@@ -112,7 +113,7 @@ class _EcranConseillerState extends State<EcranConseiller> {
                   LigneSante(points),
                   Padding(
                     padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
-                    child: Text('La même note, recalculée la veille de chaque paie avec ce que Boucle savait ce jour-là.', style: manrope(12.5, couleur: p.texteDoux, hauteur: 1.45)),
+                    child: Text('La même note, recalculée la veille de chaque paie avec ce $queApp savait ce jour-là.', style: manrope(12.5, couleur: p.texteDoux, hauteur: 1.45)),
                   ),
                 ]),
               ),
@@ -263,7 +264,7 @@ class _LigneAppui extends StatelessWidget {
 
 /// Ouvre ce que le conseil propose, déjà rempli.
 Future<void> suivreConseil(BuildContext context, Conseil c) async {
-  final etat = PorteeBoucle.lire(context);
+  final etat = PorteeEtat.lire(context);
   switch (c.geste) {
     case null:
       return;
@@ -308,7 +309,7 @@ class _CarteConseil extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final etat = PorteeBoucle.de(context);
+    final etat = PorteeEtat.de(context);
     final p = context.palette;
     final c = conseil;
     final (icone, couleur) = _visageDuTon(p, c.ton);
@@ -360,7 +361,7 @@ class ConseilDuMoment extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final etat = PorteeBoucle.de(context);
+    final etat = PorteeEtat.de(context);
     final p = context.palette;
     final sante = Sante.de(etat.donnees, etat.maintenant, f: context.f);
     final tous = conseils(etat.donnees, etat.maintenant, f: context.f);
@@ -458,7 +459,7 @@ Future<void> _demanderAchat(BuildContext context) async {
   if (prix == null || !context.mounted) return;
   final page = context;
   await ouvrirFeuille<void>(context, (context) {
-    final etat = PorteeBoucle.de(context);
+    final etat = PorteeEtat.de(context);
     final a = avisAchat(etat.donnees, etat.maintenant, prix);
     final paie = dateCourte(a.paie), libre = math.max(0, a.libre);
     void fermerPuis(VoidCallback f) {
@@ -505,7 +506,7 @@ class _Quand extends StatefulWidget {
 }
 
 class _QuandState extends State<_Quand> {
-  late final _etat = PorteeBoucle.lire(context);
+  late final _etat = PorteeEtat.lire(context);
   late final _mise = miseDeCote(_etat.donnees, _etat.maintenant);
   late final int _pas = widget.prix >= 200000 ? 5000 : widget.prix >= 20000 ? 1000 : 500;
   late final int _max = math.max(_pas * 2, (widget.prix + _pas - 1) ~/ _pas * _pas);
@@ -541,7 +542,7 @@ class _QuandState extends State<_Quand> {
               : 'Même ton mois le plus serré laissait ${context.f(_mise.proposee)}\u00A0: tu peux tenir cette date.',
         if (jours != null && jours > 0) 'Ce prix, c’est ${_enJours(jours)}.',
       ],
-      base: _mise == null ? 'Avec deux mois complets dans Boucle, je pourrai te dire si cette somme est tenable.' : 'D’après tes ${_mise.nombreDeMois} derniers mois civils complets.',
+      base: _mise == null ? 'Avec deux mois complets dans $nomApp, je pourrai te dire si cette somme est tenable.' : 'D’après tes ${_mise.nombreDeMois} derniers mois civils complets.',
       gestes: [
         ('Créer l’objectif', () {
           Navigator.pop(context);
@@ -553,7 +554,7 @@ class _QuandState extends State<_Quand> {
 }
 
 Future<void> _direMise(BuildContext context) => ouvrirFeuille<void>(context, (feuille) {
-      final etat = PorteeBoucle.de(feuille);
+      final etat = PorteeEtat.de(feuille);
       const question = 'Combien mettre de côté\u00A0?';
       final m = miseDeCote(etat.donnees, etat.maintenant);
       if (m == null) {
@@ -593,12 +594,12 @@ Future<void> _direMise(BuildContext context) => ouvrirFeuille<void>(context, (fe
     });
 
 Future<void> _direDettes(BuildContext context) => ouvrirFeuille<void>(context, (feuille) {
-      final etat = PorteeBoucle.de(feuille);
+      final etat = PorteeEtat.de(feuille);
       final p = feuille.palette;
       const question = 'Par quelle dette commencer\u00A0?';
       final ordre = ordreDesDettes(etat.donnees);
       if (ordre.isEmpty) {
-        return const _Reponse(question: question, ton: Ton.bien, titre: 'Aucune\u00A0: tu ne dois rien.', phrases: ['C’est l’un de tes meilleurs appuis.'], base: 'D’après les dettes notées dans Boucle.');
+        return const _Reponse(question: question, ton: Ton.bien, titre: 'Aucune\u00A0: tu ne dois rien.', phrases: ['C’est l’un de tes meilleurs appuis.'], base: 'D’après les dettes notées dans $nomApp.');
       }
       final premiere = ordre.first, chere = premiere.dette.tauxAnnuel > 0;
       final seule = ordre.length == 1;
@@ -653,7 +654,7 @@ class _Habitude extends StatefulWidget {
 }
 
 class _HabitudeState extends State<_Habitude> {
-  late final _etat = PorteeBoucle.lire(context);
+  late final _etat = PorteeEtat.lire(context);
   late final _siennes = habitudesChiffrees(_etat.donnees, _etat.maintenant).take(8).toList();
   late Habitude? _choisie = _siennes.firstOrNull;
   late int _prix = _choisie?.prix ?? 500;

@@ -18,7 +18,7 @@ import '../domaine/depenses.dart';
 import '../domaine/format.dart';
 import '../domaine/modeles.dart';
 import '../domaine/recherche.dart';
-import '../etat/boucle_etat.dart';
+import '../etat/etat_app.dart';
 import '../theme/theme.dart';
 import 'a_venir.dart';
 import 'conseiller.dart';
@@ -81,7 +81,7 @@ class _Vue {
     final debuts = [for (final c in d.cycles) jour(c.debut), if (d.operations.isNotEmpty) jour(d.operations.last.date)];
     premiere = debuts.isEmpty ? null : debuts.reduce((a, b) => a.isBefore(b) ? a : b);
     final pre = periode.precedente(libre == null ? duree : null, d, maintenant);
-    // Comparer avec un temps où Boucle n'existait pas donnerait un faux progrès.
+    // Comparer avec un temps où Arzèka n'existait pas donnerait un faux progrès.
     final passee = premiere == null || premiere!.isAfter(pre.debut) ? null : Depenses(d, pre, maintenant, filtre: filtre);
     avant = passee == null || passee.nombre == 0 ? null : passee;
 
@@ -163,7 +163,7 @@ class _EcranDepensesState extends State<EcranDepenses> {
         _genre = null;
       });
 
-  _Vue _calculer(BoucleEtat etat) {
+  _Vue _calculer(EtatApp etat) {
     final auj = jour(etat.maintenant);
     final c = _cache;
     if (c != null && identical(c.$1, etat.donnees) && c.$2 == auj && c.$3 == _duree && c.$4 == _recul && c.$5 == _libre && c.$6 == _filtre) return c.$7;
@@ -174,7 +174,7 @@ class _EcranDepensesState extends State<EcranDepenses> {
 
   @override
   Widget build(BuildContext context) {
-    final etat = PorteeBoucle.de(context);
+    final etat = PorteeEtat.de(context);
     final p = context.palette;
     final v = _calculer(etat);
     final couleurs = couleursDesCalebasses(etat.donnees, etat.maintenant, p);
@@ -260,7 +260,7 @@ class _EcranDepensesState extends State<EcranDepenses> {
       );
 
   Future<void> _choisirDates() async {
-    final etat = PorteeBoucle.lire(context);
+    final etat = PorteeEtat.lire(context);
     final v = _calculer(etat);
     final auj = jour(etat.maintenant);
     final choix = await showDateRangePicker(
@@ -274,7 +274,7 @@ class _EcranDepensesState extends State<EcranDepenses> {
     if (choix != null && mounted) _changer(() => _libre = Periode(jour(choix.start), plusJours(choix.end, 1)));
   }
 
-  Widget _filtres(BuildContext context, BoucleEtat etat) {
+  Widget _filtres(BuildContext context, EtatApp etat) {
     final p = context.palette;
     final compte = etat.compte(_filtre.compteId);
     return SingleChildScrollView(
@@ -306,7 +306,7 @@ class _EcranDepensesState extends State<EcranDepenses> {
     );
   }
 
-  Widget _entete(BuildContext context, BoucleEtat etat, _Vue v) {
+  Widget _entete(BuildContext context, EtatApp etat, _Vue v) {
     final p = context.palette;
     final x = v.ici;
     final enCours = v.periode.enCours(etat.maintenant);
@@ -386,7 +386,7 @@ class _EcranDepensesState extends State<EcranDepenses> {
     );
   }
 
-  List<_Part> _parts(BoucleEtat etat, Depenses x, Map<String?, Color> couleurs, Palette p) {
+  List<_Part> _parts(EtatApp etat, Depenses x, Map<String?, Color> couleurs, Palette p) {
     Color autre(int i) => Color.lerp(p.texteDoux, p.surface, i.isEven ? 0.25 : 0.5)!;
     List<_Part> desCalebasses(Iterable<MapEntry<String?, int>> liste) => [
           for (final (i, e) in liste.indexed)
@@ -424,7 +424,7 @@ class _EcranDepensesState extends State<EcranDepenses> {
     }
   }
 
-  List<Widget> _anneau(BuildContext context, BoucleEtat etat, _Vue v, Map<String?, Color> couleurs) {
+  List<Widget> _anneau(BuildContext context, EtatApp etat, _Vue v, Map<String?, Color> couleurs) {
     final p = context.palette;
     final toutes = _parts(etat, v.ici, couleurs, p);
     final total = math.max(1, toutes.fold(0, (s, x) => s + x.valeur));
@@ -548,7 +548,7 @@ class _EcranDepensesState extends State<EcranDepenses> {
 
   // ————— Ce qui a changé —————
 
-  List<Widget> _change(BuildContext context, BoucleEtat etat, _Vue v) {
+  List<Widget> _change(BuildContext context, EtatApp etat, _Vue v) {
     final avant = v.avant;
     if (avant == null) return const [];
     final p = context.palette;
@@ -604,7 +604,7 @@ class _EcranDepensesState extends State<EcranDepenses> {
 
   // ————— Mois après mois —————
 
-  List<Widget> _mois(BuildContext context, BoucleEtat etat, _Vue v, Map<String?, Color> couleurs) {
+  List<Widget> _mois(BuildContext context, EtatApp etat, _Vue v, Map<String?, Color> couleurs) {
     final mois = v.long.parMois.keys.toList();
     if (mois.length < 2 || v.long.total <= 0) return const [];
     final p = context.palette;
@@ -669,7 +669,7 @@ class _EcranDepensesState extends State<EcranDepenses> {
 
   // ————— Les budgets —————
 
-  List<Widget> _budgets(BuildContext context, BoucleEtat etat, _Vue v) {
+  List<Widget> _budgets(BuildContext context, EtatApp etat, _Vue v) {
     if (v.cycles.length < 2) return const [];
     final suivies = [
       for (final c in [...etat.donnees.calebasses]..sort((a, b) => a.ordre.compareTo(b.ordre)))
@@ -755,7 +755,7 @@ class _EcranDepensesState extends State<EcranDepenses> {
 
   // ————— Ce qui pèse —————
 
-  List<Widget> _pese(BuildContext context, BoucleEtat etat, _Vue v) {
+  List<Widget> _pese(BuildContext context, EtatApp etat, _Vue v) {
     final x = v.ici;
     if (x.libelles.length < 2 && x.grosses.length < 2) return const [];
     final mots = !_parOperation && x.libelles.isNotEmpty;
@@ -809,7 +809,7 @@ class _EcranDepensesState extends State<EcranDepenses> {
 
   // ————— Ce qui revient —————
 
-  List<Widget> _revient(BuildContext context, BoucleEtat etat, _Vue v) {
+  List<Widget> _revient(BuildContext context, EtatApp etat, _Vue v) {
     if (v.revient.isEmpty) return const [];
     final p = context.palette;
     return [

@@ -1,5 +1,5 @@
 /// Lire une note comme un ami attentif : un montant, un jour, une calebasse, une personne.
-/// Des règles écrites, pas une intelligence artificielle. Boucle propose, la personne décide.
+/// Des règles écrites, pas une intelligence artificielle. Arzèka propose, la personne décide.
 library;
 
 import 'dates.dart';

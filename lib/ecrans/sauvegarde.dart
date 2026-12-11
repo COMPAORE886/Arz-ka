@@ -8,13 +8,14 @@ import '../composants/elements.dart';
 import '../composants/formulaire.dart';
 import '../domaine/calculs.dart';
 import '../domaine/format.dart';
+import '../domaine/nom.dart';
 import '../donnees/fichiers.dart';
-import '../etat/boucle_etat.dart';
+import '../etat/etat_app.dart';
 import '../securite/sauvegarde.dart';
 import '../theme/theme.dart';
 
 /// Rappelle la sauvegarde quand il y a déjà quelque chose à perdre, puis une fois par mois.
-bool sauvegardeARappeler(BoucleEtat etat) {
+bool sauvegardeARappeler(EtatApp etat) {
   if (etat.enVisite || etat.donnees.operations.length < 15) return false;
   final derniere = etat.reglages?.derniereSauvegarde;
   return derniere == null || ecartJours(derniere, etat.maintenant) >= 30;
@@ -27,7 +28,7 @@ class EcranSauvegarde extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final etat = PorteeBoucle.de(context);
+    final etat = PorteeEtat.de(context);
     final p = context.palette;
     final derniere = etat.reglages?.derniereSauvegarde;
     return Scaffold(
@@ -64,14 +65,14 @@ class EcranSauvegarde extends StatelessWidget {
           const SizedBox(height: 22),
           Text('Retrouver une sauvegarde', style: manrope(17, graisse: 750, couleur: p.texte)),
           const SizedBox(height: 4),
-          Text('Tu verras ce qu’elle contient avant de décider. Elle remplace tout ce qui est dans Boucle.', style: manrope(13.5, couleur: p.texteDoux, hauteur: 1.4)),
+          Text('Tu verras ce qu’elle contient avant de décider. Elle remplace tout ce qui est dans $nomApp.', style: manrope(13.5, couleur: p.texteDoux, hauteur: 1.4)),
           const SizedBox(height: 12),
           OutlinedButton.icon(onPressed: etat.enVisite
                 ? null
                 : () async {
                     if (await restaurer(context) && context.mounted) annoncer(context, 'Tes données sont revenues.');
                   },
-            icon: const Icon(Icons.restore_rounded), label: const Text('Choisir un fichier .boucle')),
+            icon: const Icon(Icons.restore_rounded), label: const Text('Choisir mon fichier de sauvegarde')),
           if (etat.enVisite) Padding(padding: const EdgeInsets.only(top: 12), child: Text('Quitte l’exemple d’Awa pour sauvegarder ou restaurer.', style: manrope(13, couleur: p.texteDoux))),
         ],
       ),
@@ -103,7 +104,7 @@ class _NouvelleSauvegardeState extends State<_NouvelleSauvegarde> {
   String? get _defaut => defautDuMotDePasse(_secret.text) ?? (_encore.text.trim() != _secret.text.trim() ? 'Les deux ne sont pas pareils.' : null);
 
   Future<void> _faire() async {
-    final etat = PorteeBoucle.lire(context);
+    final etat = PorteeEtat.lire(context);
     final fichiers = Services.de(context).fichiers;
     final nav = Navigator.of(context);
     final secret = _propose ? _code : _secret.text;
@@ -122,7 +123,7 @@ class _NouvelleSauvegardeState extends State<_NouvelleSauvegarde> {
     final n = etat.maintenant;
     final bool fait;
     try {
-      fait = await fichiers.enregistrer('boucle-${n.year}-${n.month.toString().padLeft(2, '0')}-${n.day.toString().padLeft(2, '0')}.boucle', octets);
+      fait = await fichiers.enregistrer('arzeka-${n.year}-${n.month.toString().padLeft(2, '0')}-${n.day.toString().padLeft(2, '0')}.arzeka', octets);
     } on Exception {
       if (mounted) await dire(context, 'Le téléphone n’a pas pu écrire le fichier. Vérifie qu’il reste de la place.');
       return;
@@ -139,7 +140,7 @@ class _NouvelleSauvegardeState extends State<_NouvelleSauvegarde> {
     final defaut = _propose || _secret.text.isEmpty ? null : _defaut;
     return FeuilleFormulaire(
       titre: 'Protéger la sauvegarde',
-      sousTitre: 'Sans ce mot de passe, personne ne peut l’ouvrir. Boucle non plus\u00A0: il n’est gardé nulle part.',
+      sousTitre: 'Sans ce mot de passe, personne ne peut l’ouvrir. $nomApp non plus\u00A0: il n’est gardé nulle part.',
       bouton: 'Créer la sauvegarde',
       surValider: (_propose ? _note : _secret.text.isNotEmpty && _defaut == null) ? _faire : null,
       children: [
@@ -189,7 +190,7 @@ class _NouvelleSauvegardeState extends State<_NouvelleSauvegarde> {
 /// Choisir un fichier, l'ouvrir, montrer ce qu'il contient, et seulement alors tout remplacer.
 /// Rend vrai si les données ont été remplacées.
 Future<bool> restaurer(BuildContext context) async {
-  final etat = PorteeBoucle.lire(context);
+  final etat = PorteeEtat.lire(context);
   final FichierJoint? f;
   final DateTime date;
   try {
@@ -226,7 +227,7 @@ Future<bool> restaurer(BuildContext context) async {
       if (d.pieces.isNotEmpty) '${d.pieces.length} ${pluriel(d.pieces.length, 'pièce jointe', 'pièces jointes')}',
     ].join(', ');
     final prenom = d.reglages?.prenom ?? '';
-    final ici = etat.configure ? 'Elle remplacera tes ${etat.donnees.operations.length} opérations actuelles. On ne peut pas revenir en arrière.' : 'Elle sera ouverte dans Boucle.';
+    final ici = etat.configure ? 'Elle remplacera tes ${etat.donnees.operations.length} opérations actuelles. On ne peut pas revenir en arrière.' : 'Elle sera ouverte dans $nomApp.';
     final oui = await confirmer(
       context,
       titre: 'Sauvegarde du ${dateAvecAnnee(s.creeLe)}',

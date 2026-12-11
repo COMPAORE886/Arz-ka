@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../composants/elements.dart';
 import '../composants/formulaire.dart';
 import '../composants/pave_code.dart';
+import '../domaine/nom.dart';
 import '../donnees/fichiers.dart';
 import '../securite/verrou.dart';
 import '../theme/theme.dart';
@@ -41,7 +42,7 @@ class EcranSecurite extends StatelessWidget {
                   value: verrou.actif,
                   onChanged: (v) => v ? _definir(context) : _retirer(context),
                   title: Text('Demander un code', style: manrope(15.5, graisse: 660, couleur: p.texte)),
-                  subtitle: Text('À l’ouverture de Boucle et quand tu y reviens.', style: manrope(13, couleur: p.texteDoux)),
+                  subtitle: Text('À l’ouverture $deApp et quand tu y reviens.', style: manrope(13, couleur: p.texteDoux)),
                 ),
                 if (verrou.actif) ...[
                   ListTile(
@@ -63,7 +64,7 @@ class EcranSecurite extends StatelessWidget {
                             ? null
                             : (v) async {
                                 // On n'active l'empreinte qu'après l'avoir vue marcher.
-                                if (!v || await verrou.enChoisissant(() => verrou.confirmerParBiometrie('Ouvrir Boucle avec ton empreinte ou ton visage'))) await verrou.regler(biometrie: v);
+                                if (!v || await verrou.enChoisissant(() => verrou.confirmerParBiometrie('Ouvrir $nomApp avec ton empreinte ou ton visage'))) await verrou.regler(biometrie: v);
                               },
                         title: Text('Empreinte ou visage', style: manrope(15.5, graisse: 660, couleur: p.texte)),
                         subtitle: Text(possible || s.data == null ? 'Le code marche toujours.' : 'Aucune empreinte enregistrée sur ce téléphone.', style: manrope(13, couleur: p.texteDoux)),
@@ -82,7 +83,7 @@ class EcranSecurite extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const EtiquetteChamp('Quand tu quittes Boucle, redemander le code'),
+                        const EtiquetteChamp('Quand tu quittes $nomApp, redemander le code'),
                         ChoixPuces<DelaiVerrou>(valeurs: DelaiVerrou.values, choisie: verrou.delai, libelle: (d) => d.libelle, surChoix: (d) => verrou.regler(delai: d)),
                       ],
                     ),
@@ -91,9 +92,9 @@ class EcranSecurite extends StatelessWidget {
                 const TitreSection('Ce que ça protège, et ce que ça ne protège pas'),
                 for (final (icone, texte) in const [
                   (Icons.lock_rounded, 'Tes données sont toujours chiffrées sur le téléphone, avec ou sans code. La clé est gardée dans le coffre du système.'),
-                  (Icons.pin_rounded, 'Le code empêche d’ouvrir Boucle à qui tient ton téléphone déverrouillé. Il ne remplace pas le verrou du téléphone lui-même.'),
+                  (Icons.pin_rounded, 'Le code empêche d’ouvrir $nomApp à qui tient ton téléphone déverrouillé. Il ne remplace pas le verrou du téléphone lui-même.'),
                   (Icons.hourglass_bottom_rounded, 'Après cinq essais manqués, il faut attendre de plus en plus longtemps. Rien n’est jamais effacé tout seul.'),
-                  (Icons.wifi_off_rounded, 'Boucle n’a pas accès à Internet\u00A0: elle ne peut rien envoyer.'),
+                  (Icons.wifi_off_rounded, '$nomApp n’a pas accès à Internet\u00A0: elle ne peut rien envoyer.'),
                 ])
                   Padding(
                     padding: const EdgeInsets.fromLTRB(20, 6, 20, 6),

@@ -1,7 +1,7 @@
-import 'package:boucle/domaine/exemple.dart';
-import 'package:boucle/domaine/habitudes.dart';
-import 'package:boucle/domaine/modeles.dart';
-import 'package:boucle/domaine/recherche.dart';
+import 'package:arzeka/domaine/exemple.dart';
+import 'package:arzeka/domaine/habitudes.dart';
+import 'package:arzeka/domaine/modeles.dart';
+import 'package:arzeka/domaine/recherche.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'outils.dart';

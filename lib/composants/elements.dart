@@ -6,7 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../domaine/format.dart';
 import '../domaine/modeles.dart';
 import '../domaine/regles.dart';
-import '../etat/boucle_etat.dart';
+import '../etat/etat_app.dart';
 import '../theme/theme.dart';
 import 'argent.dart';
 import 'icones.dart';
@@ -140,7 +140,7 @@ class LigneOperation extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
-    final livre = PorteeBoucle.de(context).livre;
+    final livre = PorteeEtat.de(context).livre;
     final vue = VueOperation(operation, livre);
     final plusieursComptes = livre.donnees.comptes.length > 1 && operation.type != TypeOperation.transfert;
     final sous = [

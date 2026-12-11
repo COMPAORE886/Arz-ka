@@ -18,7 +18,7 @@ import '../domaine/liens.dart';
 import '../domaine/modeles.dart';
 import '../domaine/verifications.dart';
 import '../donnees/fichiers.dart';
-import '../etat/boucle_etat.dart';
+import '../etat/etat_app.dart';
 import '../theme/theme.dart';
 
 /// [modele] : l'opération à modifier, ou à recopier si [copie] est vrai. [date] : le jour touché dans le calendrier.
@@ -39,7 +39,7 @@ class FeuilleSaisie extends StatefulWidget {
 }
 
 class _FeuilleSaisieState extends State<FeuilleSaisie> {
-  late final BoucleEtat _etat = PorteeBoucle.lire(context);
+  late final EtatApp _etat = PorteeEtat.lire(context);
   late final Operation? _m = widget.modele;
   late TypeOperation _type = _m?.type ?? widget.type;
   late int _montant = _m?.montant ?? 0;
@@ -63,7 +63,7 @@ class _FeuilleSaisieState extends State<FeuilleSaisie> {
     return DateTime(d.year, d.month, d.day, n.hour, n.minute, n.second, n.millisecond);
   }
 
-  /// Ce que Boucle attendait et qui ressemble à ce qu'on note.
+  /// Ce qu'Arzèka attendait et qui ressemble à ce qu'on note.
   Attendu? get _attendu => _m != null || (_type != TypeOperation.depense && _type != TypeOperation.revenu)
       ? null
       : rapprocher(_etat.donnees, _etat.maintenant, montant: _montant, entrant: _type == TypeOperation.revenu, date: _date, calebasseId: _calebasse, texte: _note.text);
@@ -154,7 +154,7 @@ class _FeuilleSaisieState extends State<FeuilleSaisie> {
 
   @override
   Widget build(BuildContext context) {
-    PorteeBoucle.de(context);
+    PorteeEtat.de(context);
     final p = context.palette;
     final ecrit = MediaQuery.viewInsetsOf(context).bottom > 0;
     final petit = MediaQuery.sizeOf(context).height < 700;

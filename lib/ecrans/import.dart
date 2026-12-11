@@ -10,7 +10,7 @@ import '../domaine/format.dart';
 import '../domaine/modeles.dart';
 import '../domaine/releve.dart';
 import '../donnees/fichiers.dart';
-import '../etat/boucle_etat.dart';
+import '../etat/etat_app.dart';
 import '../theme/theme.dart';
 
 void ouvrirImport(BuildContext context) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const EcranImport()));
@@ -49,7 +49,7 @@ class _EcranImportState extends State<EcranImport> {
 
   /// Seules les lignes nouvelles sont cochées d'avance.
   void _comparer() {
-    final etat = PorteeBoucle.lire(context);
+    final etat = PorteeEtat.lire(context);
     final compte = etat.livre.comptes[_compteId ?? etat.compteHabituel]!;
     setState(() {
       _etats = _releve == null ? const [] : comparerReleve(_releve!.lignes, etat.donnees, compte, etat.maintenant);
@@ -60,7 +60,7 @@ class _EcranImportState extends State<EcranImport> {
   }
 
   Future<void> _ajouter(String compteId) async {
-    final etat = PorteeBoucle.lire(context);
+    final etat = PorteeEtat.lire(context);
     final lignes = [for (final i in _choisies) _releve!.lignes[i]];
     var ids = <String>{};
     if (!await agir(context, () async => ids = await etat.importerReleve(compteId, lignes)) || !mounted) return;
@@ -71,7 +71,7 @@ class _EcranImportState extends State<EcranImport> {
 
   @override
   Widget build(BuildContext context) {
-    final etat = PorteeBoucle.de(context);
+    final etat = PorteeEtat.de(context);
     final p = context.palette;
     final comptes = [for (final c in etat.donnees.comptes) if (!c.archive) c];
     final compteId = _compteId ?? etat.compteHabituel;

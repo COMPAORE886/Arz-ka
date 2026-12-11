@@ -1,4 +1,4 @@
-/// Les données de Boucle : comptes, calebasses, opérations, cycles de paie et réglages.
+/// Les données d'Arzèka : comptes, calebasses, opérations, cycles de paie et réglages.
 /// Tous les montants sont des francs CFA entiers (le franc n'a pas de centimes en pratique).
 /// Les dates sont celles du téléphone au moment de l'opération, sans conversion de fuseau.
 library;
@@ -90,7 +90,7 @@ class Compte {
   final String nom;
   final TypeCompte type;
 
-  /// Ce qu'il y avait dessus quand on l'a ajouté à Boucle.
+  /// Ce qu'il y avait dessus quand on l'a ajouté à Arzèka.
   final int soldeInitial;
   final DateTime ouvertLe;
   final int ordre;
@@ -297,7 +297,7 @@ class Cycle {
   /// Négatif si le mois précédent s'est terminé à découvert. Le salaire, lui, est une opération.
   final int apport;
 
-  /// Premier cycle commencé entre deux paies, le jour où l'on a installé Boucle.
+  /// Premier cycle commencé entre deux paies, le jour où l'on a installé Arzèka.
   final bool depart;
 
   /// Ce que chaque calebasse a reçu pour ce cycle (identifiant → francs).
@@ -443,7 +443,7 @@ class Reglages {
   }
 }
 
-/// Tout ce que Boucle connaît, à un instant donné. Immuable : chaque action en produit une nouvelle version.
+/// Tout ce qu'Arzèka connaît, à un instant donné. Immuable : chaque action en produit une nouvelle version.
 class Donnees {
   const Donnees({
     this.reglages,

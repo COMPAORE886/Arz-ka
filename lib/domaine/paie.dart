@@ -1,5 +1,5 @@
 /// La fiche de paie : brut, retenues, net, ce qui est reçu et ce qu'on attend encore.
-/// Boucle n'applique aucun barème d'impôt : les retenues sont celles que la personne recopie de son bulletin.
+/// Arzèka n'applique aucun barème d'impôt : les retenues sont celles que la personne recopie de son bulletin.
 library;
 
 import 'dart:math' as math;

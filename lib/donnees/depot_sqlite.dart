@@ -12,11 +12,12 @@ import 'package:sqlite3/sqlite3.dart';
 
 import '../domaine/migration_v1.dart';
 import '../domaine/modeles.dart';
+import '../domaine/nom.dart';
 import 'coffre.dart';
 import 'depot.dart';
 import 'schema.dart';
 
-/// Les données de Boucle 1.0, là où cette version les rangeait.
+/// Les données d'Arzèka 1.0, là où cette version les rangeait.
 abstract class AnciennesDonnees {
   Future<String?> lire();
   Future<void> oublier();
@@ -92,7 +93,7 @@ class DepotSqlite implements Depot {
         ..execute('PRAGMA foreign_keys = ON')
         ..execute('PRAGMA secure_delete = ON');
       if (db.userVersion > migrations.length) {
-        throw StateError('Ces données viennent d’une version plus récente de Boucle.');
+        throw StateError('Ces données viennent d’une version plus récente $deApp.');
       }
       while (db.userVersion < migrations.length) {
         final v = db.userVersion;
@@ -123,7 +124,7 @@ class DepotSqlite implements Depot {
     try {
       donnees = donneesDepuisV1((jsonDecode(texte) as Map).cast<String, Object?>());
     } on Object {
-      throw DonneesIllisibles('Les données de la première version de Boucle sont abîmées.', () async {
+      throw DonneesIllisibles('Les données de la première version $deApp sont abîmées.', () async {
         await _coffre.ecrire('donnees-v1-illisibles', texte);
         await anciennes.oublier();
         return repartir();

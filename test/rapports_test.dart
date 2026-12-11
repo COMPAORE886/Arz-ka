@@ -5,13 +5,13 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:archive/archive.dart';
-import 'package:boucle/domaine/analyses.dart';
-import 'package:boucle/domaine/exemple.dart';
-import 'package:boucle/domaine/modeles.dart';
-import 'package:boucle/domaine/regles.dart';
-import 'package:boucle/rapports/pdf.dart';
-import 'package:boucle/rapports/tableaux.dart';
-import 'package:boucle/rapports/tableur.dart';
+import 'package:arzeka/domaine/analyses.dart';
+import 'package:arzeka/domaine/exemple.dart';
+import 'package:arzeka/domaine/modeles.dart';
+import 'package:arzeka/domaine/regles.dart';
+import 'package:arzeka/rapports/pdf.dart';
+import 'package:arzeka/rapports/tableaux.dart';
+import 'package:arzeka/rapports/tableur.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'outils.dart';

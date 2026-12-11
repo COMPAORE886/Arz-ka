@@ -44,8 +44,8 @@ class FichierJoint {
   final Uint8List octets;
 }
 
-class BoucleEtat extends ChangeNotifier {
-  BoucleEtat(this._ouvrir, {DateTime Function()? horloge}) : _horloge = horloge ?? DateTime.now;
+class EtatApp extends ChangeNotifier {
+  EtatApp(this._ouvrir, {DateTime Function()? horloge}) : _horloge = horloge ?? DateTime.now;
 
   final Future<Depot> Function() _ouvrir;
   final DateTime Function() _horloge;
@@ -469,7 +469,7 @@ class BoucleEtat extends ChangeNotifier {
 
   // ————— Comptes —————
 
-  /// [depuis] : le compte où cet argent était déjà compté (il en sort) ; null s'il est nouveau pour Boucle.
+  /// [depuis] : le compte où cet argent était déjà compté (il en sort) ; null s'il est nouveau pour Arzèka.
   Future<void> ajouterCompte({required String nom, required TypeCompte type, required int solde, String? depuis}) async {
     final c = Compte(
       id: _id('k'),
@@ -543,10 +543,10 @@ class BoucleEtat extends ChangeNotifier {
 }
 
 /// Rend l'état accessible à toute l'application, et reconstruit ce qui l'écoute à chaque changement.
-class PorteeBoucle extends InheritedNotifier<BoucleEtat> {
-  const PorteeBoucle({super.key, required BoucleEtat etat, required super.child}) : super(notifier: etat);
+class PorteeEtat extends InheritedNotifier<EtatApp> {
+  const PorteeEtat({super.key, required EtatApp etat, required super.child}) : super(notifier: etat);
 
-  static BoucleEtat de(BuildContext context) => context.dependOnInheritedWidgetOfExactType<PorteeBoucle>()!.notifier!;
+  static EtatApp de(BuildContext context) => context.dependOnInheritedWidgetOfExactType<PorteeEtat>()!.notifier!;
 
-  static BoucleEtat lire(BuildContext context) => context.getInheritedWidgetOfExactType<PorteeBoucle>()!.notifier!;
+  static EtatApp lire(BuildContext context) => context.getInheritedWidgetOfExactType<PorteeEtat>()!.notifier!;
 }

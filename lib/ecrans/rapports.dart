@@ -1,4 +1,4 @@
-/// Les rapports et les exports : pour soi, pour un dossier, ou pour quitter Boucle avec ses données.
+/// Les rapports et les exports : pour soi, pour un dossier, ou pour quitter Arzèka avec ses données.
 library;
 
 import 'dart:convert';
@@ -11,9 +11,10 @@ import '../composants/formulaire.dart';
 import '../domaine/analyses.dart';
 import '../domaine/format.dart';
 import '../domaine/modeles.dart';
+import '../domaine/nom.dart';
 import '../domaine/regles.dart';
 import '../donnees/fichiers.dart';
-import '../etat/boucle_etat.dart';
+import '../etat/etat_app.dart';
 import '../rapports/pdf.dart';
 import '../rapports/tableaux.dart';
 import '../rapports/tableur.dart';
@@ -46,7 +47,7 @@ class _EcranRapportsState extends State<EcranRapports> {
 
   @override
   Widget build(BuildContext context) {
-    final etat = PorteeBoucle.de(context);
+    final etat = PorteeEtat.de(context);
     final p = context.palette;
     final periode = Periode.de(_duree, etat.donnees, etat.maintenant);
     return Scaffold(
@@ -83,7 +84,7 @@ class _EcranRapportsState extends State<EcranRapports> {
 }
 
 Future<void> _exporter(BuildContext context, Format f, Periode periode) async {
-  final etat = PorteeBoucle.lire(context);
+  final etat = PorteeEtat.lire(context);
   final d = etat.donnees, maintenant = etat.maintenant;
   if (!await confirmer(
     context,
@@ -94,7 +95,7 @@ Future<void> _exporter(BuildContext context, Format f, Periode periode) async {
     return;
   }
   if (!context.mounted) return;
-  await _enregistrer(context, 'boucle-${_jour(maintenant)}.${f.extension}', () async {
+  await _enregistrer(context, 'arzeka-${_jour(maintenant)}.${f.extension}', () async {
     final operations = Livre.de(d).entre(periode.debut, periode.fin);
     return switch (f) {
       Format.pdf => await ecrirePdf(d, periode, maintenant),
@@ -114,7 +115,7 @@ Future<void> _enregistrer(BuildContext context, String nom, Future<Uint8List> Fu
   final fichiers = Services.de(context).fichiers;
   final Uint8List octets;
   try {
-    octets = await patienter(context, 'Boucle prépare ton fichier…', ecrire);
+    octets = await patienter(context, '$nomApp prépare ton fichier…', ecrire);
   } on Exception {
     if (context.mounted) await dire(context, 'Le fichier n’a pas pu être préparé. Essaie une période plus courte.');
     return;
@@ -129,12 +130,12 @@ Future<void> _enregistrer(BuildContext context, String nom, Future<Uint8List> Fu
 
 /// Les opérations affichées, telles quelles, en CSV.
 Future<void> exporterOperations(BuildContext context, List<Operation> operations) async {
-  final etat = PorteeBoucle.lire(context);
+  final etat = PorteeEtat.lire(context);
   final d = etat.donnees;
   if (!await confirmer(context,
       titre: 'Exporter ${operations.length} ${pluriel(operations.length, 'opération')}\u00A0?', texte: 'Un fichier CSV, non chiffré, que n’importe quel tableur sait ouvrir.', oui: 'Continuer')) {
     return;
   }
   if (!context.mounted) return;
-  await _enregistrer(context, 'boucle-operations-${_jour(etat.maintenant)}.csv', () async => ecrireCsv(tableauOperations(d, operations)));
+  await _enregistrer(context, 'arzeka-operations-${_jour(etat.maintenant)}.csv', () async => ecrireCsv(tableauOperations(d, operations)));
 }

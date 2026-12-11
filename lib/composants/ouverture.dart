@@ -1,4 +1,4 @@
-/// L'ouverture de Boucle : un cauri trace un anneau de miel dans l'espace, la boucle se ferme,
+/// L'ouverture d'Arzèka : un cauri trace un anneau de miel dans l'espace, la boucle se ferme,
 /// le nom apparaît, puis l'anneau s'élargit en fenêtre sur l'application. Moins de deux secondes.
 /// Principe pris à l'ouverture du site Loopsii (Stas Bondar et Oleksandr Burdin, racontée sur Codrops) :
 /// le cercle du logo est lui-même le décor d'entrée. Tout est redessiné ici.
@@ -10,6 +10,7 @@ import 'dart:math' as math;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../domaine/nom.dart';
 import '../theme/theme.dart';
 import 'cauri.dart';
 
@@ -177,7 +178,7 @@ class PeintreOuverture extends CustomPainter {
     _anneau(canvas, centre, grand, rayon, trace, redresse, fenetre, _part(t, 0.56, 0.82, Curves.easeInOut));
 
     // Le nom monte dans l'anneau, lettre après lettre, et s'efface quand la fenêtre s'ouvre.
-    const nom = 'Boucle';
+    const nom = nomApp;
     final lettres = [
       for (final l in nom.split('')) TextPainter(text: TextSpan(text: l, style: fraunces(rayon * 0.44, graisse: 620, couleur: const Color(0xFFFFF4E2))), textDirection: TextDirection.ltr)..layout(),
     ];

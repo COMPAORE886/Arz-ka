@@ -121,7 +121,7 @@ class SuiviTontine {
     return tontine.parts + 1;
   }
 
-  /// Les tours payés avant Boucle comptent comme faits, dans l'ordre.
+  /// Les tours payés avant Arzèka comptent comme faits, dans l'ordre.
   bool cotisationFaite(int tour) => tour * tontine.cotisation <= tontine.dejaMis || _livre.echeancesFaites.contains(cleEcheance(tontine.id, date(tour)));
   bool get aRecu => recu > 0;
 }
@@ -177,7 +177,7 @@ class Attendu {
   final bool entrant;
   final String? calebasseId;
 
-  /// La chose de Boucle d'où vient cette attente ; null pour une note, qui a son propre écran.
+  /// La chose d'Arzèka d'où vient cette attente ; null pour une note, qui a son propre écran.
   Lien? get lien => switch (origine) {
         OrigineAttendu.echeance => Lien(CibleLien.echeance, id),
         OrigineAttendu.dette => Lien(CibleLien.dette, id),

@@ -1,10 +1,11 @@
-/// Ce que Boucle refuse d'enregistrer, et la phrase qui l'explique.
+/// Ce qu'Arzèka refuse d'enregistrer, et la phrase qui l'explique.
 library;
 
 import 'calculs.dart';
 import 'engagements.dart';
 import 'format.dart';
 import 'modeles.dart';
+import 'nom.dart';
 import 'regles.dart';
 
 /// Une action refusée pour une raison que l'on peut dire à l'écran.
@@ -16,7 +17,7 @@ class Refus implements Exception {
   String toString() => message;
 }
 
-/// Le premier jour que Boucle connaît : avant lui, les soldes de départ ont déjà tout compté.
+/// Le premier jour qu'Arzèka connaît : avant lui, les soldes de départ ont déjà tout compté.
 DateTime? premierJour(Donnees d) => d.cycles.isEmpty ? null : d.cycles.map((c) => jour(c.debut)).reduce((a, b) => a.isBefore(b) ? a : b);
 
 /// Lève un [Refus] si l'opération fausserait les comptes. [avant] est sa version précédente, quand on la modifie.
@@ -29,7 +30,7 @@ void verifierOperation(Donnees d, Operation o, DateTime maintenant, {Operation? 
   }
   final debut = premierJour(d);
   if (debut != null && o.date.isBefore(debut)) {
-    throw Refus('Boucle connaît ton argent depuis le ${dateAvecAnnee(debut)}\u00A0: avant, tout est déjà compté dans tes soldes de départ.');
+    throw Refus('$nomApp connaît ton argent depuis le ${dateAvecAnnee(debut)}\u00A0: avant, tout est déjà compté dans tes soldes de départ.');
   }
   if (o.type == TypeOperation.transfert && (o.versCompteId == null || o.versCompteId == o.compteId)) {
     throw const Refus('Choisis deux comptes différents.');

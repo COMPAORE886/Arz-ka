@@ -1,4 +1,4 @@
-/// Les questions que l'on pose au conseiller : il répond avec les chiffres de Boucle et dit comment il a compté.
+/// Les questions que l'on pose au conseiller : il répond avec les chiffres d'Arzèka et dit comment il a compté.
 library;
 
 import 'dart:math' as math;

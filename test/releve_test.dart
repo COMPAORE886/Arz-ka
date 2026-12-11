@@ -1,10 +1,10 @@
 import 'dart:convert';
 
-import 'package:boucle/domaine/modeles.dart';
-import 'package:boucle/domaine/releve.dart';
-import 'package:boucle/domaine/verifications.dart';
-import 'package:boucle/rapports/tableaux.dart';
-import 'package:boucle/rapports/tableur.dart';
+import 'package:arzeka/domaine/modeles.dart';
+import 'package:arzeka/domaine/releve.dart';
+import 'package:arzeka/domaine/verifications.dart';
+import 'package:arzeka/rapports/tableaux.dart';
+import 'package:arzeka/rapports/tableur.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'outils.dart';

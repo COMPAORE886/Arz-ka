@@ -13,7 +13,7 @@ import '../domaine/calculs.dart';
 import '../domaine/format.dart';
 import '../domaine/modeles.dart';
 import '../domaine/recherche.dart';
-import '../etat/boucle_etat.dart';
+import '../etat/etat_app.dart';
 import '../theme/theme.dart';
 import 'liens.dart';
 import 'operations.dart';
@@ -28,7 +28,7 @@ class EcranCalebasses extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final etat = PorteeBoucle.de(context);
+    final etat = PorteeEtat.de(context);
     final bilan = etat.bilan;
     final p = context.palette;
     if (bilan == null) return const SizedBox.shrink();
@@ -120,7 +120,7 @@ class EcranCalebasses extends StatelessWidget {
       };
 
   Future<void> _repartir(BuildContext context, int disponible) async {
-    final etat = PorteeBoucle.lire(context);
+    final etat = PorteeEtat.lire(context);
     final vers = await choisirCalebasse(context, titre: 'Dans quelle calebasse\u00A0?');
     if (vers == null || !context.mounted) return;
     final montant = await demanderMontant(context, titre: 'Combien mettre dans ${vers.nom}\u00A0?', initial: disponible, maximum: disponible);
@@ -190,7 +190,7 @@ class _DetailCalebasse extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final etat = PorteeBoucle.de(context);
+    final etat = PorteeEtat.de(context);
     final p = context.palette;
     final bilan = etat.bilan!;
     final e = bilan.calebasses.where((x) => x.calebasse.id == id).firstOrNull;
@@ -267,7 +267,7 @@ class _DetailCalebasse extends StatelessWidget {
   }
 
   Future<void> _deplacer(BuildContext context, EtatCalebasse source) async {
-    final etat = PorteeBoucle.lire(context);
+    final etat = PorteeEtat.lire(context);
     final vers = await choisirCalebasse(context, titre: 'Mettre l’argent de ${source.calebasse.nom} dans…', sauf: source.calebasse.id);
     if (vers == null || !context.mounted) return;
     if (source.reste <= 0) return dire(context, 'Cette calebasse est vide\u00A0: il n’y a rien à déplacer.');
@@ -286,7 +286,7 @@ class _DetailCalebasse extends StatelessWidget {
 Future<Calebasse?> choisirCalebasse(BuildContext context, {required String titre, String? sauf}) => choisirDans<Calebasse>(
       context,
       titre: titre,
-      valeurs: [for (final c in PorteeBoucle.lire(context).calebassesActives) if (c.id != sauf) c],
+      valeurs: [for (final c in PorteeEtat.lire(context).calebassesActives) if (c.id != sauf) c],
       libelle: (c) => c.nom,
       icone: (c) => c.icone,
       detail: (c) => c.genre.libelle,
@@ -319,7 +319,7 @@ class _EditeurCalebasseState extends State<_EditeurCalebasse> {
 
   @override
   Widget build(BuildContext context) {
-    final etat = PorteeBoucle.de(context);
+    final etat = PorteeEtat.de(context);
     final p = context.palette;
     return Padding(
       padding: EdgeInsets.fromLTRB(20, 0, 20, 20 + MediaQuery.viewInsetsOf(context).bottom),

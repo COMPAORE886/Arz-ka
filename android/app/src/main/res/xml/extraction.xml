@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Rien ne part dans le nuage, ni d'un téléphone à l'autre : la base chiffrée arriverait sans sa clé, donc illisible.
-     Pour changer de téléphone, on passe par une sauvegarde .boucle. -->
+     Pour changer de téléphone, on passe par une sauvegarde .arzeka. -->
 <data-extraction-rules>
     <cloud-backup>
         <exclude domain="root" path="." />

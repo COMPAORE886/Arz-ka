@@ -1,13 +1,13 @@
 /// Les scénarios d'acceptation du skill, un par ligne de son tableau (voir docs/VALIDATION.md).
 library;
 
-import 'package:boucle/domaine/analyses.dart';
-import 'package:boucle/domaine/calculs.dart';
-import 'package:boucle/domaine/engagements.dart';
-import 'package:boucle/domaine/exemple.dart';
-import 'package:boucle/domaine/modeles.dart';
-import 'package:boucle/domaine/paie.dart';
-import 'package:boucle/domaine/regles.dart';
+import 'package:arzeka/domaine/analyses.dart';
+import 'package:arzeka/domaine/calculs.dart';
+import 'package:arzeka/domaine/engagements.dart';
+import 'package:arzeka/domaine/exemple.dart';
+import 'package:arzeka/domaine/modeles.dart';
+import 'package:arzeka/domaine/paie.dart';
+import 'package:arzeka/domaine/regles.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 
@@ -174,7 +174,7 @@ void main() {
     expect((a.revenus, a.depenses), (0, 0));
   });
 
-  test('tontine commencée avant Boucle : les tours passés comptent, sans inventer d’opérations', () {
+  test('tontine commencée avant Arzèka : les tours passés comptent, sans inventer d’opérations', () {
     final t = Tontine(
         id: 't', nom: 'Quartier', cotisation: 10000, rythme: Rythme.mensuel, debut: DateTime(2026, 6, 5), parts: 10, monTour: 2, dejaMis: 60000, dejaRecu: 100000);
     final d = Donnees(comptes: [especes.copyWith(soldeInitial: 80000)], tontines: [t], operations: [
@@ -183,7 +183,7 @@ void main() {
     final s = SuiviTontine(t, Livre.de(d));
     expect((s.cotise, s.recu, s.position), (70000, 100000, -30000));
     expect([for (var i = 1; i <= 8; i++) s.cotisationFaite(i)], [true, true, true, true, true, true, true, false]);
-    // Rien d'avant Boucle n'est réclamé, et ce qu'elle doit encore au groupe pèse sur ce qu'elle possède.
+    // Rien d'avant Arzèka n'est réclamé, et ce qu'elle doit encore au groupe pèse sur ce qu'elle possède.
     expect(attendus(d, DateTime(2026, 12, 10), DateTime(2027, 1, 31)).map((a) => a.date), [DateTime(2027, 1, 5)]);
     expect(Patrimoine(d).net, 70000 - 30000);
     expect(Tontine.depuisJson(t.versJson()).versJson(), t.versJson());

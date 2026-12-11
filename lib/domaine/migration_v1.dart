@@ -1,4 +1,4 @@
-/// Lit les données de Boucle 1.0 (un seul salaire par mois, pas de comptes) et les traduit dans le modèle actuel.
+/// Lit les données d'Arzèka 1.0 (un seul salaire par mois, pas de comptes) et les traduit dans le modèle actuel.
 library;
 
 import 'calculs.dart';

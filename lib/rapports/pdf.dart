@@ -13,6 +13,7 @@ import '../domaine/analyses.dart';
 import '../domaine/engagements.dart';
 import '../domaine/format.dart';
 import '../domaine/modeles.dart';
+import '../domaine/nom.dart';
 import '../domaine/paie.dart';
 import '../domaine/regles.dart';
 
@@ -85,7 +86,7 @@ Future<Uint8List> _ecrire((Donnees, Periode, DateTime, List<ByteData>) x) async 
   final dettes = [for (final x in d.dettes) SuiviDette(x, livre)].where((x) => !x.finie).toList();
   final prenom = d.reglages?.prenom ?? '';
 
-  final document = pw.Document(title: 'Rapport Boucle ${periode.libelle}', creator: 'Boucle', theme: pw.ThemeData.withFont(base: texte, bold: gras, italic: texte, boldItalic: gras));
+  final document = pw.Document(title: 'Rapport $nomApp ${periode.libelle}', creator: nomApp, theme: pw.ThemeData.withFont(base: texte, bold: gras, italic: texte, boldItalic: gras));
   document.addPage(pw.MultiPage(
     pageFormat: PdfPageFormat.a4,
     margin: const pw.EdgeInsets.fromLTRB(42, 42, 42, 36),
@@ -93,7 +94,7 @@ Future<Uint8List> _ecrire((Donnees, Periode, DateTime, List<ByteData>) x) async 
     footer: (c) => pw.Padding(
       padding: const pw.EdgeInsets.only(top: 12),
       child: pw.Row(mainAxisAlignment: pw.MainAxisAlignment.spaceBetween, children: [
-        pw.Text('Préparé avec Boucle le ${dateAvecAnnee(maintenant)}, d’après ce qui y a été noté. Document personnel, sans valeur officielle.', style: petit.copyWith(fontSize: 7.5)),
+        pw.Text('Préparé avec $nomApp le ${dateAvecAnnee(maintenant)}, d’après ce qui y a été noté. Document personnel, sans valeur officielle.', style: petit.copyWith(fontSize: 7.5)),
         pw.Text('${c.pageNumber} / ${c.pagesCount}', style: petit.copyWith(fontSize: 7.5)),
       ]),
     ),

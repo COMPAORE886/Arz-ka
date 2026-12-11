@@ -13,13 +13,13 @@ import '../domaine/calculs.dart';
 import '../domaine/engagements.dart';
 import '../domaine/format.dart';
 import '../domaine/modeles.dart';
-import '../etat/boucle_etat.dart';
+import '../etat/etat_app.dart';
 import '../theme/theme.dart';
 import 'liens.dart';
 
 void ouvrirObjectifs(BuildContext context) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const EcranObjectifs()));
 
-/// Un objectif à créer, avec ce que Boucle sait déjà, ou [existant] à modifier.
+/// Un objectif à créer, avec ce qu'Arzèka sait déjà, ou [existant] à modifier.
 Future<void> ouvrirObjectif(BuildContext context, {Objectif? existant, String? nom, int? cible, String? icone, DateTime? pour}) =>
     ouvrirFeuille<void>(context, (_) => _FormulaireObjectif(existant: existant, nom: nom, cible: cible, icone: icone, pour: pour));
 
@@ -28,7 +28,7 @@ class EcranObjectifs extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final etat = PorteeBoucle.de(context);
+    final etat = PorteeEtat.de(context);
     final p = context.palette;
     final ouverts = [for (final o in etat.donnees.objectifs) if (!o.clos) o];
     final clos = [for (final o in etat.donnees.objectifs) if (o.clos) o];
@@ -75,7 +75,7 @@ class _CarteObjectif extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final etat = PorteeBoucle.de(context);
+    final etat = PorteeEtat.de(context);
     final p = context.palette;
     final s = SuiviObjectif(objectif, etat.livre);
     final effort = s.effortMensuel(etat.maintenant), rythme = s.rythme(etat.maintenant), mois = s.moisRestants(etat.maintenant);
@@ -129,7 +129,7 @@ class _CarteObjectif extends StatelessWidget {
     );
   }
 
-  Future<void> _bouger(BuildContext context, BoucleEtat etat, SuiviObjectif s, int sens) async {
+  Future<void> _bouger(BuildContext context, EtatApp etat, SuiviObjectif s, int sens) async {
     final effort = s.effortMensuel(etat.maintenant);
     final v = await demanderMontant(
       context,
@@ -171,7 +171,7 @@ class _FormulaireObjectifState extends State<_FormulaireObjectif> {
 
   @override
   Widget build(BuildContext context) {
-    final etat = PorteeBoucle.de(context);
+    final etat = PorteeEtat.de(context);
     final nav = Navigator.of(context);
     return FeuilleFormulaire(
       titre: _o == null ? 'Nouvel objectif' : 'Modifier l’objectif',

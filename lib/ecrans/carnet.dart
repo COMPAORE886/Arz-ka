@@ -1,4 +1,4 @@
-/// Le carnet : des notes écrites comme on parle. Boucle y lit un jour, une somme, une calebasse, et propose de les relier.
+/// Le carnet : des notes écrites comme on parle. Arzèka y lit un jour, une somme, une calebasse, et propose de les relier.
 library;
 
 import 'package:flutter/services.dart';
@@ -14,8 +14,9 @@ import '../domaine/format.dart';
 import '../domaine/lecture_note.dart';
 import '../domaine/liens.dart';
 import '../domaine/modeles.dart';
+import '../domaine/nom.dart';
 import '../domaine/recherche.dart';
-import '../etat/boucle_etat.dart';
+import '../etat/etat_app.dart';
 import '../theme/theme.dart';
 import 'a_venir.dart';
 import 'liens.dart';
@@ -50,7 +51,7 @@ class _EcranCarnetState extends State<EcranCarnet> {
 
   @override
   Widget build(BuildContext context) {
-    final etat = PorteeBoucle.de(context);
+    final etat = PorteeEtat.de(context);
     final d = etat.donnees;
     final p = context.palette;
     final auj = jour(etat.maintenant);
@@ -98,7 +99,7 @@ class _EcranCarnetState extends State<EcranCarnet> {
           if (d.notes.isEmpty)
             const Padding(
               padding: EdgeInsets.only(top: 18),
-              child: Vide('Écris comme tu parles\u00A0: «\u00A0Vendredi, payer 25\u00A0000\u00A0F au menuisier\u00A0». Boucle y lit le jour et la somme, et les pose dans ton calendrier.'),
+              child: Vide('Écris comme tu parles\u00A0: «\u00A0Vendredi, payer 25\u00A0000\u00A0F au menuisier\u00A0». $nomApp y lit le jour et la somme, et les pose dans ton calendrier.'),
             )
           else if (notes.isEmpty)
             const Padding(padding: EdgeInsets.only(top: 18), child: Vide('Aucune note ne correspond.')),
@@ -124,7 +125,7 @@ class LigneNote extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final etat = PorteeBoucle.de(context);
+    final etat = PorteeEtat.de(context);
     final p = context.palette;
     final n = note;
     final reglee = etat.livre.reglee(n);
@@ -210,7 +211,7 @@ class _FeuilleNote extends StatefulWidget {
 }
 
 class _FeuilleNoteState extends State<_FeuilleNote> {
-  late final BoucleEtat _etat = PorteeBoucle.lire(context);
+  late final EtatApp _etat = PorteeEtat.lire(context);
   late final NoteFinanciere? _n = widget.existante;
   late final _texte = TextEditingController(text: _n?.texte ?? '');
   late DateTime _date = _n?.date ?? jour(widget.date ?? _etat.maintenant);
@@ -290,7 +291,7 @@ class _FeuilleNoteState extends State<_FeuilleNote> {
 
   @override
   Widget build(BuildContext context) {
-    PorteeBoucle.de(context);
+    PorteeEtat.de(context);
     final p = context.palette;
     final d = _etat.donnees;
     final operation = d.operations.where((o) => o.id == _n?.operationId).firstOrNull;
@@ -401,7 +402,7 @@ class _FeuilleNoteState extends State<_FeuilleNote> {
 
 /// Tout ce à quoi une note peut se relier, rangé par famille.
 Future<Lien?> choisirLien(BuildContext context, {List<Lien> sauf = const []}) {
-  final d = PorteeBoucle.lire(context).donnees;
+  final d = PorteeEtat.lire(context).donnees;
   final fiches = [...d.fiches]..sort((a, b) => b.mois.compareTo(a.mois));
   final familles = <(String, List<Lien>)>[
     ('Calebasses', [for (final c in d.calebasses) if (!c.archivee) Lien(CibleLien.calebasse, c.id)]),

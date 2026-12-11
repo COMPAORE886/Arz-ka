@@ -11,8 +11,9 @@ import '../composants/montant.dart';
 import '../domaine/engagements.dart';
 import '../domaine/format.dart';
 import '../domaine/modeles.dart';
+import '../domaine/nom.dart';
 import '../domaine/recherche.dart';
-import '../etat/boucle_etat.dart';
+import '../etat/etat_app.dart';
 import '../theme/theme.dart';
 import 'liens.dart';
 import 'operations.dart';
@@ -25,7 +26,7 @@ class EcranComptes extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final etat = PorteeBoucle.de(context);
+    final etat = PorteeEtat.de(context);
     final p = context.palette;
     final patrimoine = Patrimoine(etat.donnees);
     final archives = [for (final c in etat.donnees.comptes) if (c.archive) c];
@@ -105,7 +106,7 @@ class _CarteCompte extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final etat = PorteeBoucle.de(context);
+    final etat = PorteeEtat.de(context);
     final p = context.palette;
     final solde = etat.solde(compte.id);
     final montant = Text(context.f(solde), semanticsLabel: context.dit(solde), style: fraunces(20, couleur: solde < 0 ? p.piment : p.texte));
@@ -139,7 +140,7 @@ class _DetailCompte extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final etat = PorteeBoucle.de(context);
+    final etat = PorteeEtat.de(context);
     final p = context.palette;
     final c = etat.compte(id)!;
     final dernieres = etat.donnees.operations.where((o) => o.compteId == id || o.versCompteId == id).take(6).toList();
@@ -192,7 +193,7 @@ class _DetailCompte extends StatelessWidget {
   }
 
   /// Compare avec la réalité : l'écart devient une dépense oubliée ou une correction, jamais un solde changé en douce.
-  Future<void> _verifier(BuildContext context, BoucleEtat etat, Compte c) async {
+  Future<void> _verifier(BuildContext context, EtatApp etat, Compte c) async {
     final connu = etat.solde(c.id);
     final reel = await demanderMontant(context, titre: 'Combien y a-t-il vraiment\u00A0?', initial: connu < 0 ? 0 : connu, zeroPossible: true);
     if (reel == null || !context.mounted) return;
@@ -210,7 +211,7 @@ class _DetailCompte extends StatelessWidget {
       if (choix == null) return;
       calebasse = choix.$1;
     } else if (!await confirmer(context,
-        titre: ecart > 0 ? 'Il y a ${fcfa(ecart)} de plus' : 'Il manque ${fcfa(-ecart)}', texte: 'Boucle note une correction, visible dans tes opérations.', oui: 'Corriger')) {
+        titre: ecart > 0 ? 'Il y a ${fcfa(ecart)} de plus' : 'Il manque ${fcfa(-ecart)}', texte: '$nomApp note une correction, visible dans tes opérations.', oui: 'Corriger')) {
       return;
     }
     if (context.mounted) await agir(context, () => etat.rapprocher(c.id, reel, calebasseId: calebasse));
@@ -229,7 +230,7 @@ class _NouveauCompteState extends State<_NouveauCompte> {
   TypeCompte _type = TypeCompte.orangeMoney;
   int _solde = 0;
 
-  /// D'où vient l'argent : d'un compte déjà suivi, ou de nulle part dans Boucle.
+  /// D'où vient l'argent : d'un compte déjà suivi, ou de nulle part dans Arzèka.
   String? _depuis;
 
   @override
@@ -240,7 +241,7 @@ class _NouveauCompteState extends State<_NouveauCompte> {
 
   @override
   Widget build(BuildContext context) {
-    final etat = PorteeBoucle.de(context);
+    final etat = PorteeEtat.de(context);
     return FeuilleFormulaire(
       titre: 'Ajouter un compte',
       sousTitre: 'Un endroit où tu gardes de l’argent.',
@@ -265,11 +266,11 @@ class _NouveauCompteState extends State<_NouveauCompte> {
           },
         ),
         if (_solde > 0) ...[
-          EtiquetteChamp('Ces ${fcfa(_solde)} étaient-ils déjà comptés dans Boucle\u00A0?'),
+          EtiquetteChamp('Ces ${fcfa(_solde)} étaient-ils déjà comptés dans $nomApp\u00A0?'),
           ChoixPuces<String?>(
             valeurs: [null, for (final c in etat.comptesActifs) c.id],
             choisie: _depuis,
-            libelle: (id) => id == null ? 'Non, Boucle ne les connaît pas' : 'Oui, dans ${etat.compte(id)!.nom}',
+            libelle: (id) => id == null ? 'Non, $nomApp ne les connaît pas' : 'Oui, dans ${etat.compte(id)!.nom}',
             surChoix: (id) => setState(() => _depuis = id),
           ),
           Padding(

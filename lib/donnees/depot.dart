@@ -20,7 +20,7 @@ abstract class Depot {
   Future<void> effacer();
 }
 
-/// Les données existent, mais Boucle n'arrive pas à les lire. On ne les remplace jamais en silence.
+/// Les données existent, mais Arzèka n'arrive pas à les lire. On ne les remplace jamais en silence.
 class DonneesIllisibles implements Exception {
   const DonneesIllisibles(this.raison, this.repartirDeZero);
 

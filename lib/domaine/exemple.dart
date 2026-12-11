@@ -1,5 +1,5 @@
 /// L'histoire d'Awa, assistante comptable fictive à Ouagadougou, payée le 28. Tout est inventé.
-/// Elle sert à visiter Boucle sans toucher à ses propres données, et aux tests sur plusieurs années.
+/// Elle sert à visiter Arzèka sans toucher à ses propres données, et aux tests sur plusieurs années.
 library;
 
 import 'dart:math' as math;

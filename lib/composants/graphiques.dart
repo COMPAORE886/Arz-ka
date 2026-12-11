@@ -1,4 +1,4 @@
-/// Les graphiques de Boucle, dessinés à la main : barres par mois, ligne d'argent, calendrier de cauris,
+/// Les graphiques d'Arzèka, dessinés à la main : barres par mois, ligne d'argent, calendrier de cauris,
 /// rivière du salaire, cascade du bulletin. Un toucher donne la valeur ; les mêmes chiffres existent en texte.
 library;
 

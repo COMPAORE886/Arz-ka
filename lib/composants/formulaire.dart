@@ -6,7 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../domaine/calculs.dart';
 import '../domaine/format.dart';
-import '../etat/boucle_etat.dart';
+import '../etat/etat_app.dart';
 import '../theme/theme.dart';
 import 'clavier.dart';
 import 'elements.dart';

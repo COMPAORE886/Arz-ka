@@ -12,7 +12,8 @@ import '../domaine/calculs.dart';
 import '../domaine/engagements.dart';
 import '../domaine/format.dart';
 import '../domaine/modeles.dart';
-import '../etat/boucle_etat.dart';
+import '../domaine/nom.dart';
+import '../etat/etat_app.dart';
 import '../theme/theme.dart';
 import 'liens.dart';
 import 'operations.dart';
@@ -24,7 +25,7 @@ class EcranDettes extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final etat = PorteeBoucle.de(context);
+    final etat = PorteeEtat.de(context);
     final p = context.palette;
     final suivis = [for (final d in etat.donnees.dettes) SuiviDette(d, etat.livre)];
     final patrimoine = Patrimoine(etat.donnees);
@@ -47,7 +48,7 @@ class EcranDettes extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(bottom: 14),
               child: Text(
-                'Note ici un crédit à la banque, une avance d’un ami ou l’argent que tu as prêté. Un emprunt n’est pas un revenu, et le rembourser n’est pas une dépense\u00A0: Boucle les compte à part.',
+                'Note ici un crédit à la banque, une avance d’un ami ou l’argent que tu as prêté. Un emprunt n’est pas un revenu, et le rembourser n’est pas une dépense\u00A0: $nomApp les compte à part.',
                 style: manrope(14.5, couleur: p.texteDoux, hauteur: 1.45),
               ),
             ),
@@ -115,7 +116,7 @@ class _CarteDette extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = context.palette;
     final d = suivi.dette;
-    final suite = suivi.aVenir(PorteeBoucle.de(context).maintenant);
+    final suite = suivi.aVenir(PorteeEtat.de(context).maintenant);
     return Carte(
       surAppui: () => ouvrirDetailDette(context, d.id),
       child: Column(
@@ -150,7 +151,7 @@ class _DetailDette extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final etat = PorteeBoucle.de(context);
+    final etat = PorteeEtat.de(context);
     final p = context.palette;
     final d = etat.donnees.dettes.where((x) => x.id == id).firstOrNull;
     if (d == null) return const Scaffold();
@@ -249,7 +250,7 @@ class _DetailDette extends StatelessWidget {
     );
   }
 
-  Future<void> _action(BuildContext context, BoucleEtat etat, Dette d, String action) async {
+  Future<void> _action(BuildContext context, EtatApp etat, Dette d, String action) async {
     final nav = Navigator.of(context);
     switch (action) {
       case 'modifier':
@@ -260,7 +261,7 @@ class _DetailDette extends StatelessWidget {
           if (context.mounted) await agir(context, () => etat.modifierDette(d.copyWith(close: !d.close)));
         }
       case 'supprimer':
-        if (await confirmer(context, titre: 'Supprimer «\u00A0${d.avec}\u00A0»\u00A0?', texte: 'La dette disparaît de Boucle.', oui: 'Supprimer', danger: true) &&
+        if (await confirmer(context, titre: 'Supprimer «\u00A0${d.avec}\u00A0»\u00A0?', texte: 'La dette disparaît $deApp.', oui: 'Supprimer', danger: true) &&
             context.mounted &&
             await agir(context, () => etat.supprimerDette(d.id))) {
           nav.pop();
@@ -337,7 +338,7 @@ class _Remboursement extends StatefulWidget {
 
 class _RemboursementState extends State<_Remboursement> {
   late final Dette _d = widget.dette;
-  late final BoucleEtat _etat = PorteeBoucle.lire(context);
+  late final EtatApp _etat = PorteeEtat.lire(context);
   late final SuiviDette _s = SuiviDette(_d, _etat.livre);
   late int _montant = widget.prochaine?.montant ?? _s.reste;
   late int _interets = _s.interetsProposes;
@@ -413,7 +414,7 @@ class _FormulaireDette extends StatefulWidget {
 
 class _FormulaireDetteState extends State<_FormulaireDette> {
   late final Dette? _x = widget.existante;
-  late final BoucleEtat _etat = PorteeBoucle.lire(context);
+  late final EtatApp _etat = PorteeEtat.lire(context);
   late final _avec = TextEditingController(text: _x?.avec ?? '');
   late final _note = TextEditingController(text: _x?.note ?? '');
   late SensDette _sens = _x?.sens ?? SensDette.jeDois;

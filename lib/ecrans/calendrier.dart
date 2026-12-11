@@ -14,8 +14,9 @@ import '../domaine/calculs.dart';
 import '../domaine/calendrier.dart';
 import '../domaine/format.dart';
 import '../domaine/modeles.dart';
+import '../domaine/nom.dart';
 import '../domaine/verifications.dart';
-import '../etat/boucle_etat.dart';
+import '../etat/etat_app.dart';
 import '../theme/theme.dart';
 import 'a_venir.dart';
 import 'ajouter.dart';
@@ -67,7 +68,7 @@ class _EcranCalendrierState extends State<EcranCalendrier> {
 
   /// Affiche le mois qui contient ce jour.
   void _placer(DateTime j) {
-    final etat = PorteeBoucle.lire(context);
+    final etat = PorteeEtat.lire(context);
     _choisi = jour(j);
     if (!_civil) {
       for (var i = 0; i > -600; i--) {
@@ -95,7 +96,7 @@ class _EcranCalendrierState extends State<EcranCalendrier> {
         _choisi = null;
       });
 
-  MoisVu _calculer(BoucleEtat etat, Periode periode) {
+  MoisVu _calculer(EtatApp etat, Periode periode) {
     final auj = jour(etat.maintenant);
     final v = _vu;
     if (v != null && identical(v.$1, etat.donnees) && v.$2 == auj && v.$3 == _civil && v.$4 == _decalage) return v.$5;
@@ -106,7 +107,7 @@ class _EcranCalendrierState extends State<EcranCalendrier> {
 
   @override
   Widget build(BuildContext context) {
-    final etat = PorteeBoucle.de(context);
+    final etat = PorteeEtat.de(context);
     final p = context.palette;
     final auj = jour(etat.maintenant);
     final periode = _civil ? moisCivil(etat.maintenant, _decalage) : moisDePaie(etat.donnees, etat.maintenant, _decalage);
@@ -203,7 +204,7 @@ class _EcranCalendrierState extends State<EcranCalendrier> {
   Widget _marge(Widget enfant, {double haut = 0}) => SliverToBoxAdapter(child: Padding(padding: EdgeInsets.fromLTRB(20, haut, 20, 0), child: enfant));
   Widget _titre(String t, {String? action, VoidCallback? surAction}) => SliverToBoxAdapter(child: TitreSection(t, action: action, surAction: surAction));
 
-  Widget _tete(BuildContext context, BoucleEtat etat, MoisVu m, bool avant, bool apres) {
+  Widget _tete(BuildContext context, EtatApp etat, MoisVu m, bool avant, bool apres) {
     final p = context.palette;
     final pe = m.periode;
     final titre = _civil ? majuscule(moisEtAnnee(pe.debut)) : 'Du ${jourEtMois(pe.debut)} au ${jourEtMois(pe.dernierJour)}${pe.dernierJour.year == etat.maintenant.year ? '' : ' ${pe.dernierJour.year}'}';
@@ -229,7 +230,7 @@ class _EcranCalendrierState extends State<EcranCalendrier> {
 
   // ————— Le jour touché —————
 
-  List<Widget> _jour(BuildContext context, BoucleEtat etat, JourVu j, DateTime auj) {
+  List<Widget> _jour(BuildContext context, EtatApp etat, JourVu j, DateTime auj) {
     final p = context.palette;
     final futur = j.date.isAfter(auj);
     final phrases = [
@@ -251,7 +252,7 @@ class _EcranCalendrierState extends State<EcranCalendrier> {
                   Text('${majuscule(dateLongue(j.date))}${j.date == auj ? ', aujourd’hui' : ''}', style: manrope(18, graisse: 760, couleur: p.texte, espacement: -0.2)),
                   const SizedBox(height: 2),
                   Text(
-                    phrases.isEmpty ? (futur ? 'Rien de prévu ce jour-là.' : 'Boucle ne connaît pas ce jour.') : majuscule('${phrases.join(', ')}.'),
+                    phrases.isEmpty ? (futur ? 'Rien de prévu ce jour-là.' : '$nomApp ne connaît pas ce jour.') : majuscule('${phrases.join(', ')}.'),
                     style: manrope(13.5, graisse: 540, couleur: p.texteDoux, hauteur: 1.4),
                   ),
                 ]),
@@ -341,7 +342,7 @@ class _EcranCalendrierState extends State<EcranCalendrier> {
 
   // ————— Le mois de travail —————
 
-  List<Widget> _travail(BuildContext context, BoucleEtat etat, MoisVu m, DateTime auj) {
+  List<Widget> _travail(BuildContext context, EtatApp etat, MoisVu m, DateTime auj) {
     final p = context.palette;
     final r = etat.reglages!;
     final semaine = r.joursDeTravail;
@@ -400,7 +401,7 @@ class _EcranCalendrierState extends State<EcranCalendrier> {
 
   // ————— Le carnet —————
 
-  List<Widget> _carnet(BuildContext context, BoucleEtat etat, DateTime auj) {
+  List<Widget> _carnet(BuildContext context, EtatApp etat, DateTime auj) {
     final prochaines = [
       for (final n in etat.donnees.notes)
         if (!etat.livre.reglee(n) && !n.date.isBefore(auj)) n,
@@ -408,7 +409,7 @@ class _EcranCalendrierState extends State<EcranCalendrier> {
     return [
       _titre('Dans ton carnet', action: 'Ouvrir', surAction: () => ouvrirCarnet(context)),
       if (prochaines.isEmpty)
-        const SliverToBoxAdapter(child: Vide('Rien à venir. Écris une note comme tu parles\u00A0: Boucle y lit le jour et la somme.'))
+        const SliverToBoxAdapter(child: Vide('Rien à venir. Écris une note comme tu parles\u00A0: $nomApp y lit le jour et la somme.'))
       else
         SliverList.list(children: [for (final n in prochaines.take(4)) LigneNote(n)]),
     ];
@@ -467,14 +468,14 @@ String semaineEnMots(Set<int> s) {
 }
 
 Future<void> choisirJoursDeTravail(BuildContext context) async {
-  final etat = PorteeBoucle.lire(context);
+  final etat = PorteeEtat.lire(context);
   var choix = {...etat.reglages!.joursDeTravail};
   final nouveaux = await ouvrirFeuille<Set<int>>(
     context,
     (context) => StatefulBuilder(
       builder: (context, changer) => FeuilleFormulaire(
         titre: 'Quels jours travailles-tu\u00A0?',
-        sousTitre: 'Boucle compte tes jours travaillés dans le mois, et ce que vaut un jour de travail.',
+        sousTitre: '$nomApp compte tes jours travaillés dans le mois, et ce que vaut un jour de travail.',
         bouton: 'Enregistrer',
         surValider: () => Navigator.pop(context, choix),
         children: [
@@ -500,7 +501,7 @@ class MaSemaine extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final etat = PorteeBoucle.de(context);
+    final etat = PorteeEtat.de(context);
     final p = context.palette;
     final auj = jour(etat.maintenant);
     final lundi = plusJours(auj, 1 - auj.weekday);

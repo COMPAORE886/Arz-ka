@@ -3,18 +3,18 @@ library;
 
 import 'dart:convert';
 
-import 'package:boucle/domaine/analyses.dart';
-import 'package:boucle/domaine/calculs.dart';
-import 'package:boucle/domaine/calendrier.dart';
-import 'package:boucle/domaine/depart.dart';
-import 'package:boucle/domaine/engagements.dart';
-import 'package:boucle/domaine/exemple.dart';
-import 'package:boucle/domaine/lecture_note.dart';
-import 'package:boucle/domaine/liens.dart';
-import 'package:boucle/domaine/modeles.dart';
-import 'package:boucle/domaine/regles.dart';
-import 'package:boucle/donnees/depot.dart';
-import 'package:boucle/etat/boucle_etat.dart';
+import 'package:arzeka/domaine/analyses.dart';
+import 'package:arzeka/domaine/calculs.dart';
+import 'package:arzeka/domaine/calendrier.dart';
+import 'package:arzeka/domaine/depart.dart';
+import 'package:arzeka/domaine/engagements.dart';
+import 'package:arzeka/domaine/exemple.dart';
+import 'package:arzeka/domaine/lecture_note.dart';
+import 'package:arzeka/domaine/liens.dart';
+import 'package:arzeka/domaine/modeles.dart';
+import 'package:arzeka/domaine/regles.dart';
+import 'package:arzeka/donnees/depot.dart';
+import 'package:arzeka/etat/etat_app.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 
@@ -26,8 +26,8 @@ void main() {
   NoteFinanciere note(String id, DateTime date, GenreNote genre, {String texte = 'Note', int? montant, List<Lien> liens = const []}) =>
       NoteFinanciere(id: id, date: date, genre: genre, texte: texte, montant: montant, liens: liens, creeLe: le);
 
-  Future<BoucleEtat> partir() async {
-    final etat = BoucleEtat(() async => DepotMemoire(), horloge: () => le);
+  Future<EtatApp> partir() async {
+    final etat = EtatApp(() async => DepotMemoire(), horloge: () => le);
     await etat.demarrer();
     await etat.configurer(salaire: 185000, jourDePaie: 28, calebasses: calebassesProposees, resteAujourdhui: 90000);
     return etat;

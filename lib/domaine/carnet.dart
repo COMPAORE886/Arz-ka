@@ -1,4 +1,4 @@
-/// Le carnet : des notes datées, qui peuvent annoncer de l'argent et se relier à tout le reste de Boucle.
+/// Le carnet : des notes datées, qui peuvent annoncer de l'argent et se relier à tout le reste d'Arzèka.
 library;
 
 import 'plan.dart';
@@ -17,10 +17,10 @@ enum GenreNote {
   bool get argent => this == depense || this == rentree;
 }
 
-/// Les choses de Boucle qu'un lien peut désigner.
+/// Les choses d'Arzèka qu'un lien peut désigner.
 enum CibleLien { calebasse, compte, operation, objectif, dette, tontine, echeance, fiche }
 
-/// Un lien vers une chose de Boucle. Si elle disparaît, le lien ne montre plus rien, et revient avec elle.
+/// Un lien vers une chose d'Arzèka. Si elle disparaît, le lien ne montre plus rien, et revient avec elle.
 class Lien {
   const Lien(this.cible, this.id);
   final CibleLien cible;

@@ -1,4 +1,4 @@
-/// Le cauri dessiné : la monnaie de coquillage d'Afrique de l'Ouest, jeton et icône de Boucle.
+/// Le cauri dessiné : la monnaie de coquillage d'Afrique de l'Ouest, jeton et icône d'Arzèka.
 library;
 
 import 'dart:math' as math;

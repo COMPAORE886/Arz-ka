@@ -1,4 +1,4 @@
-/// Le fichier de sauvegarde : tout Boucle, chiffré avec un mot de passe que seule la personne connaît.
+/// Le fichier de sauvegarde : tout Arzèka, chiffré avec un mot de passe que seule la personne connaît.
 ///
 /// Format 1 : « BOUCLE-SAUVEGARDE », un octet de version, la longueur de l'en-tête (4 octets), l'en-tête en JSON
 /// (date, sel, coût, nonce : rien de personnel), puis le contenu compressé et chiffré en AES-256-GCM.
@@ -14,6 +14,7 @@ import 'package:cryptography/cryptography.dart';
 import 'package:flutter/foundation.dart';
 
 import '../domaine/modeles.dart';
+import '../domaine/nom.dart';
 import 'empreinte.dart';
 
 class SauvegardeIllisible implements Exception {
@@ -44,7 +45,7 @@ String proposerMotDePasse() {
   return [for (var g = 0; g < 6; g++) [for (var i = 0; i < 4; i++) _alphabet[hasard.nextInt(_alphabet.length)]].join()].join('-');
 }
 
-/// Un mot de passe proposé par Boucle se retape sans se soucier des tirets ni des majuscules.
+/// Un mot de passe proposé par Arzèka se retape sans se soucier des tirets ni des majuscules.
 String _normaliser(String secret) {
   final s = secret.trim();
   final brut = s.toUpperCase().replaceAll(RegExp(r'[\s-]'), '');
@@ -100,10 +101,10 @@ DateTime dateDeLaSauvegarde(Uint8List fichier) => DateTime.parse(_entete(fichier
 
 Map<String, Object?> _entete(Uint8List f) {
   if (f.length < _debutEntete || ascii.decode(f.sublist(0, _magie.length), allowInvalid: true) != _magie) {
-    throw const SauvegardeIllisible('Ce fichier n’est pas une sauvegarde de Boucle.');
+    throw const SauvegardeIllisible('Ce fichier n’est pas une sauvegarde $deApp.');
   }
   if (f[_magie.length] != _format) {
-    throw const SauvegardeIllisible('Cette sauvegarde vient d’une version plus récente de Boucle. Mets d’abord l’application à jour.');
+    throw const SauvegardeIllisible('Cette sauvegarde vient d’une version plus récente $deApp. Mets d’abord l’application à jour.');
   }
   final longueur = ByteData.sublistView(f, _magie.length + 1, _debutEntete).getUint32(0);
   if (longueur > 4096 || f.length < _debutEntete + longueur + 16) throw const SauvegardeIllisible('Ce fichier est incomplet ou abîmé.');
@@ -143,7 +144,7 @@ Future<(DateTime, Donnees, Map<String, Uint8List>)> _lire((Uint8List, String) x)
     final j = (jsonDecode(utf8.decode(gzip.decode(clair))) as Map).cast<String, Object?>();
     final donnees = (j['donnees'] as Map).cast<String, Object?>();
     if ((donnees['version'] as int) > Donnees.version) {
-      throw const SauvegardeIllisible('Cette sauvegarde vient d’une version plus récente de Boucle. Mets d’abord l’application à jour.');
+      throw const SauvegardeIllisible('Cette sauvegarde vient d’une version plus récente $deApp. Mets d’abord l’application à jour.');
     }
     return (
       DateTime.parse(entete['cree_le'] as String),

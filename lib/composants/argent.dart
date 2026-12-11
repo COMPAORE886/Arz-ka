@@ -4,12 +4,12 @@ library;
 import 'package:flutter/widgets.dart';
 
 import '../domaine/format.dart';
-import '../etat/boucle_etat.dart';
+import '../etat/etat_app.dart';
 
 const montantCache = '• • •';
 
 extension ArgentDuContexte on BuildContext {
-  bool get masque => dependOnInheritedWidgetOfExactType<PorteeBoucle>()?.notifier?.masque ?? false;
+  bool get masque => dependOnInheritedWidgetOfExactType<PorteeEtat>()?.notifier?.masque ?? false;
 
   /// « 185 000 F », ou trois points quand les montants sont cachés.
   String f(int valeur) => masque ? montantCache : fcfa(valeur);

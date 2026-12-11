@@ -16,8 +16,9 @@ import '../domaine/calculs.dart';
 import '../domaine/engagements.dart';
 import '../domaine/format.dart';
 import '../domaine/modeles.dart';
+import '../domaine/nom.dart';
 import '../domaine/recherche.dart';
-import '../etat/boucle_etat.dart';
+import '../etat/etat_app.dart';
 import '../theme/theme.dart';
 import 'operations.dart';
 import 'rapports.dart';
@@ -40,7 +41,7 @@ class _Vue {
     precedente = periode.precedente(duree, donnees, maintenant);
     final avant = Synthese(donnees, precedente, maintenant);
     final connue = avant.premiereDonnee;
-    // Comparer avec un temps où Boucle n'existait pas donnerait un faux progrès.
+    // Comparer avec un temps où Arzèka n'existait pas donnerait un faux progrès.
     this.avant = avant.nombre > 0 && connue != null && !connue.isAfter(precedente.debut) ? avant : null;
   }
 
@@ -99,7 +100,7 @@ class _EcranAnalysesState extends State<EcranAnalyses> {
         _toutes = false;
       });
 
-  _Vue _calculer(BoucleEtat etat) {
+  _Vue _calculer(EtatApp etat) {
     final aujourdhui = jour(etat.maintenant);
     final v = _vue;
     if (v != null && identical(v.donnees, etat.donnees) && v.duree == _duree && v.aujourdhui == aujourdhui) return v;
@@ -108,7 +109,7 @@ class _EcranAnalysesState extends State<EcranAnalyses> {
 
   @override
   Widget build(BuildContext context) {
-    final etat = PorteeBoucle.de(context);
+    final etat = PorteeEtat.de(context);
     final p = context.palette;
     final v = _calculer(etat);
     final s = v.ici;
@@ -154,7 +155,7 @@ class _EcranAnalysesState extends State<EcranAnalyses> {
   Widget _entete(BuildContext context, _Vue v) {
     final p = context.palette;
     final s = v.ici;
-    final enCours = v.periode.enCours(PorteeBoucle.de(context).maintenant);
+    final enCours = v.periode.enCours(PorteeEtat.de(context).maintenant);
     final connue = s.premiereDonnee;
     final partielle = connue != null && connue.isAfter(v.periode.debut);
     return Padding(
@@ -168,9 +169,9 @@ class _EcranAnalysesState extends State<EcranAnalyses> {
           const SizedBox(height: 4),
           Text(
             [
-              majuscule(v.periode.jusqua(PorteeBoucle.de(context).maintenant).libelle),
+              majuscule(v.periode.jusqua(PorteeEtat.de(context).maintenant).libelle),
               if (enCours) 'pas encore terminé',
-              if (partielle) 'Boucle connaît ton argent depuis le ${dateAvecAnnee(connue)}',
+              if (partielle) '$nomApp connaît ton argent depuis le ${dateAvecAnnee(connue)}',
             ].join(' · '),
             style: manrope(13, couleur: p.texteDoux, hauteur: 1.4),
           ),
@@ -195,7 +196,7 @@ class _EcranAnalysesState extends State<EcranAnalyses> {
 
   // ————— Où c'est parti —————
 
-  List<Widget> _riviere(BuildContext context, BoucleEtat etat, _Vue v) {
+  List<Widget> _riviere(BuildContext context, EtatApp etat, _Vue v) {
     final p = context.palette;
     final s = v.ici;
     final genres = s.parGenre(etat.livre);
@@ -237,13 +238,13 @@ class _EcranAnalysesState extends State<EcranAnalyses> {
     ];
   }
 
-  // ————— Ce que Boucle remarque —————
+  // ————— Ce qu'Arzèka remarque —————
 
   List<Widget> _remarques(BuildContext context, _Vue v) {
     if (v.observations.isEmpty) return const [];
     final vues = _toutes ? v.observations : v.observations.take(3);
     return [
-      _titre('Ce que Boucle remarque', action: _toutes || v.observations.length <= 3 ? null : 'Tout voir', surAction: () => setState(() => _toutes = true)),
+      _titre('Ce $queApp remarque', action: _toutes || v.observations.length <= 3 ? null : 'Tout voir', surAction: () => setState(() => _toutes = true)),
       SliverList.list(children: [for (final o in vues) _LigneObservation(o, v.periode)]),
     ];
   }
@@ -363,7 +364,7 @@ class _EcranAnalysesState extends State<EcranAnalyses> {
 
   // ————— Par calebasse —————
 
-  List<Widget> _parCalebasse(BuildContext context, BoucleEtat etat, _Vue v) {
+  List<Widget> _parCalebasse(BuildContext context, EtatApp etat, _Vue v) {
     final tri = [for (final e in v.ici.parCalebasse.entries) if (e.value > 0) e]..sort((a, b) => b.value.compareTo(a.value));
     if (tri.isEmpty) return const [];
     return [
@@ -384,7 +385,7 @@ class _EcranAnalysesState extends State<EcranAnalyses> {
 
   // ————— Ce que tu possèdes —————
 
-  List<Widget> _patrimoine(BuildContext context, BoucleEtat etat) {
+  List<Widget> _patrimoine(BuildContext context, EtatApp etat) {
     final p = context.palette;
     final x = Patrimoine(etat.donnees);
     final lignes = [
@@ -464,7 +465,7 @@ class _LigneObservation extends StatelessWidget {
     return InkWell(
       onTap: o.calebasseId == null
           ? null
-          : () => ouvrirOperations(context, Filtre(calebasseId: o.calebasseId, debut: periode.debut, fin: periode.fin), titre: PorteeBoucle.lire(context).calebasse(o.calebasseId)?.nom ?? 'Opérations'),
+          : () => ouvrirOperations(context, Filtre(calebasseId: o.calebasseId, debut: periode.debut, fin: periode.fin), titre: PorteeEtat.lire(context).calebasse(o.calebasseId)?.nom ?? 'Opérations'),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 9),
         child: Row(

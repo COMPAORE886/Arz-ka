@@ -11,14 +11,15 @@ import '../domaine/calculs.dart';
 import '../domaine/engagements.dart';
 import '../domaine/format.dart';
 import '../domaine/modeles.dart';
-import '../etat/boucle_etat.dart';
+import '../domaine/nom.dart';
+import '../etat/etat_app.dart';
 import '../theme/theme.dart';
 import 'liens.dart';
 import 'paie.dart';
 
 void ouvrirAVenir(BuildContext context) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const EcranAVenir()));
 
-/// Une échéance à créer, avec ce que Boucle sait déjà, ou [existante] à modifier.
+/// Une échéance à créer, avec ce qu'Arzèka sait déjà, ou [existante] à modifier.
 Future<void> ouvrirEcheance(BuildContext context, {Echeance? existante, String? libelle, int? montant, DateTime? debut, Rythme? rythme, String? calebasseId}) => ouvrirFeuille<void>(
       context,
       (_) => _FormulaireEcheance(existante: existante, libelle: libelle, montant: montant, debut: debut, rythme: rythme, calebasseId: calebasseId),
@@ -29,7 +30,7 @@ class EcranAVenir extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final etat = PorteeBoucle.de(context);
+    final etat = PorteeEtat.de(context);
     final p = context.palette;
     final bilan = etat.bilan!;
     final tout = attendus(etat.donnees, etat.maintenant, plusJours(bilan.aujourdhui, 60));
@@ -65,7 +66,7 @@ class EcranAVenir extends StatelessWidget {
           if (tout.isEmpty)
             const Padding(
               padding: EdgeInsets.only(top: 14),
-              child: Vide('Ajoute ce qui revient\u00A0: facture, abonnement, frais d’école. Boucle te le rappelle ici et attend ta confirmation.'),
+              child: Vide('Ajoute ce qui revient\u00A0: facture, abonnement, frais d’école. $nomApp te le rappelle ici et attend ta confirmation.'),
             ),
           for (final g in groupes.entries) ...[
             TitreSection(g.key),
@@ -96,7 +97,7 @@ class LigneAttendu extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
-    final maintenant = PorteeBoucle.de(context).maintenant;
+    final maintenant = PorteeEtat.de(context).maintenant;
     final retard = ecartJours(attendu.date, maintenant);
     final enRetard = retard > 0;
     final montant = Text(
@@ -167,7 +168,7 @@ class _Confirmation extends StatefulWidget {
 class _ConfirmationState extends State<_Confirmation> {
   late final Attendu _a = widget.attendu;
   late int _montant = _a.montant;
-  late final BoucleEtat _etat = PorteeBoucle.lire(context);
+  late final EtatApp _etat = PorteeEtat.lire(context);
   late String _compte = _proposer();
   late int _interets = _interetsProposes();
 
@@ -184,7 +185,7 @@ class _ConfirmationState extends State<_Confirmation> {
     final nav = Navigator.of(context);
     return FeuilleFormulaire(
       titre: _a.libelle,
-      sousTitre: 'Attendu\u00A0: ${jourFamilier(_a.date, _etat.maintenant).toLowerCase()}. Confirme, et Boucle le note à la date d’aujourd’hui.',
+      sousTitre: 'Attendu\u00A0: ${jourFamilier(_a.date, _etat.maintenant).toLowerCase()}. Confirme, et $nomApp le note à la date d’aujourd’hui.',
       bouton: _a.entrant ? 'J’ai reçu ${fcfa(_montant)}' : 'J’ai payé ${fcfa(_montant)}',
       surValider: () async {
         HapticFeedback.mediumImpact();
@@ -241,7 +242,7 @@ class _FormulaireEcheance extends StatefulWidget {
 
 class _FormulaireEcheanceState extends State<_FormulaireEcheance> {
   late final Echeance? _e = widget.existante;
-  late final BoucleEtat _etat = PorteeBoucle.lire(context);
+  late final EtatApp _etat = PorteeEtat.lire(context);
   late final _libelle = TextEditingController(text: _e?.libelle ?? widget.libelle ?? '');
   late int _montant = _e?.montant ?? widget.montant ?? 0;
   late Rythme _rythme = _e?.rythme ?? widget.rythme ?? Rythme.mensuel;

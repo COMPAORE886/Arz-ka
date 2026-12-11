@@ -1,5 +1,5 @@
 /// Le verrou de l'application : un code de 4 à 6 chiffres, et l'empreinte ou le visage si on le souhaite.
-/// Il empêche d'ouvrir Boucle sur un téléphone prêté ou laissé ouvert. Il ne chiffre pas la base :
+/// Il empêche d'ouvrir Arzèka sur un téléphone prêté ou laissé ouvert. Il ne chiffre pas la base :
 /// c'est le rôle de la clé gardée dans le coffre du téléphone.
 library;
 
@@ -10,6 +10,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:local_auth/local_auth.dart';
 
+import '../domaine/nom.dart';
 import '../donnees/coffre.dart';
 import 'empreinte.dart';
 
@@ -58,7 +59,7 @@ class Verrou extends ChangeNotifier {
         _horloge = horloge ?? DateTime.now;
 
   static const _cle = 'verrou';
-  static const _canal = MethodChannel('boucle/ecran');
+  static const _canal = MethodChannel('app/ecran');
 
   /// Essais libres avant les premières attentes.
   static const essaisLibres = 5;
@@ -180,7 +181,7 @@ class Verrou extends ChangeNotifier {
   }
 
   Future<bool> ouvrirParBiometrie() async {
-    if (!parBiometrie || !await _biometrie.demander('Ouvrir Boucle')) return false;
+    if (!parBiometrie || !await _biometrie.demander('Ouvrir $nomApp')) return false;
     _ouvrir();
     return true;
   }
@@ -199,7 +200,7 @@ class Verrou extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Quelque chose passe devant Boucle (le volet des notifications, les applications récentes) : on la couvre.
+  /// Quelque chose passe devant Arzèka (le volet des notifications, les applications récentes) : on la couvre.
   void voiler() {
     if (!actif || _cache) return;
     _cache = true;
@@ -230,7 +231,7 @@ class Verrou extends ChangeNotifier {
 
   static const _tempsDeChoisir = Duration(minutes: 3);
 
-  /// La fenêtre de fichiers du téléphone recouvre Boucle : ce n'est pas un départ, on ne redemande pas le code.
+  /// La fenêtre de fichiers du téléphone recouvre Arzèka : ce n'est pas un départ, on ne redemande pas le code.
   Future<T> enChoisissant<T>(Future<T> Function() f) async {
     _sortieVoulue = true;
     try {

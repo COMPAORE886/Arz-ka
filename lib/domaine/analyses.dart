@@ -154,7 +154,7 @@ class Synthese {
   late final List<MoisDeSynthese> parMois;
   late final DateTime? premiereDonnee;
 
-  /// La période n'est pas finie, ou Boucle ne la connaît pas depuis le début.
+  /// La période n'est pas finie, ou Arzèka ne la connaît pas depuis le début.
   late final bool incomplete;
 
   /// Revenus moins dépenses. Ce n'est ni le solde des comptes, ni l'épargne déjà placée.
@@ -278,7 +278,7 @@ List<Observation> observer(Donnees d, Duree duree, DateTime maintenant) {
   return liste;
 }
 
-/// Les [nombre] derniers mois civils finis que Boucle connaît en entier, du plus ancien au plus récent.
+/// Les [nombre] derniers mois civils finis qu'Arzèka connaît en entier, du plus ancien au plus récent.
 List<MoisDeSynthese> moisComplets(Donnees d, DateTime maintenant, int nombre) {
   final s = Synthese(d, Periode(DateTime(maintenant.year, maintenant.month - nombre), DateTime(maintenant.year, maintenant.month)), maintenant);
   final premiere = s.premiereDonnee;

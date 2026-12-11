@@ -1,11 +1,12 @@
-/// Les données sont là, mais Boucle n'arrive pas à les lire : on l'explique, et on ne supprime rien.
+/// Les données sont là, mais Arzèka n'arrive pas à les lire : on l'explique, et on ne supprime rien.
 library;
 
 import 'package:material_ui/material_ui.dart';
 
 import '../composants/cauri.dart';
 import '../composants/formulaire.dart';
-import '../etat/boucle_etat.dart';
+import '../domaine/nom.dart';
+import '../etat/etat_app.dart';
 import '../theme/theme.dart';
 
 class EcranSecours extends StatelessWidget {
@@ -13,7 +14,7 @@ class EcranSecours extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final etat = PorteeBoucle.de(context);
+    final etat = PorteeEtat.de(context);
     final p = context.palette;
     return Scaffold(
       body: SafeArea(
@@ -28,7 +29,7 @@ class EcranSecours extends StatelessWidget {
                 Text('Tes données ne s’ouvrent pas', textAlign: TextAlign.center, style: manrope(25, graisse: 800, couleur: p.texte, espacement: -0.4)),
                 const SizedBox(height: 10),
                 Text(
-                  'Le fichier est toujours sur ton téléphone, et Boucle n’y a pas touché. Réessaie d’abord\u00A0: il suffit parfois de redémarrer le téléphone.',
+                  'Le fichier est toujours sur ton téléphone, et $nomApp n’y a pas touché. Réessaie d’abord\u00A0: il suffit parfois de redémarrer le téléphone.',
                   textAlign: TextAlign.center,
                   style: manrope(15, couleur: p.texte, hauteur: 1.5),
                 ),

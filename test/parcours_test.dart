@@ -1,20 +1,20 @@
 /// Les parcours de la version 1.2 : le calendrier, le carnet, les dépenses, le conseiller, et ce qui les relie.
 library;
 
-import 'package:boucle/composants/graphiques.dart';
-import 'package:boucle/composants/ouverture.dart';
-import 'package:boucle/domaine/depenses.dart' show petiteDepense;
-import 'package:boucle/domaine/exemple.dart';
-import 'package:boucle/domaine/format.dart';
-import 'package:boucle/domaine/modeles.dart';
-import 'package:boucle/ecrans/a_venir.dart';
-import 'package:boucle/ecrans/carnet.dart';
-import 'package:boucle/ecrans/conseiller.dart';
-import 'package:boucle/ecrans/fiches.dart';
-import 'package:boucle/ecrans/objectifs.dart';
-import 'package:boucle/ecrans/operations.dart';
-import 'package:boucle/ecrans/saisie.dart';
-import 'package:boucle/etat/boucle_etat.dart';
+import 'package:arzeka/composants/graphiques.dart';
+import 'package:arzeka/composants/ouverture.dart';
+import 'package:arzeka/domaine/depenses.dart' show petiteDepense;
+import 'package:arzeka/domaine/exemple.dart';
+import 'package:arzeka/domaine/format.dart';
+import 'package:arzeka/domaine/modeles.dart';
+import 'package:arzeka/ecrans/a_venir.dart';
+import 'package:arzeka/ecrans/carnet.dart';
+import 'package:arzeka/ecrans/conseiller.dart';
+import 'package:arzeka/ecrans/fiches.dart';
+import 'package:arzeka/ecrans/objectifs.dart';
+import 'package:arzeka/ecrans/operations.dart';
+import 'package:arzeka/ecrans/saisie.dart';
+import 'package:arzeka/etat/etat_app.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -50,7 +50,7 @@ Future<void> _chercher(WidgetTester tester, Finder f, {double pas = 300}) async 
 
 void main() {
   setUpAll(() => initializeDateFormatting('fr'));
-  setUp(() => TestWidgetsFlutterBinding.ensureInitialized().defaultBinaryMessenger.setMockMethodCallHandler(const MethodChannel('boucle/ecran'), (_) async => null));
+  setUp(() => TestWidgetsFlutterBinding.ensureInitialized().defaultBinaryMessenger.setMockMethodCallHandler(const MethodChannel('app/ecran'), (_) async => null));
 
   testWidgets('une phrase écrite au carnet devient une attente, dans le calendrier et dans ce qui arrive', (tester) async {
     final etat = await lancerAvecAwa(tester);

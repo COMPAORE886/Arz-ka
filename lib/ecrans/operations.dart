@@ -13,7 +13,7 @@ import '../domaine/modeles.dart';
 import '../domaine/recherche.dart';
 import '../domaine/regles.dart';
 import '../donnees/fichiers.dart';
-import '../etat/boucle_etat.dart';
+import '../etat/etat_app.dart';
 import '../theme/theme.dart';
 import 'coquille.dart';
 import 'liens.dart';
@@ -75,7 +75,7 @@ class _EcranOperationsState extends State<EcranOperations> {
 
   @override
   Widget build(BuildContext context) {
-    final etat = PorteeBoucle.de(context);
+    final etat = PorteeEtat.de(context);
     final p = context.palette;
     final bilan = etat.bilan;
     if (bilan == null) return const SizedBox.shrink();
@@ -188,7 +188,7 @@ class _EcranOperationsState extends State<EcranOperations> {
     );
   }
 
-  Widget _effacable(BoucleEtat etat, Operation o) {
+  Widget _effacable(EtatApp etat, Operation o) {
     final p = context.palette;
     return Dismissible(
       key: ValueKey(o.id),
@@ -205,7 +205,7 @@ class _EcranOperationsState extends State<EcranOperations> {
   }
 
   Future<void> _ouvrirFiltres() async {
-    final etat = PorteeBoucle.lire(context);
+    final etat = PorteeEtat.lire(context);
     final f = await ouvrirFeuille<Filtre>(context, (_) => _FeuilleFiltres(_filtre, etat));
     if (f != null) setState(() => _filtre = f);
   }
@@ -241,7 +241,7 @@ class _EnteteJour extends StatelessWidget {
 class _FeuilleFiltres extends StatefulWidget {
   const _FeuilleFiltres(this.filtre, this.etat);
   final Filtre filtre;
-  final BoucleEtat etat;
+  final EtatApp etat;
 
   @override
   State<_FeuilleFiltres> createState() => _FeuilleFiltresState();
@@ -298,7 +298,7 @@ class _FeuilleFiltresState extends State<_FeuilleFiltres> {
 }
 
 Future<void> effacerAvecRetour(BuildContext context, Operation o) async {
-  final etat = PorteeBoucle.lire(context);
+  final etat = PorteeEtat.lire(context);
   late Corbeille corbeille;
   if (!await agir(context, () async => corbeille = await etat.supprimerOperation(o.id)) || !context.mounted) return;
   final liees = corbeille.operations.length - 1;
@@ -318,7 +318,7 @@ class _Detail extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final etat = PorteeBoucle.de(context);
+    final etat = PorteeEtat.de(context);
     final p = context.palette;
     final o = etat.donnees.operations.where((x) => x.id == id).firstOrNull;
     if (o == null) return const SizedBox(height: 120);
@@ -409,7 +409,7 @@ class _Detail extends StatelessWidget {
   Widget _action(BuildContext context, IconData icone, String texte, VoidCallback surAppui) =>
       ActionChip(avatar: Icon(icone, size: 18, color: context.palette.texteDoux), label: Text(texte), onPressed: surAppui);
 
-  Future<void> _rembourser(BuildContext context, BoucleEtat etat, Operation o, int maximum) async {
+  Future<void> _rembourser(BuildContext context, EtatApp etat, Operation o, int maximum) async {
     // Une dépense partagée se rembourse dans une de ses calebasses.
     final calebasse = o.parts.isEmpty
         ? o.calebasseId

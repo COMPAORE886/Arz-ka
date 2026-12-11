@@ -3,7 +3,7 @@ library;
 
 import 'dart:math' as math;
 
-import 'package:boucle/theme/theme.dart';
+import 'package:arzeka/theme/theme.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 

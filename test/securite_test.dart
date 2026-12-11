@@ -2,12 +2,12 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:boucle/domaine/exemple.dart';
-import 'package:boucle/domaine/modeles.dart';
-import 'package:boucle/donnees/coffre.dart';
-import 'package:boucle/securite/empreinte.dart';
-import 'package:boucle/securite/sauvegarde.dart';
-import 'package:boucle/securite/verrou.dart';
+import 'package:arzeka/domaine/exemple.dart';
+import 'package:arzeka/domaine/modeles.dart';
+import 'package:arzeka/donnees/coffre.dart';
+import 'package:arzeka/securite/empreinte.dart';
+import 'package:arzeka/securite/sauvegarde.dart';
+import 'package:arzeka/securite/verrou.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 const leger = Cout(memoire: 64, iterations: 1);

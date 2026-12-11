@@ -1,4 +1,4 @@
-"""Dessine l'icône de Boucle (calebasse de miel et cauri sur fond bissap) et l'écrit
+"""Dessine l'icône d'Arzèka (calebasse de miel et cauri sur fond bissap) et l'écrit
 dans toutes les tailles attendues par Android, iOS et le web.
 
     python outils/icone.py

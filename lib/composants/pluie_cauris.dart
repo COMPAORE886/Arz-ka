@@ -1,5 +1,5 @@
 /// La pluie de cauris, le jour de la paie : des cauris tombent, rebondissent et s'entassent dans une calebasse.
-/// Création pour Boucle : un petit moteur physique (gravité, rebond amorti, frottement) dessiné image par image.
+/// Création pour Arzèka : un petit moteur physique (gravité, rebond amorti, frottement) dessiné image par image.
 /// Rien ne tombe si le téléphone demande de réduire les animations.
 library;
 

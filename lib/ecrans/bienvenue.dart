@@ -15,7 +15,8 @@ import '../domaine/calculs.dart';
 import '../domaine/depart.dart';
 import '../domaine/format.dart';
 import '../domaine/modeles.dart';
-import '../etat/boucle_etat.dart';
+import '../domaine/nom.dart';
+import '../etat/etat_app.dart';
 import '../theme/theme.dart';
 import 'reglages.dart';
 import 'sauvegarde.dart';
@@ -51,7 +52,7 @@ class _BienvenueState extends State<Bienvenue> {
     _pages.nextPage(duration: const Duration(milliseconds: 420), curve: Curves.easeOutCubic);
   }
 
-  DateTime get _maintenant => PorteeBoucle.lire(context).maintenant;
+  DateTime get _maintenant => PorteeEtat.lire(context).maintenant;
   DateTime get _dernierePaie => dernierePaie(_maintenant, _jour);
   bool get _entreDeuxPaies => jour(_maintenant) != _dernierePaie;
 
@@ -73,7 +74,7 @@ class _BienvenueState extends State<Bienvenue> {
   Future<void> _terminer() async {
     final retenues = calebassesProposees.where((c) => _retenues.contains(c.id)).toList();
     final montants = proposerRepartition(retenues, _salaire);
-    await PorteeBoucle.lire(context).configurer(
+    await PorteeEtat.lire(context).configurer(
       salaire: _salaire,
       jourDePaie: _jour,
       prenom: _prenom.text,
@@ -176,7 +177,7 @@ class _BienvenueState extends State<Bienvenue> {
           ),
         ),
         const SizedBox(height: 30),
-        Text('Boucle', textAlign: TextAlign.center, style: fraunces(52, graisse: 700, couleur: p.texte)),
+        Text(nomApp, textAlign: TextAlign.center, style: fraunces(52, graisse: 700, couleur: p.texte)),
         const SizedBox(height: 8),
         Text('Ton salaire, jusqu’au bout du mois.', textAlign: TextAlign.center, style: manrope(18, graisse: 650, couleur: p.texte)),
         const SizedBox(height: 22),
@@ -203,7 +204,7 @@ class _BienvenueState extends State<Bienvenue> {
         Wrap(
           alignment: WrapAlignment.center,
           children: [
-            TextButton(onPressed: () => PorteeBoucle.lire(context).visiter(), child: const Text('Voir avec l’exemple d’Awa')),
+            TextButton(onPressed: () => PorteeEtat.lire(context).visiter(), child: const Text('Voir avec l’exemple d’Awa')),
             TextButton(onPressed: () => restaurer(context), child: const Text('J’ai une sauvegarde')),
           ],
         ),
@@ -325,7 +326,7 @@ class _BienvenueState extends State<Bienvenue> {
                     const SizedBox(height: 6),
                     Text(
                       _entreDeuxPaies
-                          ? 'Une proposition pour ${fcfa(_salaire)} par mois. Ce mois-ci, Boucle part de ${fcfa(_resteDeDepart)}, '
+                          ? 'Une proposition pour ${fcfa(_salaire)} par mois. Ce mois-ci, $nomApp part de ${fcfa(_resteDeDepart)}, '
                               'réparti de la même façon. Tu pourras tout changer.'
                           : 'Une proposition pour ${fcfa(_salaire)}. Tu pourras tout changer, et en ajouter.',
                       style: manrope(15, couleur: p.texteDoux, hauteur: 1.4),

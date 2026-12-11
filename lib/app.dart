@@ -6,33 +6,34 @@ import 'package:material_ui/material_ui.dart';
 import 'composants/formulaire.dart';
 import 'composants/ouverture.dart';
 import 'domaine/modeles.dart';
+import 'domaine/nom.dart';
 import 'donnees/fichiers.dart';
 import 'ecrans/bienvenue.dart';
 import 'ecrans/coquille.dart';
 import 'ecrans/secours.dart';
 import 'ecrans/verrouillage.dart';
-import 'etat/boucle_etat.dart';
+import 'etat/etat_app.dart';
 import 'securite/verrou.dart';
 import 'theme/theme.dart';
 
-class BoucleApp extends StatefulWidget {
-  const BoucleApp({super.key, required this.etat, required this.verrou, required this.fichiers});
+class Application extends StatefulWidget {
+  const Application({super.key, required this.etat, required this.verrou, required this.fichiers});
 
-  final BoucleEtat etat;
+  final EtatApp etat;
   final Verrou verrou;
   final Fichiers fichiers;
 
   @override
-  State<BoucleApp> createState() => _BoucleAppState();
+  State<Application> createState() => _ApplicationState();
 }
 
-/// S'inscrit auprès du système avant l'application elle-même : quand Boucle est fermée à clé,
+/// S'inscrit auprès du système avant l'application elle-même : quand Arzèka est fermée à clé,
 /// le bouton « Retour » ne doit rien dépiler derrière l'écran du code.
-class _BoucleAppState extends State<BoucleApp> with WidgetsBindingObserver {
+class _ApplicationState extends State<Application> with WidgetsBindingObserver {
   final _navigateur = GlobalKey<NavigatorState>();
   final _navigateurDuVerrou = GlobalKey<NavigatorState>();
 
-  /// L'animation d'entrée, au premier lancement seulement : revenir dans Boucle ne la rejoue pas.
+  /// L'animation d'entrée, au premier lancement seulement : revenir dans Arzèka ne la rejoue pas.
   bool _ouverture = true;
 
   @override
@@ -87,7 +88,7 @@ class _BoucleAppState extends State<BoucleApp> with WidgetsBindingObserver {
   @override
   Widget build(BuildContext context) {
     final etat = widget.etat;
-    return PorteeBoucle(
+    return PorteeEtat(
       etat: etat,
       child: Services(
         verrou: widget.verrou,
@@ -97,7 +98,7 @@ class _BoucleAppState extends State<BoucleApp> with WidgetsBindingObserver {
           builder: (context, _) {
             final choix = etat.reglages?.theme ?? ChoixTheme.systeme;
             return MaterialApp(
-              title: 'Boucle',
+              title: nomApp,
               navigatorKey: _navigateur,
               debugShowCheckedModeBanner: false,
               locale: const Locale('fr'),

@@ -8,8 +8,9 @@ import '../composants/elements.dart';
 import '../composants/formulaire.dart';
 import '../domaine/format.dart';
 import '../domaine/modeles.dart';
+import '../domaine/nom.dart';
 import '../donnees/fichiers.dart';
-import '../etat/boucle_etat.dart';
+import '../etat/etat_app.dart';
 import '../theme/theme.dart';
 import 'calendrier.dart';
 import 'comptes.dart';
@@ -19,14 +20,14 @@ import 'rapports.dart';
 import 'sauvegarde.dart';
 import 'securite.dart';
 
-const versionDeBoucle = '1.2.0';
+const versionApp = '1.2.0';
 
 class EcranReglages extends StatelessWidget {
   const EcranReglages({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final etat = PorteeBoucle.de(context);
+    final etat = PorteeEtat.de(context);
     final verrou = Services.de(context).verrou;
     final r = etat.reglages;
     final p = context.palette;
@@ -103,8 +104,8 @@ class EcranReglages extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20),
             child: Text(
-              'Boucle $versionDeBoucle. Ton salaire, jusqu’au bout du mois.\n\n'
-              'Boucle t’aide à compter. Elle ne calcule pas ton impôt et ne remplace pas ton bulletin de paie.\n\n'
+              '$nomApp $versionApp. Ton salaire, jusqu’au bout du mois.\n\n'
+              '$nomApp t’aide à compter. Elle ne calcule pas ton impôt et ne remplace pas ton bulletin de paie.\n\n'
               'Motifs inspirés des calebasses pyrogravées et du cauri.',
               style: manrope(13.5, couleur: p.texteDoux, hauteur: 1.5),
             ),
@@ -113,7 +114,7 @@ class EcranReglages extends StatelessWidget {
             Icons.favorite_rounded,
             'Licences et crédits',
             'Les polices, les effets et les outils utilisés',
-            () => showLicensePage(context: context, applicationName: 'Boucle', applicationVersion: versionDeBoucle),
+            () => showLicensePage(context: context, applicationName: nomApp, applicationVersion: versionApp),
           ),
         ],
       ),
@@ -121,7 +122,7 @@ class EcranReglages extends StatelessWidget {
   }
 
   Future<void> _toutEffacer(BuildContext context) async {
-    final etat = PorteeBoucle.lire(context);
+    final etat = PorteeEtat.lire(context);
     final verrou = Services.de(context).verrou;
     final nav = Navigator.of(context);
     final oui = await confirmer(
@@ -169,7 +170,7 @@ class _RangerAccueil extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final etat = PorteeBoucle.de(context);
+    final etat = PorteeEtat.de(context);
     final p = context.palette;
     final visibles = etat.reglages!.modules;
     final tous = [...visibles, for (final m in ModuleAccueil.values) if (!visibles.contains(m)) m];

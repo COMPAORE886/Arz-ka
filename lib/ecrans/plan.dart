@@ -14,8 +14,9 @@ import '../domaine/calculs.dart';
 import '../domaine/conseiller.dart';
 import '../domaine/engagements.dart';
 import '../domaine/format.dart';
+import '../domaine/nom.dart';
 import '../domaine/paie.dart';
-import '../etat/boucle_etat.dart';
+import '../etat/etat_app.dart';
 import '../theme/theme.dart';
 import 'a_venir.dart';
 import 'calebasses.dart';
@@ -31,7 +32,7 @@ class EcranPlan extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final etat = PorteeBoucle.de(context);
+    final etat = PorteeEtat.de(context);
     final p = context.palette;
     final bilan = etat.bilan!;
     final d = etat.donnees;
@@ -74,7 +75,7 @@ class EcranPlan extends StatelessWidget {
             _Porte(
               titre: 'Ce qui arrive',
               texte: prochain == null
-                  ? 'Factures, abonnements, frais d’école\u00A0: Boucle te prévient ici.'
+                  ? 'Factures, abonnements, frais d’école\u00A0: $nomApp te prévient ici.'
                   : avantPaie.isEmpty
                       ? 'Rien à sortir avant la paie. Ensuite\u00A0: ${prochain.libelle}, le ${dateCourte(prochain.date)}.'
                       : '${context.f(avantPaie.fold(0, (s, a) => s + a.montant))} à sortir avant la paie, en ${avantPaie.length} ${pluriel(avantPaie.length, 'fois', 'fois')}.',
@@ -206,13 +207,13 @@ class _FichesState extends State<_Fiches> {
 
   @override
   Widget build(BuildContext context) {
-    final etat = PorteeBoucle.de(context);
+    final etat = PorteeEtat.de(context);
     final p = context.palette;
     final suivis = [for (final f in etat.donnees.fiches) SuiviFiche(f, etat.livre)]..sort((a, b) => a.fiche.mois.compareTo(b.fiche.mois));
     final manque = suivis.where((s) => s.etat == EtatFiche.partielle).firstOrNull;
     final prochaine = suivis.where((s) => s.etat == EtatFiche.attendue).firstOrNull;
     final texte = suivis.isEmpty
-        ? 'Recopie ton bulletin une fois\u00A0: Boucle suit ton brut, tes retenues et ton net.'
+        ? 'Recopie ton bulletin une fois\u00A0: $nomApp suit ton brut, tes retenues et ton net.'
         : manque != null
             ? 'Il manque ${context.f(manque.reste)} sur ${moisEtAnnee(manque.fiche.mois)}.'
             : prochaine != null

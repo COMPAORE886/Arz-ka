@@ -6,7 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'app.dart';
 import 'donnees/fichiers.dart';
 import 'donnees/ouverture.dart';
-import 'etat/boucle_etat.dart';
+import 'etat/etat_app.dart';
 import 'securite/verrou.dart';
 
 Future<void> main() async {
@@ -26,7 +26,7 @@ Future<void> main() async {
     // Le coffre du téléphone ne répond pas. La clé de la base s'y trouve aussi : rien ne s'ouvrira,
     // et l'écran de secours l'expliquera.
   }
-  final etat = BoucleEtat(() => ouvrirDepot(coffre));
-  runApp(BoucleApp(etat: etat, verrou: verrou, fichiers: FichiersTelephone(verrou)));
+  final etat = EtatApp(() => ouvrirDepot(coffre));
+  runApp(Application(etat: etat, verrou: verrou, fichiers: FichiersTelephone(verrou)));
   await etat.demarrer();
 }

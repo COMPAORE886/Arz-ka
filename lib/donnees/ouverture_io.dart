@@ -10,7 +10,7 @@ Future<Depot> ouvrirDepot(Coffre coffre) async =>
 
 Coffre ouvrirCoffre() => CoffreTelephone();
 
-/// Boucle 1.0 rangeait tout en JSON dans les préférences de l'application.
+/// Arzèka 1.0 rangeait tout en JSON dans les préférences de l'application.
 class _Version1 implements AnciennesDonnees {
   const _Version1();
 

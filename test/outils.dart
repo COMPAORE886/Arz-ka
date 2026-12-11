@@ -1,7 +1,7 @@
 /// De quoi écrire des cas courts : des comptes, des calebasses et des opérations minimales.
 library;
 
-import 'package:boucle/domaine/modeles.dart';
+import 'package:arzeka/domaine/modeles.dart';
 
 final ouverture = DateTime(2026, 1, 1);
 

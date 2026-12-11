@@ -1,10 +1,10 @@
-part of 'boucle_etat.dart';
+part of 'etat_app.dart';
 
 /// Le carnet et le conseiller.
-extension ActionsNotes on BoucleEtat {
+extension ActionsNotes on EtatApp {
   Future<void> enregistrerNote(NoteFinanciere n) async {
     if (n.texte.trim().isEmpty) throw const Refus('Écris au moins un mot.');
-    await _changer(_donnees.copyWith(notes: BoucleEtat._avec(_donnees.notes, n, (x) => x.id)));
+    await _changer(_donnees.copyWith(notes: EtatApp._avec(_donnees.notes, n, (x) => x.id)));
   }
 
   Future<void> cocherNote(String id, bool faite) => enregistrerNote(_donnees.notes.firstWhere((x) => x.id == id).copyWith(faite: faite));

@@ -7,7 +7,7 @@ import '../composants/formulaire.dart';
 import '../domaine/calculs.dart';
 import '../domaine/format.dart';
 import '../domaine/modeles.dart';
-import '../etat/boucle_etat.dart';
+import '../etat/etat_app.dart';
 import '../theme/theme.dart';
 import 'a_venir.dart';
 import 'carnet.dart';
@@ -15,7 +15,7 @@ import 'saisie.dart';
 
 /// [date] : le jour touché dans le calendrier. Une dépense ne se note pas dans l'avenir : elle se prévoit.
 Future<void> ouvrirAjout(BuildContext context, {DateTime? date}) async {
-  final etat = PorteeBoucle.lire(context);
+  final etat = PorteeEtat.lire(context);
   final auj = jour(etat.maintenant);
   final futur = date != null && jour(date).isAfter(auj);
   final passe = date != null && jour(date).isBefore(auj);

@@ -1,4 +1,4 @@
-/// Les données de Boucle mises en tableaux, pour les exports.
+/// Les données d'Arzèka mises en tableaux, pour les exports.
 library;
 
 import '../domaine/analyses.dart';

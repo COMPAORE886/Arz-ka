@@ -1,9 +1,9 @@
-import 'package:boucle/domaine/calculs.dart';
-import 'package:boucle/domaine/depart.dart';
-import 'package:boucle/domaine/exemple.dart';
-import 'package:boucle/domaine/format.dart';
-import 'package:boucle/domaine/modeles.dart';
-import 'package:boucle/domaine/regles.dart';
+import 'package:arzeka/domaine/calculs.dart';
+import 'package:arzeka/domaine/depart.dart';
+import 'package:arzeka/domaine/exemple.dart';
+import 'package:arzeka/domaine/format.dart';
+import 'package:arzeka/domaine/modeles.dart';
+import 'package:arzeka/domaine/regles.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 

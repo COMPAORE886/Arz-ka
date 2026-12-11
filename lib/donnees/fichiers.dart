@@ -6,7 +6,7 @@ import 'dart:typed_data';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/widgets.dart';
 
-import '../etat/boucle_etat.dart';
+import '../etat/etat_app.dart';
 import '../securite/verrou.dart';
 
 const typesMime = {
@@ -18,7 +18,7 @@ const typesMime = {
   'csv': 'text/csv',
   'json': 'application/json',
   'xlsx': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-  'boucle': 'application/octet-stream',
+  'arzeka': 'application/octet-stream',
 };
 
 abstract class Fichiers {

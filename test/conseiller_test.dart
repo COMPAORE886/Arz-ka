@@ -1,17 +1,17 @@
 /// L'analyse des dépenses et le conseiller : des totaux qui s'accordent, des conseils qui disent vrai.
 library;
 
-import 'package:boucle/domaine/analyses.dart';
-import 'package:boucle/domaine/calculs.dart';
-import 'package:boucle/domaine/conseiller.dart';
-import 'package:boucle/domaine/depenses.dart';
-import 'package:boucle/domaine/engagements.dart';
-import 'package:boucle/domaine/exemple.dart';
-import 'package:boucle/domaine/modeles.dart';
-import 'package:boucle/domaine/questions.dart';
-import 'package:boucle/domaine/regles.dart';
-import 'package:boucle/donnees/depot.dart';
-import 'package:boucle/etat/boucle_etat.dart';
+import 'package:arzeka/domaine/analyses.dart';
+import 'package:arzeka/domaine/calculs.dart';
+import 'package:arzeka/domaine/conseiller.dart';
+import 'package:arzeka/domaine/depenses.dart';
+import 'package:arzeka/domaine/engagements.dart';
+import 'package:arzeka/domaine/exemple.dart';
+import 'package:arzeka/domaine/modeles.dart';
+import 'package:arzeka/domaine/questions.dart';
+import 'package:arzeka/domaine/regles.dart';
+import 'package:arzeka/donnees/depot.dart';
+import 'package:arzeka/etat/etat_app.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 
@@ -110,7 +110,7 @@ void main() {
     int? points(Donnees d, Question q) => Sante.de(d, le).appuis.firstWhere((a) => a.question == q).points;
 
     test('sans histoire, pas de note inventée', () async {
-      final etat = BoucleEtat(() async => DepotMemoire(), horloge: () => le);
+      final etat = EtatApp(() async => DepotMemoire(), horloge: () => le);
       await etat.demarrer();
       await etat.configurer(salaire: 100000, jourDePaie: 28, calebasses: const [marche, loyer], resteAujourdhui: 50000);
       final s = Sante.de(etat.donnees, le);
@@ -177,7 +177,7 @@ void main() {
     });
 
     test('un conseil rangé revient au bout d’un mois', () async {
-      final etat = BoucleEtat(() async => DepotMemoire(awa), horloge: () => le);
+      final etat = EtatApp(() async => DepotMemoire(awa), horloge: () => le);
       await etat.demarrer();
       final cle = cles(etat.donnees).first;
       await etat.rangerConseil(cle);

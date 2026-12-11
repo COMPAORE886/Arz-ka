@@ -16,7 +16,7 @@ import '../domaine/depenses.dart';
 import '../domaine/engagements.dart';
 import '../domaine/format.dart';
 import '../domaine/modeles.dart';
-import '../etat/boucle_etat.dart';
+import '../etat/etat_app.dart';
 import '../theme/theme.dart';
 import 'a_venir.dart';
 import 'calebasses.dart';
@@ -37,7 +37,7 @@ class Accueil extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final etat = PorteeBoucle.de(context);
+    final etat = PorteeEtat.de(context);
     final bilan = etat.bilan;
     final p = context.palette;
     if (bilan == null) return const SizedBox.shrink();
@@ -190,7 +190,7 @@ class Accueil extends StatelessWidget {
 
   static Widget _marge(Widget enfant) => SliverToBoxAdapter(child: Padding(padding: const EdgeInsets.fromLTRB(20, 18, 20, 0), child: enfant));
 
-  List<Widget> _module(BuildContext context, BoucleEtat etat, Bilan bilan, ModuleAccueil m) {
+  List<Widget> _module(BuildContext context, EtatApp etat, Bilan bilan, ModuleAccueil m) {
     final p = context.palette;
     switch (m) {
       case ModuleAccueil.conseiller:

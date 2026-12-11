@@ -4,7 +4,7 @@ library;
 import 'package:material_ui/material_ui.dart';
 
 import '../composants/barre_douce.dart';
-import '../etat/boucle_etat.dart';
+import '../etat/etat_app.dart';
 import '../theme/theme.dart';
 import 'accueil.dart';
 import 'ajouter.dart';
@@ -72,7 +72,7 @@ class CoquilleState extends State<Coquille> {
   Widget build(BuildContext context) {
     final bas = MediaQuery.paddingOf(context).bottom;
     final fond = context.palette.fond;
-    final enVisite = PorteeBoucle.de(context).enVisite;
+    final enVisite = PorteeEtat.de(context).enVisite;
     Widget corps = IndexedStack(
       index: _onglet.index,
       children: [
@@ -147,7 +147,7 @@ class _BandeVisite extends StatelessWidget {
               Expanded(child: Text('Tu visites l’exemple d’Awa.', style: manrope(13.5, graisse: 680, couleur: const Color(0xFF2B1A0E)))),
               TextButton(
                 style: TextButton.styleFrom(foregroundColor: const Color(0xFF2B1A0E), textStyle: manrope(14, graisse: 800)),
-                onPressed: () => PorteeBoucle.lire(context).quitterVisite(),
+                onPressed: () => PorteeEtat.lire(context).quitterVisite(),
                 child: const Text('Quitter'),
               ),
             ],

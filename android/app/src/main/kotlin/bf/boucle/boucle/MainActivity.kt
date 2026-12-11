@@ -9,7 +9,7 @@ import io.flutter.plugin.common.MethodChannel
 class MainActivity : FlutterFragmentActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
-        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "boucle/ecran").setMethodCallHandler { appel, reponse ->
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "app/ecran").setMethodCallHandler { appel, reponse ->
             if (appel.method != "proteger") {
                 reponse.notImplemented()
                 return@setMethodCallHandler

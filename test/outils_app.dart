@@ -3,15 +3,15 @@ library;
 
 import 'dart:convert';
 
-import 'package:boucle/app.dart';
-import 'package:boucle/composants/clavier.dart';
-import 'package:boucle/domaine/exemple.dart';
-import 'package:boucle/domaine/modeles.dart';
-import 'package:boucle/donnees/coffre.dart';
-import 'package:boucle/donnees/depot.dart';
-import 'package:boucle/donnees/fichiers.dart';
-import 'package:boucle/etat/boucle_etat.dart';
-import 'package:boucle/securite/verrou.dart';
+import 'package:arzeka/app.dart';
+import 'package:arzeka/composants/clavier.dart';
+import 'package:arzeka/domaine/exemple.dart';
+import 'package:arzeka/domaine/modeles.dart';
+import 'package:arzeka/donnees/coffre.dart';
+import 'package:arzeka/donnees/depot.dart';
+import 'package:arzeka/donnees/fichiers.dart';
+import 'package:arzeka/etat/etat_app.dart';
+import 'package:arzeka/securite/verrou.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -43,7 +43,7 @@ class UnReleve extends AucunFichier {
 const onglets = ['Calendrier', 'Dépenses', 'Plan', 'Mon mois'];
 
 /// Un téléphone récent (390 × 844 points), animations coupées pour que les tests se posent.
-Future<BoucleEtat> lancer(WidgetTester tester, {Donnees? donnees, Future<Depot> Function()? ouvrir, Verrou? verrou, Size ecran = const Size(390, 844), double texte = 1, Fichiers? fichiers, bool animations = false, bool poser = true}) async {
+Future<EtatApp> lancer(WidgetTester tester, {Donnees? donnees, Future<Depot> Function()? ouvrir, Verrou? verrou, Size ecran = const Size(390, 844), double texte = 1, Fichiers? fichiers, bool animations = false, bool poser = true}) async {
   tester.view.physicalSize = ecran * 3;
   tester.view.devicePixelRatio = 3;
   tester.platformDispatcher.accessibilityFeaturesTestValue = FakeAccessibilityFeatures(disableAnimations: !animations);
@@ -51,9 +51,9 @@ Future<BoucleEtat> lancer(WidgetTester tester, {Donnees? donnees, Future<Depot> 
   addTearDown(tester.view.reset);
   addTearDown(tester.platformDispatcher.clearAllTestValues);
 
-  final etat = BoucleEtat(ouvrir ?? () async => DepotMemoire(donnees ?? const Donnees()), horloge: () => maintenantDesTests);
+  final etat = EtatApp(ouvrir ?? () async => DepotMemoire(donnees ?? const Donnees()), horloge: () => maintenantDesTests);
   await etat.demarrer();
-  await tester.pumpWidget(BoucleApp(
+  await tester.pumpWidget(Application(
     etat: etat,
     verrou: verrou ?? Verrou(CoffreMemoire(), biometrie: SansBiometrie()),
     fichiers: fichiers ?? AucunFichier(),
@@ -62,7 +62,7 @@ Future<BoucleEtat> lancer(WidgetTester tester, {Donnees? donnees, Future<Depot> 
   return etat;
 }
 
-Future<BoucleEtat> lancerAvecAwa(WidgetTester tester, {Size ecran = const Size(390, 844), double texte = 1, ChoixTheme theme = ChoixTheme.systeme}) {
+Future<EtatApp> lancerAvecAwa(WidgetTester tester, {Size ecran = const Size(390, 844), double texte = 1, ChoixTheme theme = ChoixTheme.systeme}) {
   final d = exempleAwa(maintenantDesTests);
   return lancer(tester, donnees: d.copyWith(reglages: d.reglages!.copyWith(theme: theme)), ecran: ecran, texte: texte, fichiers: UnReleve());
 }

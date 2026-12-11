@@ -175,7 +175,7 @@ List<CycleVecu> cyclesVecus(Donnees d, DateTime maintenant, {int nombre = 6}) {
   return vecus.reversed.toList();
 }
 
-/// Une dépense qui revient sans que Boucle la connaisse comme échéance.
+/// Une dépense qui revient sans qu'Arzèka la connaisse comme échéance.
 class Recurrente {
   const Recurrente({required this.libelle, required this.montant, required this.rythme, required this.prochaine, required this.fois, this.calebasseId, required this.compteId});
   final String libelle;

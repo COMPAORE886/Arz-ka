@@ -12,9 +12,10 @@ import '../domaine/analyses.dart' show variation;
 import '../domaine/conseiller.dart' show notePourFiche;
 import '../domaine/format.dart';
 import '../domaine/modeles.dart';
+import '../domaine/nom.dart';
 import '../domaine/paie.dart';
 import '../donnees/fichiers.dart';
-import '../etat/boucle_etat.dart';
+import '../etat/etat_app.dart';
 import '../theme/theme.dart';
 import 'carnet.dart';
 import 'operations.dart';
@@ -35,7 +36,7 @@ class _EcranFichesState extends State<EcranFiches> {
 
   @override
   Widget build(BuildContext context) {
-    final etat = PorteeBoucle.de(context);
+    final etat = PorteeEtat.de(context);
     final p = context.palette;
     final suivis = [for (final f in etat.donnees.fiches) SuiviFiche(f, etat.livre)]..sort((a, b) => b.fiche.mois.compareTo(a.fiche.mois));
     final recus = {for (final s in suivis) if (s.recu > 0) s.fiche.mois: 0};
@@ -53,7 +54,7 @@ class _EcranFichesState extends State<EcranFiches> {
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 4, 20, 16),
               child: Text(
-                'Recopie ton bulletin une seule fois\u00A0: salaire de base, indemnités, retenues. Chaque mois, Boucle prépare la fiche suivante et te dit si le compte y est. Boucle ne calcule pas l’impôt à ta place.',
+                'Recopie ton bulletin une seule fois\u00A0: salaire de base, indemnités, retenues. Chaque mois, $nomApp prépare la fiche suivante et te dit si le compte y est. $nomApp ne calcule pas l’impôt à ta place.',
                 style: manrope(14.5, couleur: p.texteDoux, hauteur: 1.45),
               ),
             ),
@@ -144,7 +145,7 @@ class _DetailFiche extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final etat = PorteeBoucle.de(context);
+    final etat = PorteeEtat.de(context);
     final p = context.palette;
     final f = etat.donnees.fiches.where((x) => x.id == id).firstOrNull;
     if (f == null) return const Scaffold();
@@ -271,7 +272,7 @@ class _DetailFiche extends StatelessWidget {
     );
   }
 
-  Future<void> _action(BuildContext context, BoucleEtat etat, Fiche f, String action) async {
+  Future<void> _action(BuildContext context, EtatApp etat, Fiche f, String action) async {
     final nav = Navigator.of(context);
     switch (action) {
       case 'modifier':
@@ -333,7 +334,7 @@ class _EditeurPaieState extends State<EditeurPaie> {
       r.salaireDeBase ? Rubrique(libelle: r.libelle, nature: r.nature, valeur: r.valeur, mode: r.mode, surQuoi: r.surQuoi, mensuelle: r.mensuelle) : r;
 
   Future<void> _enregistrer() async {
-    final etat = PorteeBoucle.lire(context);
+    final etat = PorteeEtat.lire(context);
     final nav = Navigator.of(context);
     final nom = _employeur.text.trim();
     final ok = await agir(context, () async {
@@ -398,7 +399,7 @@ class _EditeurPaieState extends State<EditeurPaie> {
                   LigneChamp(
                     icone: Icons.receipt_long_rounded,
                     titre: 'Net écrit sur le bulletin',
-                    aide: 'S’il diffère du calcul, Boucle te le signale.',
+                    aide: 'S’il diffère du calcul, $nomApp te le signale.',
                     valeur: _netDeclare == null ? 'Non renseigné' : fcfa(_netDeclare!),
                     surAppui: () async {
                       final v = await demanderMontant(context, titre: 'Net du bulletin', initial: _netDeclare ?? 0, zeroPossible: true);

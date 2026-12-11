@@ -1,6 +1,6 @@
 /// Le conseiller : cinq appuis mesurés, puis des conseils rangés par urgence. Chacun dit pourquoi, d'après quoi, et quoi faire.
 /// Ce sont des règles écrites et relisibles, calculées sur le téléphone : ni intelligence artificielle, ni conseil de placement.
-/// Les seuils sont des repères de prudence choisis pour Boucle (docs/FINANCIAL_RULES.md), pas des règles officielles.
+/// Les seuils sont des repères de prudence choisis pour Arzèka (docs/FINANCIAL_RULES.md), pas des règles officielles.
 library;
 
 import 'dart:math' as math;
@@ -12,6 +12,7 @@ import 'depenses.dart';
 import 'engagements.dart';
 import 'format.dart';
 import 'modeles.dart';
+import 'nom.dart';
 import 'questions.dart';
 import 'regles.dart';
 
@@ -35,7 +36,7 @@ class Appui {
   const Appui(this.question, this.points, this.phrase, this.regle);
   final Question question;
 
-  /// Sur vingt ; null tant que Boucle n'a pas de quoi juger.
+  /// Sur vingt ; null tant qu'Arzèka n'a pas de quoi juger.
   final int? points;
   final String phrase;
 
@@ -184,7 +185,7 @@ int revenuMensuel(Donnees d, DateTime maintenant) {
 
 int _charge(List<SuiviDette> dettes) => dettes.fold(0, (s, x) => s + (x.dette.mensualite ?? 0));
 
-/// La même note, la veille de chacune des dernières paies : le calcul est refait avec ce que Boucle savait alors.
+/// La même note, la veille de chacune des dernières paies : le calcul est refait avec ce qu'Arzèka savait alors.
 List<(DateTime, int)> chemin(Donnees d, DateTime maintenant, {int nombre = 6}) {
   final points = <(DateTime, int)>[];
   for (final c in cyclesVecus(d, maintenant, nombre: nombre)) {
@@ -527,7 +528,7 @@ class _Conseiller {
         cle: 'recurrente-${x.libelle.toLowerCase()}',
         ton: Ton.info,
         titre: '«\u00A0${x.libelle}\u00A0» revient régulièrement',
-        pourquoi: 'Fais-en une échéance\u00A0: Boucle la comptera d’avance dans ton calendrier.',
+        pourquoi: 'Fais-en une échéance\u00A0: $nomApp la comptera d’avance dans ton calendrier.',
         base: 'Environ ${f(x.montant)}, ${x.fois} fois, ${x.rythme == Rythme.mensuel ? 'à un mois d’écart' : 'chaque semaine'}.',
         bouton: 'En faire une échéance',
         geste: Geste.creerEcheance,

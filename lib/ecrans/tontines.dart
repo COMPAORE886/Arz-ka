@@ -11,7 +11,8 @@ import '../domaine/calculs.dart';
 import '../domaine/engagements.dart';
 import '../domaine/format.dart';
 import '../domaine/modeles.dart';
-import '../etat/boucle_etat.dart';
+import '../domaine/nom.dart';
+import '../etat/etat_app.dart';
 import '../theme/theme.dart';
 import 'a_venir.dart';
 import 'liens.dart';
@@ -26,7 +27,7 @@ class EcranTontines extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final etat = PorteeBoucle.de(context);
+    final etat = PorteeEtat.de(context);
     final p = context.palette;
     final ouvertes = [for (final t in etat.donnees.tontines) if (!t.close) SuiviTontine(t, etat.livre)];
     final closes = [for (final t in etat.donnees.tontines) if (t.close) t];
@@ -39,7 +40,7 @@ class EcranTontines extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(bottom: 16),
               child: Text(
-                'Boucle suit ta place dans le cercle\u00A0: ce que tu as mis, les cotisations qui arrivent et le jour de ta cagnotte. Les autres membres n’y figurent pas.',
+                '$nomApp suit ta place dans le cercle\u00A0: ce que tu as mis, les cotisations qui arrivent et le jour de ta cagnotte. Les autres membres n’y figurent pas.',
                 style: manrope(14.5, couleur: p.texteDoux, hauteur: 1.45),
               ),
             ),
@@ -75,7 +76,7 @@ class _CarteTontine extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = context.palette;
     final t = suivi.tontine;
-    final maintenant = PorteeBoucle.de(context).maintenant;
+    final maintenant = PorteeEtat.de(context).maintenant;
     final tour = suivi.tourEnCours(maintenant);
     return Carte(
       surAppui: () => ouvrirDetailTontine(context, t.id),
@@ -118,7 +119,7 @@ class _DetailTontine extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final etat = PorteeBoucle.de(context);
+    final etat = PorteeEtat.de(context);
     final p = context.palette;
     final t = etat.donnees.tontines.where((x) => x.id == id).firstOrNull;
     if (t == null) return const Scaffold();
@@ -210,7 +211,7 @@ class _DetailTontine extends StatelessWidget {
     );
   }
 
-  Future<void> _action(BuildContext context, BoucleEtat etat, Tontine t, String action, bool servie) async {
+  Future<void> _action(BuildContext context, EtatApp etat, Tontine t, String action, bool servie) async {
     final nav = Navigator.of(context);
     switch (action) {
       case 'modifier':
@@ -222,7 +223,7 @@ class _DetailTontine extends StatelessWidget {
           if (context.mounted) await agir(context, () => etat.enregistrerTontine(t.copyWith(close: !t.close)));
         }
       case 'supprimer':
-        if (await confirmer(context, titre: 'Supprimer «\u00A0${t.nom}\u00A0»\u00A0?', texte: 'La tontine disparaît de Boucle.', oui: 'Supprimer', danger: true) &&
+        if (await confirmer(context, titre: 'Supprimer «\u00A0${t.nom}\u00A0»\u00A0?', texte: 'La tontine disparaît $deApp.', oui: 'Supprimer', danger: true) &&
             context.mounted &&
             await agir(context, () => etat.supprimerTontine(t.id))) {
           nav.pop();
@@ -242,7 +243,7 @@ class _FormulaireTontine extends StatefulWidget {
 
 class _FormulaireTontineState extends State<_FormulaireTontine> {
   late final Tontine? _t = widget.modele;
-  late final BoucleEtat _etat = PorteeBoucle.lire(context);
+  late final EtatApp _etat = PorteeEtat.lire(context);
   late final _nom = TextEditingController(text: _t?.nom ?? '');
   late int _cotisation = _t?.cotisation ?? 0;
   late Rythme _rythme = _t?.rythme ?? Rythme.mensuel;
@@ -250,7 +251,7 @@ class _FormulaireTontineState extends State<_FormulaireTontine> {
   late int _monTour = _t?.monTour ?? 1;
   late DateTime _debut = widget.existante ? _t!.debut : plusJours(_etat.maintenant, 1);
 
-  /// Null : Boucle propose d'après les tours déjà passés.
+  /// Null : Arzèka propose d'après les tours déjà passés.
   late int? _mis = widget.existante ? _t!.dejaMis : null;
   late bool? _recue = widget.existante ? _t!.dejaRecu > 0 : null;
 
@@ -372,7 +373,7 @@ class _FormulaireTontineState extends State<_FormulaireTontine> {
         if (_commencee) ...[
           LigneChamp(
             icone: Icons.history_rounded,
-            titre: 'Déjà mis avant Boucle',
+            titre: 'Déjà mis avant $nomApp',
             aide: '$_toursPasses ${pluriel(_toursPasses, 'tour passé', 'tours passés')}.',
             valeur: fcfa(_dejaMis),
             montant: true,

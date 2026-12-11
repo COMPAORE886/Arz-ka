@@ -14,14 +14,14 @@ import '../domaine/calculs.dart';
 import '../domaine/format.dart';
 import '../domaine/modeles.dart';
 import '../domaine/paie.dart';
-import '../etat/boucle_etat.dart';
+import '../etat/etat_app.dart';
 import '../theme/theme.dart';
 import 'coquille.dart';
 
 /// Ouvre la paie ; une fois validée, on revient sur « Mon mois » pour voir le nouveau mois.
 /// Sans [ficheId], on propose la fiche attendue autour d'aujourd'hui, s'il y en a une.
 Future<void> ouvrirPaie(BuildContext context, {String? ficheId}) async {
-  final etat = PorteeBoucle.lire(context);
+  final etat = PorteeEtat.lire(context);
   final nav = Navigator.of(context);
   final fiche = ficheId ?? _ficheAttendue(etat)?.id;
   final validee = await nav.push<bool>(MaterialPageRoute(builder: (_) => EcranPaie(ficheId: fiche)));
@@ -32,7 +32,7 @@ Future<void> ouvrirPaie(BuildContext context, {String? ficheId}) async {
   if (suivi != null && suivi.reste > 0 && nav.mounted) annoncer(nav.context, 'Paie notée. Il manque encore ${fcfa(suivi.reste)} sur ta fiche.');
 }
 
-Fiche? _ficheAttendue(BoucleEtat etat) {
+Fiche? _ficheAttendue(EtatApp etat) {
   int ecart(Fiche f) => ecartJours(f.prevueLe, etat.maintenant).abs();
   final attendues = [
     for (final f in etat.donnees.fiches)
@@ -50,7 +50,7 @@ class EcranPaie extends StatefulWidget {
 }
 
 class _EcranPaieState extends State<EcranPaie> {
-  late final BoucleEtat _etat = PorteeBoucle.lire(context);
+  late final EtatApp _etat = PorteeEtat.lire(context);
   late final SuiviFiche? _fiche =
       _etat.donnees.fiches.where((f) => f.id == widget.ficheId).map((f) => SuiviFiche(f, _etat.livre)).firstOrNull;
   late final Cycle _enCours = cycleEnCours(_etat.donnees, _etat.maintenant)!;
@@ -286,7 +286,7 @@ class _EcranPaieState extends State<EcranPaie> {
         ),
         Padding(
           padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
-          // Un mois commencé à découvert se valide quand même : il n'y a rien à répartir, et Boucle le dira.
+          // Un mois commencé à découvert se valide quand même : il n'y a rien à répartir, et Arzèka le dira.
           child: FilledButton(
             onPressed: reste >= 0 || reparti == 0 ? _valider : null,
             child: Text(reste >= 0 || reparti == 0 ? 'Valider ma paie' : 'Réduis une calebasse'),

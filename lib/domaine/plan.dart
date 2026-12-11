@@ -340,7 +340,7 @@ class Dette {
   final String avec;
   final SensDette sens;
 
-  /// Ce qui a été prêté, ou ce qui restait dû quand on l'a notée dans Boucle.
+  /// Ce qui a été prêté, ou ce qui restait dû quand on l'a notée dans Arzèka.
   final int capital;
   final DateTime debut;
 
@@ -426,7 +426,7 @@ class Tontine {
   /// Le rang de mon tour, de 1 à [parts].
   final int monTour;
 
-  /// Ce qui était déjà mis et reçu avant que la tontine soit notée dans Boucle : aucun compte n'en garde trace.
+  /// Ce qui était déjà mis et reçu avant que la tontine soit notée dans Arzèka : aucun compte n'en garde trace.
   final int dejaMis;
   final int dejaRecu;
   final String? calebasseId;

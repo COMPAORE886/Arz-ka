@@ -8,6 +8,7 @@ import 'dart:math' as math;
 import 'calculs.dart';
 import 'format.dart';
 import 'modeles.dart';
+import 'nom.dart';
 import 'recherche.dart';
 import 'regles.dart';
 import 'verifications.dart';
@@ -53,10 +54,10 @@ Releve lireReleve(List<int> octets) {
     if (colonnes != null) break;
   }
   if (colonnes == null) {
-    throw const Refus('Boucle ne trouve pas les titres des colonnes. Il faut une colonne «\u00A0Date\u00A0», et une colonne «\u00A0Montant\u00A0» ou deux colonnes «\u00A0Débit\u00A0» et «\u00A0Crédit\u00A0».');
+    throw const Refus('$nomApp ne trouve pas les titres des colonnes. Il faut une colonne «\u00A0Date\u00A0», et une colonne «\u00A0Montant\u00A0» ou deux colonnes «\u00A0Débit\u00A0» et «\u00A0Crédit\u00A0».');
   }
   if (lignes[titres].$2.any((c) => plat(c) == 'effet sur les comptes')) {
-    throw const Refus('Ce fichier vient de Boucle. Pour retrouver tes données sur un autre téléphone, utilise plutôt une sauvegarde.');
+    throw const Refus('Ce fichier vient $deApp. Pour retrouver tes données sur un autre téléphone, utilise plutôt une sauvegarde.');
   }
   final suite = [for (final l in lignes.skip(titres + 1)) if (l.$2.any((c) => c.trim().isNotEmpty)) l];
   if (suite.length > lignesMaxReleve) throw const Refus('Ce fichier a plus de $lignesMaxReleve lignes. Découpe-le, par année par exemple.');
@@ -74,7 +75,7 @@ Releve lireReleve(List<int> octets) {
   return Releve(lues, refus);
 }
 
-/// Pour chaque ligne, ce que Boucle en sait déjà. Deux dépenses identiques le même jour comptent pour deux ;
+/// Pour chaque ligne, ce qu'Arzèka en sait déjà. Deux dépenses identiques le même jour comptent pour deux ;
 /// une banque enregistre parfois un paiement un ou deux jours plus tard.
 List<EtatLigne> comparerReleve(List<LigneReleve> lignes, Donnees d, Compte compte, DateTime maintenant) {
   final premier = premierJour(d);

@@ -1,4 +1,4 @@
-/// Les fils entre les choses de Boucle : une calebasse et ses échéances, une dette et ses paiements, une note et ce qu'elle cite.
+/// Les fils entre les choses d'Arzèka : une calebasse et ses échéances, une dette et ses paiements, une note et ce qu'elle cite.
 library;
 
 import 'calculs.dart';
@@ -99,7 +99,7 @@ List<Lien> relations(Donnees d, Lien l) {
 }
 
 /// Ce qu'on est en train de noter était-il déjà attendu ? Même sens, dix jours d'écart au plus, un montant voisin,
-/// et la même calebasse ou le même mot. Le plus proche en date l'emporte. Boucle pose la question, il ne décide pas.
+/// et la même calebasse ou le même mot. Le plus proche en date l'emporte. Arzèka pose la question, il ne décide pas.
 Attendu? rapprocher(Donnees d, DateTime maintenant, {required int montant, required bool entrant, required DateTime date, String? calebasseId, String texte = ''}) {
   if (montant <= 0) return null;
   final mots = plat(texte).split(RegExp(r'[^a-z0-9]+')).where((m) => m.length >= 3).toSet();

@@ -22,7 +22,7 @@ class JourVu {
   int depense = 0;
   int entree = 0;
 
-  /// L'argent des comptes courants au soir de ce jour ; null quand Boucle ne peut pas le savoir.
+  /// L'argent des comptes courants au soir de ce jour ; null quand Arzèka ne peut pas le savoir.
   int? solde;
 
   /// Le solde est une prévision, pas un constat.

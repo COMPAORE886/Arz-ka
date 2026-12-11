@@ -1,12 +1,12 @@
 import 'dart:typed_data';
 
-import 'package:boucle/domaine/depart.dart';
-import 'package:boucle/domaine/engagements.dart';
-import 'package:boucle/domaine/modeles.dart';
-import 'package:boucle/domaine/paie.dart';
-import 'package:boucle/domaine/releve.dart';
-import 'package:boucle/donnees/depot.dart';
-import 'package:boucle/etat/boucle_etat.dart';
+import 'package:arzeka/domaine/depart.dart';
+import 'package:arzeka/domaine/engagements.dart';
+import 'package:arzeka/domaine/modeles.dart';
+import 'package:arzeka/domaine/paie.dart';
+import 'package:arzeka/domaine/releve.dart';
+import 'package:arzeka/donnees/depot.dart';
+import 'package:arzeka/etat/etat_app.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 
@@ -25,7 +25,7 @@ class Banc {
   Banc(this.le);
   DateTime le;
   final depot = DepotPlein();
-  late final etat = BoucleEtat(() async => depot, horloge: () => le);
+  late final etat = EtatApp(() async => depot, horloge: () => le);
 
   /// Ce qui doit rester vrai après chaque action : le mois et les comptes racontent la même histoire.
   void verifier() {
@@ -287,7 +287,7 @@ void main() {
   });
 
   test('données illisibles : rien ne démarre tout seul, on choisit', () async {
-    final etat = BoucleEtat(() async => throw DonneesIllisibles('abîmées', () async => DepotMemoire()));
+    final etat = EtatApp(() async => throw DonneesIllisibles('abîmées', () async => DepotMemoire()));
     await etat.demarrer();
     expect(etat.pret, isFalse);
     expect(etat.panne!.raison, 'abîmées');

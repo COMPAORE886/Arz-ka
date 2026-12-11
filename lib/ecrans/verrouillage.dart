@@ -8,11 +8,12 @@ import 'package:material_ui/material_ui.dart';
 import '../composants/cauri.dart';
 import '../composants/formulaire.dart';
 import '../composants/pave_code.dart';
-import '../etat/boucle_etat.dart';
+import '../domaine/nom.dart';
+import '../etat/etat_app.dart';
 import '../securite/verrou.dart';
 import '../theme/theme.dart';
 
-/// Ce qui couvre Boucle quand on la quitte : rien à lire dans l'aperçu des applications.
+/// Ce qui couvre Arzèka quand on la quitte : rien à lire dans l'aperçu des applications.
 class Voile extends StatelessWidget {
   const Voile({super.key});
 
@@ -65,11 +66,11 @@ class _EcranVerrouState extends State<EcranVerrou> {
   }
 
   Future<void> _oublie() async {
-    final etat = PorteeBoucle.lire(context);
+    final etat = PorteeEtat.lire(context);
     final oui = await confirmer(
       context,
       titre: 'Code oublié',
-      texte: 'Personne ne peut retrouver ton code, Boucle non plus. La seule issue\u00A0: tout effacer de ce téléphone, puis rouvrir ta dernière sauvegarde, si tu en as une et son mot de passe.',
+      texte: 'Personne ne peut retrouver ton code, $nomApp non plus. La seule issue\u00A0: tout effacer de ce téléphone, puis rouvrir ta dernière sauvegarde, si tu en as une et son mot de passe.',
       oui: 'Tout effacer',
       danger: true,
     );
@@ -95,7 +96,7 @@ class _EcranVerrouState extends State<EcranVerrou> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text('Boucle', style: fraunces(40, graisse: 700, couleur: p.texte)),
+                Text(nomApp, style: fraunces(40, graisse: 700, couleur: p.texte)),
                 const SizedBox(height: 6),
                 Semantics(
                   liveRegion: true,

@@ -3,7 +3,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
-/// Les couleurs de Boucle, déclinées en clair et en sombre.
+/// Les couleurs d'Arzèka, déclinées en clair et en sombre.
 @immutable
 class Palette extends ThemeExtension<Palette> {
   const Palette({

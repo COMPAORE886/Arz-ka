@@ -1,4 +1,4 @@
-/// Le pavé numérique de Boucle : grandes touches, « 00 » et « 000 » pour aller vite, « + » pour additionner
+/// Le pavé numérique d'Arzèka : grandes touches, « 00 » et « 000 » pour aller vite, « + » pour additionner
 /// (le taxi et le marché d'un coup), vibration à chaque appui.
 library;
 

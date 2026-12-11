@@ -1,10 +1,10 @@
-part of 'boucle_etat.dart';
+part of 'etat_app.dart';
 
 /// Ce qui se prépare : fiches de paie, échéances, objectifs, dettes, tontines, scénarios.
-extension ActionsPlan on BoucleEtat {
+extension ActionsPlan on EtatApp {
   // ————— Fiches de paie —————
 
-  Future<void> enregistrerFiche(Fiche f) => _changer(_donnees.copyWith(fiches: BoucleEtat._avec(_donnees.fiches, f, (x) => x.id)));
+  Future<void> enregistrerFiche(Fiche f) => _changer(_donnees.copyWith(fiches: EtatApp._avec(_donnees.fiches, f, (x) => x.id)));
 
   Future<void> supprimerFiche(String id) {
     if (_donnees.operations.any((o) => o.ficheId == id)) {
@@ -18,7 +18,7 @@ extension ActionsPlan on BoucleEtat {
 
   /// Le modèle sert aux fiches à venir. Celles qui existent gardent leurs lignes.
   Future<void> enregistrerModele(ModelePaie m) =>
-      _changer(_avecFichesSuivantes(_donnees.copyWith(modeles: BoucleEtat._avec(_donnees.modeles, m, (x) => x.id))));
+      _changer(_avecFichesSuivantes(_donnees.copyWith(modeles: EtatApp._avec(_donnees.modeles, m, (x) => x.id))));
 
   /// Prépare la fiche de la prochaine paie de chaque employeur actif, si elle manque.
   Donnees _avecFichesSuivantes(Donnees d) {
@@ -34,7 +34,7 @@ extension ActionsPlan on BoucleEtat {
 
   // ————— Échéances —————
 
-  Future<void> enregistrerEcheance(Echeance e) => _changer(_donnees.copyWith(echeances: BoucleEtat._avec(_donnees.echeances, e, (x) => x.id)));
+  Future<void> enregistrerEcheance(Echeance e) => _changer(_donnees.copyWith(echeances: EtatApp._avec(_donnees.echeances, e, (x) => x.id)));
 
   /// Une échéance déjà confirmée une fois s'arrête, sans disparaître de l'histoire.
   Future<void> supprimerEcheance(String id) {
@@ -86,7 +86,7 @@ extension ActionsPlan on BoucleEtat {
     }
     verifierOperation(_donnees, o, maintenant);
     final (d, mise) = _versEpargne(_donnees, o);
-    await _changer(_avecOperations(d.copyWith(notes: BoucleEtat._avec(d.notes, n.copyWith(operationId: () => mise.id), (x) => x.id)), [mise]));
+    await _changer(_avecOperations(d.copyWith(notes: EtatApp._avec(d.notes, n.copyWith(operationId: () => mise.id), (x) => x.id)), [mise]));
   }
 
   Future<void> sauter(Attendu a) {
@@ -96,7 +96,7 @@ extension ActionsPlan on BoucleEtat {
 
   // ————— Objectifs —————
 
-  Future<void> enregistrerObjectif(Objectif o) => _changer(_donnees.copyWith(objectifs: BoucleEtat._avec(_donnees.objectifs, o, (x) => x.id)));
+  Future<void> enregistrerObjectif(Objectif o) => _changer(_donnees.copyWith(objectifs: EtatApp._avec(_donnees.objectifs, o, (x) => x.id)));
 
   Future<void> supprimerObjectif(String id) => _changer(_donnees.copyWith(
         objectifs: [for (final o in _donnees.objectifs) if (o.id != id) o],
@@ -119,7 +119,7 @@ extension ActionsPlan on BoucleEtat {
 
   // ————— Dettes et créances —————
 
-  /// [compteId] : l'argent bouge maintenant, sur ce compte ; null s'il avait déjà bougé avant Boucle.
+  /// [compteId] : l'argent bouge maintenant, sur ce compte ; null s'il avait déjà bougé avant Arzèka.
   Future<void> ajouterDette(Dette x, {String? compteId}) {
     final avec = _donnees.copyWith(dettes: [..._donnees.dettes, x]);
     if (compteId == null) return _changer(avec);
@@ -139,7 +139,7 @@ extension ActionsPlan on BoucleEtat {
     ]));
   }
 
-  Future<void> modifierDette(Dette x) => _changer(_donnees.copyWith(dettes: BoucleEtat._avec(_donnees.dettes, x, (y) => y.id)));
+  Future<void> modifierDette(Dette x) => _changer(_donnees.copyWith(dettes: EtatApp._avec(_donnees.dettes, x, (y) => y.id)));
 
   Future<void> rembourser(Dette x, {required int montant, int interets = 0, String? compteId}) => enregistrerOperation(Operation(
         id: _id('o'),
@@ -163,7 +163,7 @@ extension ActionsPlan on BoucleEtat {
 
   // ————— Tontines —————
 
-  Future<void> enregistrerTontine(Tontine t) => _changer(_donnees.copyWith(tontines: BoucleEtat._avec(_donnees.tontines, t, (x) => x.id)));
+  Future<void> enregistrerTontine(Tontine t) => _changer(_donnees.copyWith(tontines: EtatApp._avec(_donnees.tontines, t, (x) => x.id)));
 
   Future<void> supprimerTontine(String id) {
     if (_donnees.operations.any((o) => o.tontineId == id)) {
@@ -174,7 +174,7 @@ extension ActionsPlan on BoucleEtat {
 
   // ————— Scénarios —————
 
-  Future<void> enregistrerScenario(Scenario s) => _changer(_donnees.copyWith(scenarios: BoucleEtat._avec(_donnees.scenarios, s, (x) => x.id)));
+  Future<void> enregistrerScenario(Scenario s) => _changer(_donnees.copyWith(scenarios: EtatApp._avec(_donnees.scenarios, s, (x) => x.id)));
 
   Future<void> supprimerScenario(String id) => _changer(_donnees.copyWith(scenarios: [for (final s in _donnees.scenarios) if (s.id != id) s]));
 }

@@ -1,4 +1,4 @@
-/// Passer d'une chose à l'autre : chaque fiche de Boucle montre ce à quoi elle est reliée, et les notes qui en parlent.
+/// Passer d'une chose à l'autre : chaque fiche d'Arzèka montre ce à quoi elle est reliée, et les notes qui en parlent.
 library;
 
 import 'package:material_ui/material_ui.dart';
@@ -6,7 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../composants/elements.dart';
 import '../domaine/liens.dart';
 import '../domaine/modeles.dart';
-import '../etat/boucle_etat.dart';
+import '../etat/etat_app.dart';
 import '../theme/theme.dart';
 import 'a_venir.dart';
 import 'calebasses.dart';
@@ -19,7 +19,7 @@ import 'operations.dart';
 import 'tontines.dart';
 
 void ouvrirLien(BuildContext context, Lien l) {
-  final d = PorteeBoucle.lire(context).donnees;
+  final d = PorteeEtat.lire(context).donnees;
   if (nomDuLien(d, l) == null) return;
   switch (l.cible) {
     case CibleLien.calebasse:
@@ -53,7 +53,7 @@ class BlocLiens extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final d = PorteeBoucle.de(context).donnees;
+    final d = PorteeEtat.de(context).donnees;
     final p = context.palette;
     final relies = [for (final l in relations(d, lien)) if (!sansOperations || l.cible != CibleLien.operation) l];
     final notes = notesLiees(d, lien);

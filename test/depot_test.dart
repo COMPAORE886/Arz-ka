@@ -5,14 +5,14 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:boucle/domaine/calculs.dart';
-import 'package:boucle/domaine/exemple.dart';
-import 'package:boucle/domaine/modeles.dart';
-import 'package:boucle/domaine/regles.dart';
-import 'package:boucle/donnees/coffre.dart';
-import 'package:boucle/donnees/depot.dart';
-import 'package:boucle/donnees/depot_sqlite.dart';
-import 'package:boucle/donnees/schema.dart';
+import 'package:arzeka/domaine/calculs.dart';
+import 'package:arzeka/domaine/exemple.dart';
+import 'package:arzeka/domaine/modeles.dart';
+import 'package:arzeka/domaine/regles.dart';
+import 'package:arzeka/donnees/coffre.dart';
+import 'package:arzeka/donnees/depot.dart';
+import 'package:arzeka/donnees/depot_sqlite.dart';
+import 'package:arzeka/donnees/schema.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqlite3/sqlite3.dart';
 
@@ -181,7 +181,7 @@ void main() {
     db.close();
   });
 
-  test('une base de Boucle 1.1 s’ouvre sans rien perdre, et gagne le carnet', () async {
+  test('une base d’Arzèka 1.1 s’ouvre sans rien perdre, et gagne le carnet', () async {
     final avant = awa.copyWith(notes: const []);
     await (await ouvrir()).enregistrer(const Donnees(), avant);
     ouverts.removeLast().fermer();
@@ -214,7 +214,7 @@ void main() {
     expect((await depot.charger()).notes.single.texte, 'Premier mot');
   });
 
-  group('données de Boucle 1.0', () {
+  group('données d’Arzèka 1.0', () {
     final v1 = {
       'version': 1,
       'reglages': {'salaire': 185000, 'jour': 28, 'prenom': 'Issa', 'theme': 'sombre'},

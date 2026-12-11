@@ -7,8 +7,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../composants/formulaire.dart';
 import '../domaine/modeles.dart';
+import '../domaine/nom.dart';
 import '../donnees/fichiers.dart';
-import '../etat/boucle_etat.dart';
+import '../etat/etat_app.dart';
 import '../theme/theme.dart';
 
 class RangeePieces extends StatelessWidget {
@@ -29,8 +30,8 @@ class RangeePieces extends StatelessWidget {
             deleteButtonTooltipMessage: 'Retirer ${x.nom}',
             onPressed: () => _ouvrir(context, x),
             onDeleted: () async {
-              final etat = PorteeBoucle.lire(context);
-              if (await confirmer(context, titre: 'Retirer ce fichier\u00A0?', texte: '${x.nom} sera effacé de Boucle.', oui: 'Retirer', danger: true) && context.mounted) {
+              final etat = PorteeEtat.lire(context);
+              if (await confirmer(context, titre: 'Retirer ce fichier\u00A0?', texte: '${x.nom} sera effacé $deApp.', oui: 'Retirer', danger: true) && context.mounted) {
                 await agir(context, () => etat.retirerPiece(x.id));
               }
             },
@@ -41,12 +42,12 @@ class RangeePieces extends StatelessWidget {
 
   Future<void> _ouvrir(BuildContext context, Piece x) async {
     final fichiers = Services.de(context).fichiers;
-    final octets = await PorteeBoucle.lire(context).contenu(x.id);
+    final octets = await PorteeEtat.lire(context).contenu(x.id);
     if (octets == null || !context.mounted) return;
     if (x.estImage) {
       await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => _Image(x, octets)));
     } else if (await confirmer(context,
-        titre: 'Ouvrir ${x.nom}\u00A0?', texte: 'Boucle en garde une copie chiffrée. Pour le lire, enregistre-le dans tes fichiers\u00A0: cette copie-là ne sera pas protégée.', oui: 'Enregistrer')) {
+        titre: 'Ouvrir ${x.nom}\u00A0?', texte: '$nomApp en garde une copie chiffrée. Pour le lire, enregistre-le dans tes fichiers\u00A0: cette copie-là ne sera pas protégée.', oui: 'Enregistrer')) {
       await fichiers.enregistrer(x.nom, octets);
     }
   }
