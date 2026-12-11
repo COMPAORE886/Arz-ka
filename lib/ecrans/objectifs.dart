@@ -15,8 +15,13 @@ import '../domaine/format.dart';
 import '../domaine/modeles.dart';
 import '../etat/boucle_etat.dart';
 import '../theme/theme.dart';
+import 'liens.dart';
 
 void ouvrirObjectifs(BuildContext context) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const EcranObjectifs()));
+
+/// Un objectif à créer, avec ce que Boucle sait déjà, ou [existant] à modifier.
+Future<void> ouvrirObjectif(BuildContext context, {Objectif? existant, String? nom, int? cible, String? icone, DateTime? pour}) =>
+    ouvrirFeuille<void>(context, (_) => _FormulaireObjectif(existant: existant, nom: nom, cible: cible, icone: icone, pour: pour));
 
 class EcranObjectifs extends StatelessWidget {
   const EcranObjectifs({super.key});
@@ -42,7 +47,7 @@ class EcranObjectifs extends StatelessWidget {
           const SizedBox(height: 16),
           for (final o in ouverts) Padding(padding: const EdgeInsets.only(bottom: 12), child: _CarteObjectif(o)),
           OutlinedButton.icon(
-            onPressed: () => ouvrirFeuille<void>(context, (_) => const _FormulaireObjectif()),
+            onPressed: () => ouvrirObjectif(context),
             icon: const Icon(Icons.add_rounded),
             label: const Text('Nouvel objectif'),
           ),
@@ -81,7 +86,7 @@ class _CarteObjectif extends StatelessWidget {
       if (!s.atteint && effort == null && rythme == null) 'Il manque ${context.f(s.reste)}.',
     ];
     return Carte(
-      surAppui: () => ouvrirFeuille<void>(context, (_) => _FormulaireObjectif(existant: objectif)),
+      surAppui: () => ouvrirObjectif(context, existant: objectif),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -140,8 +145,12 @@ class _CarteObjectif extends StatelessWidget {
 }
 
 class _FormulaireObjectif extends StatefulWidget {
-  const _FormulaireObjectif({this.existant});
+  const _FormulaireObjectif({this.existant, this.nom, this.cible, this.icone, this.pour});
   final Objectif? existant;
+  final String? nom;
+  final int? cible;
+  final String? icone;
+  final DateTime? pour;
 
   @override
   State<_FormulaireObjectif> createState() => _FormulaireObjectifState();
@@ -149,10 +158,10 @@ class _FormulaireObjectif extends StatefulWidget {
 
 class _FormulaireObjectifState extends State<_FormulaireObjectif> {
   late final Objectif? _o = widget.existant;
-  late final _nom = TextEditingController(text: _o?.nom ?? '');
-  late int _cible = _o?.cible ?? 0;
-  late String _icone = _o?.icone ?? 'cauri';
-  late DateTime? _pour = _o?.pour;
+  late final _nom = TextEditingController(text: _o?.nom ?? widget.nom ?? '');
+  late int _cible = _o?.cible ?? widget.cible ?? 0;
+  late String _icone = _o?.icone ?? widget.icone ?? 'cauri';
+  late DateTime? _pour = _o == null ? widget.pour : _o.pour;
 
   @override
   void dispose() {
@@ -220,6 +229,7 @@ class _FormulaireObjectifState extends State<_FormulaireObjectif> {
         ),
         const EtiquetteChamp('Icône'),
         ChoixIcone(choisie: _icone, surChoix: (i) => setState(() => _icone = i)),
+        if (_o != null) BlocLiens(Lien(CibleLien.objectif, _o.id), marge: 0),
       ],
     );
   }

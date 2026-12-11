@@ -11,6 +11,7 @@ import '../domaine/modeles.dart';
 import '../donnees/fichiers.dart';
 import '../etat/boucle_etat.dart';
 import '../theme/theme.dart';
+import 'calendrier.dart';
 import 'comptes.dart';
 import 'paie.dart';
 import 'import.dart';
@@ -18,7 +19,7 @@ import 'rapports.dart';
 import 'sauvegarde.dart';
 import 'securite.dart';
 
-const versionDeBoucle = '1.1.0';
+const versionDeBoucle = '1.2.0';
 
 class EcranReglages extends StatelessWidget {
   const EcranReglages({super.key});
@@ -52,6 +53,7 @@ class EcranReglages extends StatelessWidget {
             final j = await choisirJourDePaie(context, r.jourDePaie);
             if (j != null) await changer(r.copyWith(jourDePaie: j));
           }),
+          _Ligne(Icons.work_history_rounded, 'Jours travaillés', semaineEnMots(r.joursDeTravail), () => choisirJoursDeTravail(context)),
           _Ligne(Icons.savings_rounded, 'Déclarer une paie', 'Le salaire est tombé', () => ouvrirPaie(context)),
           _Ligne(Icons.account_balance_wallet_rounded, 'Mes comptes', etat.comptesActifs.map((c) => c.nom).join(', '), () => pousser(const EcranComptes())),
           const TitreSection('Affichage'),

@@ -12,8 +12,10 @@ import '../composants/icones.dart';
 import '../domaine/calculs.dart';
 import '../domaine/format.dart';
 import '../domaine/modeles.dart';
+import '../domaine/recherche.dart';
 import '../etat/boucle_etat.dart';
 import '../theme/theme.dart';
+import 'liens.dart';
 import 'operations.dart';
 import 'saisie.dart';
 
@@ -119,9 +121,9 @@ class EcranCalebasses extends StatelessWidget {
 
   Future<void> _repartir(BuildContext context, int disponible) async {
     final etat = PorteeBoucle.lire(context);
-    final vers = await choisirCalebasse(context, titre: 'Dans quelle calebasse ?');
+    final vers = await choisirCalebasse(context, titre: 'Dans quelle calebasse\u00A0?');
     if (vers == null || !context.mounted) return;
-    final montant = await demanderMontant(context, titre: 'Combien mettre dans ${vers.nom} ?', initial: disponible, maximum: disponible);
+    final montant = await demanderMontant(context, titre: 'Combien mettre dans ${vers.nom}\u00A0?', initial: disponible, maximum: disponible);
     if (montant == null) return;
     if (context.mounted) await agir(context, () => etat.deplacer(vers: vers.id, montant: montant));
   }
@@ -138,7 +140,7 @@ class _CarteCalebasse extends StatelessWidget {
     final c = etat.calebasse;
     return Semantics(
       button: true,
-      label: '${c.nom} : reste ${context.dit(etat.reste)} sur ${context.dit(etat.prevu)}',
+      label: '${c.nom}\u00A0: reste ${context.dit(etat.reste)} sur ${context.dit(etat.prevu)}',
       child: Carte(
         padding: const EdgeInsets.fromLTRB(14, 14, 14, 12),
         surAppui: () => ouvrirDetailCalebasse(context, c.id),
@@ -254,6 +256,11 @@ class _DetailCalebasse extends StatelessWidget {
           ),
           TitreSection(operations.isEmpty ? 'Aucune dépense ce mois-ci' : 'Ce mois-ci'),
           for (final o in operations) LigneOperation(operation: o, avecDate: true, surAppui: () => ouvrirDetail(context, o.id)),
+          Padding(
+            padding: const EdgeInsets.only(left: 12),
+            child: TextButton(onPressed: () => ouvrirOperations(context, Filtre(calebasseId: id), titre: e.calebasse.nom), child: const Text('Toute son histoire')),
+          ),
+          BlocLiens(Lien(CibleLien.calebasse, id)),
         ],
       ),
     );
@@ -266,7 +273,7 @@ class _DetailCalebasse extends StatelessWidget {
     if (source.reste <= 0) return dire(context, 'Cette calebasse est vide\u00A0: il n’y a rien à déplacer.');
     final montant = await demanderMontant(
       context,
-      titre: 'Combien déplacer vers ${vers.nom} ?',
+      titre: 'Combien déplacer vers ${vers.nom}\u00A0?',
       maximum: source.reste,
       bouton: 'Déplacer',
     );

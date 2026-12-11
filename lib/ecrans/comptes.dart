@@ -14,8 +14,11 @@ import '../domaine/modeles.dart';
 import '../domaine/recherche.dart';
 import '../etat/boucle_etat.dart';
 import '../theme/theme.dart';
+import 'liens.dart';
 import 'operations.dart';
 import 'saisie.dart';
+
+Future<void> ouvrirDetailCompte(BuildContext context, String id) => ouvrirFeuille<void>(context, (_) => _DetailCompte(id));
 
 class EcranComptes extends StatelessWidget {
   const EcranComptes({super.key});
@@ -108,7 +111,7 @@ class _CarteCompte extends StatelessWidget {
     final montant = Text(context.f(solde), semanticsLabel: context.dit(solde), style: fraunces(20, couleur: solde < 0 ? p.piment : p.texte));
     return Carte(
       padding: const EdgeInsets.fromLTRB(14, 14, 16, 14),
-      surAppui: () => ouvrirFeuille<void>(context, (_) => _DetailCompte(compte.id)),
+      surAppui: () => ouvrirDetailCompte(context, compte.id),
       child: Row(
         children: [
           PastilleIcone(compte.type.icone),
@@ -180,9 +183,10 @@ class _DetailCompte extends StatelessWidget {
         TitreSection(
           dernieres.isEmpty ? 'Rien encore sur ce compte' : 'Derniers mouvements',
           action: dernieres.isEmpty ? null : 'Tout voir',
-          surAction: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => Scaffold(appBar: AppBar(title: Text(c.nom)), body: EcranOperations(filtre: Filtre(compteId: id))))),
+          surAction: () => ouvrirOperations(context, Filtre(compteId: id), titre: c.nom),
         ),
-        for (final o in dernieres) LigneOperation(operation: o, avecDate: true),
+        for (final o in dernieres) LigneOperation(operation: o, avecDate: true, surAppui: () => ouvrirDetail(context, o.id)),
+        BlocLiens(Lien(CibleLien.compte, id)),
       ],
     );
   }

@@ -1,8 +1,4 @@
-import 'dart:convert';
-
-import 'package:boucle/app.dart';
 import 'package:boucle/composants/argent.dart';
-import 'package:boucle/composants/clavier.dart';
 import 'package:boucle/composants/pave_code.dart';
 import 'package:boucle/domaine/depart.dart';
 import 'package:boucle/domaine/exemple.dart';
@@ -10,22 +6,23 @@ import 'package:boucle/domaine/format.dart';
 import 'package:boucle/domaine/modeles.dart';
 import 'package:boucle/donnees/coffre.dart';
 import 'package:boucle/donnees/depot.dart';
-import 'package:boucle/donnees/fichiers.dart';
 import 'package:boucle/ecrans/a_venir.dart';
-import 'package:boucle/ecrans/analyses.dart';
 import 'package:boucle/ecrans/calebasses.dart';
+import 'package:boucle/ecrans/carnet.dart';
 import 'package:boucle/ecrans/comptes.dart';
+import 'package:boucle/ecrans/conseiller.dart';
+import 'package:boucle/ecrans/coquille.dart';
 import 'package:boucle/ecrans/dettes.dart';
 import 'package:boucle/ecrans/et_si.dart';
 import 'package:boucle/ecrans/fiches.dart';
 import 'package:boucle/ecrans/import.dart';
 import 'package:boucle/ecrans/objectifs.dart';
-import 'package:boucle/ecrans/operations.dart';
 import 'package:boucle/ecrans/paie.dart';
 import 'package:boucle/ecrans/rapports.dart';
 import 'package:boucle/ecrans/reglages.dart';
 import 'package:boucle/ecrans/sauvegarde.dart';
 import 'package:boucle/ecrans/securite.dart';
+import 'package:boucle/ecrans/suivi.dart';
 import 'package:boucle/ecrans/tontines.dart';
 import 'package:boucle/etat/boucle_etat.dart';
 import 'package:boucle/securite/empreinte.dart';
@@ -36,83 +33,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:material_ui/material_ui.dart';
 
-final _le = DateTime(2026, 12, 10, 9, 30);
-
-class SansBiometrie implements Biometrie {
-  @override
-  Future<bool> disponible() async => false;
-  @override
-  Future<bool> demander(String raison) async => false;
-}
-
-class AucunFichier implements Fichiers {
-  @override
-  Future<FichierJoint?> choisir({List<String>? extensions}) async => null;
-  @override
-  Future<bool> enregistrer(String nom, Uint8List octets) async => false;
-}
-
-/// Un relevé de banque : deux lignes nouvelles, une déjà notée par Awa, une trop ancienne, une incomprise.
-class UnReleve extends AucunFichier {
-  @override
-  Future<FichierJoint?> choisir({List<String>? extensions}) async => FichierJoint('releve-decembre.csv', 'text/csv',
-      utf8.encode('Date;Libellé;Débit;Crédit\n09/12/2026;Pharmacie du Progrès, avenue Kwamé N’Krumah;6 500;\n08/12/2026;Virement reçu;;20 000\n29/11/2026;Loyer;40 000;\n01/01/2020;Ancien;500;\nhier;Café;300;\n'));
-}
+import 'outils_app.dart';
 
 class DepotEnPanne extends DepotMemoire {
   DepotEnPanne(super.donnees);
   @override
   Future<void> enregistrer(Donnees avant, Donnees apres, {Map<String, Uint8List> contenus = const {}}) => Future.error(StateError('mémoire pleine'));
-}
-
-const onglets = ['Opérations', 'Plan', 'Analyses', 'Mon mois'];
-
-/// Un téléphone récent (390 × 844 points), animations coupées pour que les tests se posent.
-Future<BoucleEtat> lancer(WidgetTester tester, {Donnees? donnees, Future<Depot> Function()? ouvrir, Verrou? verrou, Size ecran = const Size(390, 844), double texte = 1, Fichiers? fichiers}) async {
-  tester.view.physicalSize = ecran * 3;
-  tester.view.devicePixelRatio = 3;
-  tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(disableAnimations: true);
-  tester.platformDispatcher.textScaleFactorTestValue = texte;
-  addTearDown(tester.view.reset);
-  addTearDown(tester.platformDispatcher.clearAllTestValues);
-
-  final etat = BoucleEtat(ouvrir ?? () async => DepotMemoire(donnees ?? const Donnees()), horloge: () => _le);
-  await etat.demarrer();
-  await tester.pumpWidget(BoucleApp(
-    etat: etat,
-    verrou: verrou ?? Verrou(CoffreMemoire(), biometrie: SansBiometrie()),
-    fichiers: fichiers ?? AucunFichier(),
-  ));
-  await tester.pumpAndSettle();
-  return etat;
-}
-
-Future<BoucleEtat> lancerAvecAwa(WidgetTester tester, {Size ecran = const Size(390, 844), double texte = 1, ChoixTheme theme = ChoixTheme.systeme}) {
-  final d = exempleAwa(_le);
-  return lancer(tester, donnees: d.copyWith(reglages: d.reglages!.copyWith(theme: theme)), ecran: ecran, texte: texte, fichiers: UnReleve());
-}
-
-Future<void> taper(WidgetTester tester, String chiffres) async {
-  for (final t in chiffres.split(' ')) {
-    await tester.tap(find.descendant(of: find.byType(ClavierMontant), matching: find.text(t)));
-    await tester.pump();
-  }
-}
-
-Future<void> onglet(WidgetTester tester, String nom) async {
-  await tester.tap(find.bySemanticsLabel(nom).last);
-  await tester.pumpAndSettle();
-}
-
-/// Descend jusqu'en bas de la page : tout ce qu'elle contient se construit et se mesure.
-Future<void> toutParcourir(WidgetTester tester) async {
-  for (var i = 0; i < 12; i++) {
-    final defilables = find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down).hitTestable();
-    if (defilables.evaluate().isEmpty) return;
-    await tester.drag(defilables.first, const Offset(0, -500), warnIfMissed: false);
-    await tester.pump(const Duration(milliseconds: 50));
-  }
-  await tester.pumpAndSettle();
 }
 
 void main() {
@@ -207,8 +133,8 @@ void main() {
       'et si': () => const EcranEtSi(),
       'paie': () => const EcranPaie(),
       'comptes': () => const EcranComptes(),
-      'opérations': () => const EcranOperations(),
-      'analyses': () => const EcranAnalyses(),
+      'conseiller': () => const EcranConseiller(),
+      'carnet': () => const EcranCarnet(),
       'rapports': () => const EcranRapports(),
       'sauvegarde': () => const EcranSauvegarde(),
       'réglages': () => const EcranReglages(),
@@ -230,6 +156,13 @@ void main() {
           ou = o;
           await onglet(tester, o);
           await toutParcourir(tester);
+          if (o != 'Dépenses') continue;
+          for (final vue in VueSuivi.values.reversed) {
+            ou = vue.libelle;
+            CoquilleState.enVue!.vueSuivi.value = vue;
+            await tester.pumpAndSettle();
+            await toutParcourir(tester);
+          }
         }
         final nav = tester.state<NavigatorState>(find.byType(Navigator).first);
         for (final MapEntry(key: cle, value: ecran) in ecrans.entries) {
@@ -337,10 +270,10 @@ void main() {
 
   testWidgets('le code ferme l’application, et « Tout effacer » le redemande', (tester) async {
     final coffre = CoffreMemoire();
-    final verrou = Verrou(coffre, biometrie: SansBiometrie(), horloge: () => _le, cout: const Cout(memoire: 64, iterations: 1));
+    final verrou = Verrou(coffre, biometrie: SansBiometrie(), horloge: () => maintenantDesTests, cout: const Cout(memoire: 64, iterations: 1));
     await tester.runAsync(() => verrou.definir('2580'));
     verrou.fermer();
-    await lancer(tester, donnees: exempleAwa(_le), verrou: verrou);
+    await lancer(tester, donnees: exempleAwa(maintenantDesTests), verrou: verrou);
     Future<void> composer(String code) async {
       for (final c in code.split('')) {
         await tester.tap(find.descendant(of: find.byType(PaveCode), matching: find.text(c)));
@@ -371,6 +304,8 @@ void main() {
     await tester.tap(find.byTooltip('Réglages'));
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(find.text('Tout effacer'), 300, scrollable: find.byType(Scrollable).hitTestable().first);
+    await tester.ensureVisible(find.text('Tout effacer'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Tout effacer'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Tout effacer').last);
@@ -383,7 +318,7 @@ void main() {
 
   testWidgets('choisir un code : trop facile refusé, puis deux fois le même', (tester) async {
     final verrou = Verrou(CoffreMemoire(), biometrie: SansBiometrie(), cout: const Cout(memoire: 64, iterations: 1));
-    await lancer(tester, donnees: exempleAwa(_le), verrou: verrou);
+    await lancer(tester, donnees: exempleAwa(maintenantDesTests), verrou: verrou);
     tester.state<NavigatorState>(find.byType(Navigator).first).push(MaterialPageRoute<void>(builder: (_) => EcranSecurite(verrou: verrou)));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Demander un code'));
@@ -410,7 +345,7 @@ void main() {
   });
 
   testWidgets('une écriture impossible se dit, et l’écran revient à la vérité', (tester) async {
-    final etat = await lancer(tester, ouvrir: () async => DepotEnPanne(exempleAwa(_le)));
+    final etat = await lancer(tester, ouvrir: () async => DepotEnPanne(exempleAwa(maintenantDesTests)));
     final avant = etat.bilan!.disponibleAujourdhui;
     await expectLater(etat.noterDepense(montant: 700, calebasseId: 'marche'), throwsA(isA<EcritureImpossible>()));
     await tester.pumpAndSettle();

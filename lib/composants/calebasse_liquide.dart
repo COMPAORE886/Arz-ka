@@ -1,5 +1,5 @@
-/// La calebasse qui se remplit : un bol pyrogravé dont le contenu ondule et suit le montant.
-/// Les motifs brûlés ne bougent jamais ; seule la surface du liquide vit. Rien ne bouge si
+/// La calebasse qui se remplit : une coque douce, sans contour, où le miel se devine à travers la paroi.
+/// Le rang de points ne bouge jamais ; seule la surface du liquide respire. Rien ne bouge si
 /// le téléphone demande de réduire les animations.
 library;
 
@@ -15,7 +15,7 @@ class CalebasseLiquide extends StatefulWidget {
   /// De 0 (vide) à 1 (pleine).
   final double niveau;
 
-  /// La calebasse est vide ou presque : son bord passe au rouge piment.
+  /// La calebasse est vide ou presque : la coque et le fond rougissent doucement.
   final bool alerte;
   final double taille;
 
@@ -24,7 +24,7 @@ class CalebasseLiquide extends StatefulWidget {
 }
 
 class _CalebasseLiquideState extends State<CalebasseLiquide> with SingleTickerProviderStateMixin {
-  late final AnimationController _vague = AnimationController(vsync: this, duration: const Duration(milliseconds: 3600));
+  late final AnimationController _vague = AnimationController(vsync: this, duration: const Duration(milliseconds: 5200));
 
   @override
   void didChangeDependencies() {
@@ -50,7 +50,7 @@ class _CalebasseLiquideState extends State<CalebasseLiquide> with SingleTickerPr
       child: TweenAnimationBuilder<double>(
         tween: Tween(end: widget.niveau.clamp(0.0, 1.0)),
         duration: calme ? Duration.zero : const Duration(milliseconds: 1100),
-        curve: Curves.easeOutBack,
+        curve: Curves.easeOutCubic,
         builder: (context, niveau, _) => AnimatedBuilder(
           animation: _vague,
           builder: (context, _) => CustomPaint(
@@ -71,104 +71,140 @@ class PeintreCalebasse extends CustomPainter {
   final Palette palette;
   final bool alerte;
 
+  /// Demi-largeur de la calebasse, de l'ouverture (0) au fond (1), pour un ventre de 1.
+  static double _galbe(double t) {
+    const ventre = 0.36;
+    if (t <= ventre) return math.sqrt(1 - math.pow((ventre - t) / 0.72, 2));
+    return math.pow(1 - math.pow((t - ventre) / (1 - ventre), 2.35), 1 / 2.35).toDouble();
+  }
+
+  static Path _panse(double cx, double haut, double bas, double demi) {
+    const pas = 26;
+    final chemin = Path()..moveTo(cx - demi * _galbe(0), haut);
+    for (var i = 1; i <= pas; i++) {
+      // Plus de points vers le fond, là où la courbe tourne vite.
+      final t = math.sin(i / pas * math.pi / 2);
+      chemin.lineTo(cx - demi * _galbe(t), haut + (bas - haut) * t);
+    }
+    for (var i = pas - 1; i >= 0; i--) {
+      final t = math.sin(i / pas * math.pi / 2);
+      chemin.lineTo(cx + demi * _galbe(t), haut + (bas - haut) * t);
+    }
+    return chemin..close();
+  }
+
   @override
   void paint(Canvas canvas, Size size) {
-    final w = size.width, h = size.height;
-    final x0 = w * 0.04, x1 = w * 0.96;
-    final bord = h * 0.2;
-    final profondeur = h - bord - 1.5;
-    final ovale = Rect.fromLTRB(x0, bord - profondeur, x1, bord + profondeur);
-    final bol = Path()
-      ..moveTo(x1, bord)
-      ..arcTo(ovale, 0, math.pi, false)
-      ..close();
+    final w = size.width, h = size.height, cx = w / 2;
+    final haut = h * 0.2, bas = h * 0.95, demi = w * 0.46;
+    final paroi = w * 0.035;
+    final sombre = palette.sombre;
+    Color ton(Color vers, double t) => Color.lerp(palette.surface, vers, t)!;
 
-    // Le bol, vu en coupe : l'intérieur sombre et chaud.
-    canvas.drawPath(bol, Paint()..color = palette.surfaceRelevee);
+    // Une ombre posée au sol, sans flou : un simple dégradé qui s'éteint.
+    final sol = Rect.fromCenter(center: Offset(cx, bas), width: w * 0.72, height: h * 0.1);
+    canvas.drawOval(
+      sol,
+      Paint()..shader = RadialGradient(colors: [Colors.black.withValues(alpha: sombre ? 0.34 : 0.13), Colors.transparent]).createShader(sol),
+    );
 
-    // Le contenu : du miel dont la surface ondule.
-    final hautLiquide = bord + (1 - niveau) * profondeur;
+    // La coque, d'une seule matière douce, éclairée par la gauche. Aucun trait de contour.
+    final panse = _panse(cx, haut, bas, demi);
+    final cadre = panse.getBounds();
+    final argile = alerte ? Color.lerp(palette.miel, palette.piment, 0.45)! : palette.miel;
+    canvas.drawPath(
+      panse,
+      Paint()
+        ..shader = RadialGradient(
+          center: const Alignment(-0.45, -0.5),
+          radius: 1.15,
+          colors: [ton(argile, sombre ? 0.34 : 0.24), ton(argile, sombre ? 0.2 : 0.46), ton(Color.lerp(argile, palette.pyrogravure, sombre ? 0 : 0.4)!, sombre ? 0.13 : 0.56)],
+          stops: const [0, 0.62, 1],
+        ).createShader(cadre),
+    );
+
+    // L'ouverture, vue d'un peu au-dessus.
+    final ouverture = Rect.fromCenter(center: Offset(cx, haut), width: demi * 2 * _galbe(0), height: h * 0.2);
+    canvas.drawOval(ouverture, Paint()..color = ton(argile, sombre ? 0.42 : 0.2));
+    final dedans = ouverture.deflate(paroi * 0.62);
+    canvas.drawOval(
+      dedans,
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [ton(palette.pyrogravure, sombre ? 0.02 : 0.4), ton(argile, sombre ? 0.1 : 0.34)],
+        ).createShader(dedans),
+    );
+
+    // Le contenu se voit à travers la coque, comme la lumière dans une calebasse fine.
     if (niveau > 0.002) {
+      final hautDedans = haut + h * 0.03, basDedans = bas - paroi * 1.5;
+      final t = 1 - niveau.clamp(0.0, 1.04);
+      final y = hautDedans + (basDedans - hautDedans) * t;
+      final demiDedans = (demi - paroi * 1.5) * _galbe(t.clamp(0.0, 0.999));
+      final aplat = math.max(h * 0.012, h * 0.085 * demiDedans / demi);
+      final clair = alerte ? Color.lerp(palette.piment, palette.miel, 0.35)! : palette.miel;
+      final profond = alerte ? palette.piment : palette.mielProfond;
       canvas.save();
-      canvas.clipPath(bol);
-      final amplitude = math.min(3.2, h * 0.04) * (niveau < 0.98 ? 1 : 0.4);
-      final liquide = Path()..moveTo(0, h);
-      for (var x = 0.0; x <= w; x += 2) {
-        liquide.lineTo(x, hautLiquide + math.sin(phase + x / w * 2 * math.pi * 1.3) * amplitude);
+      canvas.clipPath(_panse(cx, hautDedans - h * 0.06, basDedans, demi - paroi * 1.5));
+      final souffle = math.min(2.2, h * 0.026);
+      final corps = Path()..moveTo(0, h);
+      for (var i = 0; i <= 24; i++) {
+        final u = i / 24;
+        corps.lineTo(w * u, y + math.sin(phase + u * 2 * math.pi) * souffle);
       }
-      liquide
+      corps
         ..lineTo(w, h)
         ..close();
       canvas.drawPath(
-        liquide,
+        corps,
         Paint()
           ..shader = LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [palette.miel, palette.mielProfond],
-          ).createShader(Rect.fromLTRB(0, hautLiquide, w, h)),
+            colors: [Color.lerp(clair, Colors.white, sombre ? 0 : 0.1)!, profond],
+          ).createShader(Rect.fromLTRB(0, y, w, math.max(y + 1, bas))),
       );
-      // Un reflet sur la crête.
-      final reflet = Path();
-      for (var x = w * 0.18; x <= w * 0.5; x += 2) {
-        final y = hautLiquide + 2.5 + math.sin(phase + x / w * 2 * math.pi * 1.3) * amplitude;
-        x == w * 0.18 ? reflet.moveTo(x, y) : reflet.lineTo(x, y);
-      }
-      canvas.drawPath(
-        reflet,
-        Paint()
-          ..color = Colors.white.withValues(alpha: palette.sombre ? 0.25 : 0.45)
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 1.6
-          ..strokeCap = StrokeCap.round,
-      );
+      // La surface : un ovale plus clair qui se penche à peine.
+      canvas.translate(cx, y);
+      canvas.rotate(math.sin(phase) * 0.018);
+      final nappe = Rect.fromCenter(center: Offset.zero, width: demiDedans * 2, height: aplat * 2);
+      canvas.drawOval(nappe, Paint()..color = Color.lerp(clair, Colors.white, sombre ? 0.2 : 0.42)!);
       canvas.restore();
     }
 
-    // Les motifs pyrogravés, immobiles : un zigzag sous le bord, une rangée de points, des losanges.
-    canvas.save();
-    canvas.clipPath(bol);
-    final trait = Paint()
-      ..color = palette.pyrogravure.withValues(alpha: 0.55)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = math.max(1, w * 0.012)
-      ..strokeJoin = StrokeJoin.round;
-    final y1 = bord + profondeur * 0.16;
-    final pas = w / 14;
-    final zigzag = Path()..moveTo(0, y1);
-    for (var i = 0; i <= 14; i++) {
-      zigzag.lineTo(i * pas + pas / 2, i.isEven ? y1 + pas * 0.55 : y1);
+    // Un seul rang de points brûlés, à peine là, qui suit le galbe.
+    final point = Paint()..color = palette.pyrogravure.withValues(alpha: sombre ? 0.26 : 0.24);
+    const rang = 0.47;
+    for (var i = -4; i <= 4; i++) {
+      final angle = i / 4.6 * math.pi / 2;
+      final x = cx + demi * 0.95 * math.sin(angle);
+      canvas.drawCircle(Offset(x, haut + (bas - haut) * rang + h * 0.06 * math.cos(angle)), math.max(0.8, w * 0.012) * (0.55 + 0.45 * math.cos(angle)), point);
     }
-    canvas.drawPath(zigzag, trait);
-    canvas.drawLine(Offset(0, y1 - pas * 0.35), Offset(w, y1 - pas * 0.35), trait);
-    final point = Paint()..color = palette.pyrogravure.withValues(alpha: 0.5);
-    final y2 = bord + profondeur * 0.5;
-    for (var i = 1; i < 10; i++) {
-      canvas.drawCircle(Offset(w * i / 10, y2), math.max(1, w * 0.012), point);
-    }
-    final y3 = bord + profondeur * 0.72;
-    for (var i = 1; i < 6; i++) {
-      final c = Offset(w * i / 6, y3);
-      final r = w * 0.035;
-      canvas.drawPath(
-        Path()
-          ..moveTo(c.dx, c.dy - r)
-          ..lineTo(c.dx + r, c.dy)
-          ..lineTo(c.dx, c.dy + r)
-          ..lineTo(c.dx - r, c.dy)
-          ..close(),
-        trait,
-      );
-    }
-    canvas.restore();
 
-    // Le contour et l'ouverture de la calebasse.
-    final contour = Paint()
-      ..color = alerte ? palette.piment : palette.pyrogravure.withValues(alpha: 0.85)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = math.max(1.6, w * 0.022);
-    canvas.drawPath(bol, contour);
-    canvas.drawOval(Rect.fromCenter(center: Offset(w / 2, bord), width: x1 - x0, height: h * 0.1), contour);
+    // La lumière glisse sur le flanc gauche, et le bord de devant s'éclaire.
+    final reflet = Rect.fromCenter(center: Offset(cx - demi * 0.56, haut + (bas - haut) * 0.4), width: w * 0.13, height: h * 0.4);
+    canvas.save();
+    canvas.translate(reflet.center.dx, reflet.center.dy);
+    canvas.rotate(0.22);
+    canvas.translate(-reflet.center.dx, -reflet.center.dy);
+    canvas.drawOval(
+      reflet,
+      Paint()..shader = RadialGradient(colors: [Colors.white.withValues(alpha: sombre ? 0.16 : 0.5), Colors.white.withValues(alpha: 0)]).createShader(reflet),
+    );
+    canvas.restore();
+    canvas.drawArc(
+      ouverture.deflate(paroi * 0.3),
+      0.12 * math.pi,
+      0.76 * math.pi,
+      false,
+      Paint()
+        ..color = Color.lerp(argile, Colors.white, sombre ? 0.35 : 0.7)!.withValues(alpha: sombre ? 0.6 : 0.9)
+        ..style = PaintingStyle.stroke
+        ..strokeCap = StrokeCap.round
+        ..strokeWidth = paroi * 0.62,
+    );
   }
 
   @override

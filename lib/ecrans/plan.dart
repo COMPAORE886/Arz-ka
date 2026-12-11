@@ -8,8 +8,10 @@ import '../composants/calebasse_liquide.dart';
 import '../composants/cercle_tontine.dart';
 import '../composants/dossier.dart';
 import '../composants/elements.dart';
+import '../composants/graphiques.dart' show FleurSante;
 import '../composants/jauge.dart';
 import '../domaine/calculs.dart';
+import '../domaine/conseiller.dart';
 import '../domaine/engagements.dart';
 import '../domaine/format.dart';
 import '../domaine/paie.dart';
@@ -17,6 +19,7 @@ import '../etat/boucle_etat.dart';
 import '../theme/theme.dart';
 import 'a_venir.dart';
 import 'calebasses.dart';
+import 'conseiller.dart';
 import 'dettes.dart';
 import 'et_si.dart';
 import 'fiches.dart';
@@ -36,6 +39,8 @@ class EcranPlan extends StatelessWidget {
     final prochain = attendus(d, etat.maintenant, plusJours(bilan.aujourdhui, 60)).firstOrNull;
     final objectifs = [for (final o in d.objectifs) if (!o.clos) SuiviObjectif(o, etat.livre)];
     final patrimoine = Patrimoine(d);
+    final sante = Sante.de(d, etat.maintenant, f: context.f);
+    final conseil = conseils(d, etat.maintenant, f: context.f).firstOrNull;
     final tontine = [for (final t in d.tontines) if (!t.close) SuiviTontine(t, etat.livre)].firstOrNull;
     return CustomScrollView(
       slivers: [
@@ -51,6 +56,17 @@ class EcranPlan extends StatelessWidget {
         SliverPadding(
           padding: const EdgeInsets.symmetric(horizontal: 20),
           sliver: SliverList.list(children: [
+            _Porte(
+              titre: 'Ton conseiller',
+              texte: conseil?.titre ?? 'Rien ne presse. Pose-lui une question\u00A0: il répond avec tes chiffres.',
+              surAppui: () => ouvrirConseiller(context),
+              dessin: FleurSante(
+                [for (final a in sante.appuis) a.points],
+                taille: 60,
+                centre: ExcludeSemantics(child: Text(sante.total == null ? '…' : '${sante.total}', textScaler: TextScaler.noScaling, style: fraunces(16, graisse: 660, couleur: p.texte))),
+              ),
+            ),
+            const SizedBox(height: 12),
             _Calebasses(bilan),
             const SizedBox(height: 12),
             const _Fiches(),

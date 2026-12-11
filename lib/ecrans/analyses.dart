@@ -23,7 +23,9 @@ import 'operations.dart';
 import 'rapports.dart';
 
 class EcranAnalyses extends StatefulWidget {
-  const EcranAnalyses({super.key});
+  const EcranAnalyses({super.key, this.selecteur});
+
+  final Widget? selecteur;
 
   @override
   State<EcranAnalyses> createState() => _EcranAnalysesState();
@@ -116,14 +118,15 @@ class _EcranAnalysesState extends State<EcranAnalyses> {
           bottom: false,
           sliver: SliverToBoxAdapter(
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(20, 18, 8, 12),
+              padding: const EdgeInsets.fromLTRB(20, 14, 8, 0),
               child: Row(children: [
-                Expanded(child: Semantics(header: true, child: Text('Analyses', style: manrope(28, graisse: 800, couleur: p.texte, espacement: -0.6)))),
+                Expanded(child: Semantics(header: true, child: Text('Bilan', style: manrope(28, graisse: 800, couleur: p.texte, espacement: -0.6)))),
                 IconButton(tooltip: 'Rapports et exports', icon: Icon(Icons.ios_share_rounded, color: p.texteDoux), onPressed: () => ouvrirRapports(context)),
               ]),
             ),
           ),
         ),
+        if (widget.selecteur != null) SliverToBoxAdapter(child: widget.selecteur),
         SliverToBoxAdapter(
           child: ChoixPuces<Duree>(valeurs: Duree.values, choisie: _duree, libelle: (d) => d.libelle, surChoix: _choisir, defile: true, marges: const EdgeInsets.symmetric(horizontal: 20)),
         ),
@@ -348,7 +351,7 @@ class _EcranAnalysesState extends State<EcranAnalyses> {
                       style: manrope(13.5, graisse: 620, couleur: p.texte)),
                 ),
                 if ((v.ici.parJour[choisi] ?? 0) > 0)
-                  TextButton(onPressed: () => _operations(Filtre(debut: choisi, fin: plusJours(choisi, 1))), child: const Text('Voir')),
+                  TextButton(onPressed: () => ouvrirOperations(context, Filtre(debut: choisi, fin: plusJours(choisi, 1)), titre: majuscule(dateLongue(choisi))), child: const Text('Voir')),
               ])
             else
               Text('Chaque cauri est une journée. Touche-en un.', style: manrope(12.5, couleur: p.texteDoux)),
@@ -357,8 +360,6 @@ class _EcranAnalysesState extends State<EcranAnalyses> {
       )),
     ];
   }
-
-  void _operations(Filtre f) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => EcranOperations(filtre: f)));
 
   // ————— Par calebasse —————
 
@@ -375,7 +376,7 @@ class _EcranAnalysesState extends State<EcranAnalyses> {
             valeur: e.value,
             maximum: tri.first.value,
             detail: v.ici.depenses <= 0 ? null : '${(e.value * 100 / v.ici.depenses).round()}$fine%',
-            surAppui: e.key == null ? null : () => _operations(Filtre(calebasseId: e.key, debut: v.periode.debut, fin: v.periode.fin)),
+            surAppui: e.key == null ? null : () => ouvrirOperations(context, Filtre(calebasseId: e.key, debut: v.periode.debut, fin: v.periode.fin), titre: etat.calebasse(e.key)?.nom ?? 'Opérations'),
           ),
       ]),
     ];
@@ -463,7 +464,7 @@ class _LigneObservation extends StatelessWidget {
     return InkWell(
       onTap: o.calebasseId == null
           ? null
-          : () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => EcranOperations(filtre: Filtre(calebasseId: o.calebasseId, debut: periode.debut, fin: periode.fin)))),
+          : () => ouvrirOperations(context, Filtre(calebasseId: o.calebasseId, debut: periode.debut, fin: periode.fin), titre: PorteeBoucle.lire(context).calebasse(o.calebasseId)?.nom ?? 'Opérations'),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 9),
         child: Row(

@@ -11,25 +11,28 @@ import '../composants/formulaire.dart';
 import '../composants/icones.dart';
 import '../composants/montant.dart';
 import '../domaine/calculs.dart';
+import '../domaine/engagements.dart';
 import '../domaine/format.dart';
 import '../domaine/habitudes.dart';
+import '../domaine/liens.dart';
 import '../domaine/modeles.dart';
 import '../domaine/verifications.dart';
 import '../donnees/fichiers.dart';
 import '../etat/boucle_etat.dart';
 import '../theme/theme.dart';
 
-/// [modele] : l'opération à modifier, ou à recopier si [copie] est vrai.
-Future<void> ouvrirSaisie(BuildContext context, {Operation? modele, bool copie = false, TypeOperation type = TypeOperation.depense, String? calebasseId}) =>
-    ouvrirFeuille<void>(context, (_) => FeuilleSaisie(modele: modele, copie: copie, type: type, calebasseId: calebasseId));
+/// [modele] : l'opération à modifier, ou à recopier si [copie] est vrai. [date] : le jour touché dans le calendrier.
+Future<void> ouvrirSaisie(BuildContext context, {Operation? modele, bool copie = false, TypeOperation type = TypeOperation.depense, String? calebasseId, DateTime? date}) =>
+    ouvrirFeuille<void>(context, (_) => FeuilleSaisie(modele: modele, copie: copie, type: type, calebasseId: calebasseId, date: date));
 
 class FeuilleSaisie extends StatefulWidget {
-  const FeuilleSaisie({super.key, this.modele, this.copie = false, this.type = TypeOperation.depense, this.calebasseId});
+  const FeuilleSaisie({super.key, this.modele, this.copie = false, this.type = TypeOperation.depense, this.calebasseId, this.date});
 
   final Operation? modele;
   final bool copie;
   final TypeOperation type;
   final String? calebasseId;
+  final DateTime? date;
 
   @override
   State<FeuilleSaisie> createState() => _FeuilleSaisieState();
@@ -45,11 +48,25 @@ class _FeuilleSaisieState extends State<FeuilleSaisie> {
   late String _compte = _m?.compteId ?? _etat.compteHabituel;
   late String? _vers = _m?.versCompteId ?? _autreCompte(_compte);
   late int _frais = _m?.frais ?? 0;
-  late DateTime _date = _m == null || widget.copie ? _etat.maintenant : _m.date;
+  late DateTime _date = _m != null && !widget.copie ? _m.date : _aCetteHeure(widget.date ?? _etat.maintenant);
   late final _note = TextEditingController(text: _m?.note ?? '');
   late bool _noteOuverte = _note.text.isNotEmpty;
   FichierJoint? _recu;
   bool _enCours = false;
+
+  /// L'attente que cette opération règle, une fois que la personne l'a dit.
+  Attendu? _regle;
+
+  /// Le jour voulu, à l'heure qu'il est.
+  DateTime _aCetteHeure(DateTime d) {
+    final n = _etat.maintenant;
+    return DateTime(d.year, d.month, d.day, n.hour, n.minute, n.second, n.millisecond);
+  }
+
+  /// Ce que Boucle attendait et qui ressemble à ce qu'on note.
+  Attendu? get _attendu => _m != null || (_type != TypeOperation.depense && _type != TypeOperation.revenu)
+      ? null
+      : rapprocher(_etat.donnees, _etat.maintenant, montant: _montant, entrant: _type == TypeOperation.revenu, date: _date, calebasseId: _calebasse, texte: _note.text);
 
   bool get _modifie => _m != null && !widget.copie;
 
@@ -114,7 +131,11 @@ class _FeuilleSaisieState extends State<FeuilleSaisie> {
     setState(() => _enCours = true);
     HapticFeedback.mediumImpact();
     late Operation o;
-    final ok = await agir(context, () async => o = await _etat.enregistrerOperation(_operation(), joints: [?_recu]));
+    final regle = _regle != null && _memeAttente(_regle, _attendu) ? _regle : null;
+    final ok = await agir(context, () async {
+      o = await _etat.enregistrerOperation(_operation(), joints: [?_recu]);
+      if (regle != null) await _etat.relierOperation(o.id, regle);
+    });
     if (!mounted) return;
     if (!ok) return setState(() => _enCours = false);
     Navigator.of(context).pop();
@@ -123,7 +144,7 @@ class _FeuilleSaisieState extends State<FeuilleSaisie> {
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(
         persist: false,
-        content: Text(_modifie ? 'Corrigé$montant' : 'Noté$montant${o.estDepense && o.parts.isEmpty ? ', ${_etat.calebasse(o.calebasseId)?.nom ?? ''}' : ''}'),
+        content: Text(_modifie ? 'Corrigé$montant' : 'Noté$montant${regle != null ? ', et «\u00A0${regle.libelle}\u00A0» est réglé' : o.estDepense && o.parts.isEmpty ? ', ${_etat.calebasse(o.calebasseId)?.nom ?? ''}' : ''}'),
         action: SnackBarAction(
           label: 'Annuler',
           onPressed: () => _modifie ? _etat.enregistrerOperation(_m!) : _etat.supprimerOperation(o.id),
@@ -190,6 +211,7 @@ class _FeuilleSaisieState extends State<FeuilleSaisie> {
                   ),
                   if (_autresParts.isNotEmpty) _partage(context),
                 ],
+                _rapprochement(context),
                 _comptes(context),
                 _details(context),
                 if (_noteOuverte)
@@ -197,6 +219,7 @@ class _FeuilleSaisieState extends State<FeuilleSaisie> {
                     padding: const EdgeInsets.fromLTRB(20, 10, 20, 0),
                     child: TextField(
                       controller: _note,
+                      onChanged: (_) => setState(() {}),
                       autofocus: _note.text.isEmpty,
                       textCapitalization: TextCapitalization.sentences,
                       textInputAction: TextInputAction.done,
@@ -258,6 +281,47 @@ class _FeuilleSaisieState extends State<FeuilleSaisie> {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20),
       child: Text(texte, textAlign: TextAlign.center, style: manrope(13.5, graisse: 600, couleur: alerte ? p.piment : p.texteDoux)),
+    );
+  }
+
+  static bool _memeAttente(Attendu? a, Attendu? b) => a != null && b != null && a.id == b.id && a.date == b.date;
+
+  /// « C'est bien “Eau”, prévue le 12 ? » : sans ce lien, la facture resterait à payer alors qu'elle l'est.
+  Widget _rapprochement(BuildContext context) {
+    final a = _attendu;
+    if (a == null) return const SizedBox.shrink();
+    final p = context.palette;
+    final oui = _memeAttente(_regle, a);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 10, 20, 0),
+      child: Semantics(
+        container: true,
+        toggled: oui,
+        child: Material(
+          color: oui ? p.bissap.withValues(alpha: p.sombre ? 0.2 : 0.1) : p.surfaceRelevee,
+          borderRadius: BorderRadius.circular(16),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(16),
+            onTap: () {
+              HapticFeedback.selectionClick();
+              setState(() => _regle = oui ? null : a);
+            },
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(12, 10, 14, 10),
+              child: Row(children: [
+                Icon(oui ? Icons.check_circle_rounded : Icons.link_rounded, color: oui ? p.bissap : p.texteDoux),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    oui ? '«\u00A0${a.libelle}\u00A0» sera réglé en même temps.' : 'C’est bien «\u00A0${a.libelle}\u00A0», prévu le ${dateCourte(a.date)}\u00A0? Touche pour le régler.',
+                    style: manrope(13.5, graisse: 620, couleur: p.texte, hauteur: 1.35),
+                  ),
+                ),
+              ]),
+            ),
+          ),
+        ),
+      ),
     );
   }
 
@@ -381,8 +445,7 @@ class _FeuilleSaisieState extends State<FeuilleSaisie> {
           puce(Icons.event_rounded, jourFamilier(_date, _etat.maintenant), () async {
             final d = await demanderDate(context, initiale: _date, premiere: debut, derniere: _etat.maintenant);
             if (d == null) return;
-            final n = _etat.maintenant;
-            setState(() => _date = DateTime(d.year, d.month, d.day, n.hour, n.minute, n.second, n.millisecond));
+            setState(() => _date = _aCetteHeure(d));
           }),
           if (!_noteOuverte) puce(Icons.edit_note_rounded, 'Note', () => setState(() => _noteOuverte = true)),
           if (_type == TypeOperation.depense && _montant > 1) puce(Icons.call_split_rounded, 'Partager', _ajouterPart),

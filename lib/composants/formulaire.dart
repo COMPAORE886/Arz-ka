@@ -9,6 +9,7 @@ import '../domaine/format.dart';
 import '../etat/boucle_etat.dart';
 import '../theme/theme.dart';
 import 'clavier.dart';
+import 'elements.dart';
 import 'icones.dart';
 import 'montant.dart';
 
@@ -330,3 +331,41 @@ String jourFamilier(DateTime d, DateTime maintenant) => switch (ecartJours(d, ma
       -1 => 'Demain',
       _ => majuscule(d.year == maintenant.year ? dateLongue(d) : dateAvecAnnee(d)),
     };
+
+/// Une réglette : son nom à gauche, ce qu'elle vaut à droite.
+class Curseur extends StatelessWidget {
+  const Curseur(this.titre, this.valeur, this.min, this.max, this.pas, this.lu, this.surChangement, {super.key});
+  final String titre;
+  final int valeur;
+  final int min;
+  final int max;
+  final int pas;
+  final String lu;
+  final ValueChanged<int> surChangement;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    return Padding(
+      padding: const EdgeInsets.only(top: 14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          DeuxBouts(
+            Text(titre, style: manrope(14.5, graisse: 640, couleur: p.texte)),
+            Text(lu, style: manrope(14.5, graisse: 720, couleur: p.texte)),
+          ),
+          Slider(
+            value: valeur.clamp(min, max).toDouble(),
+            min: min.toDouble(),
+            max: max.toDouble(),
+            divisions: (max - min) ~/ pas,
+            label: lu,
+            semanticFormatterCallback: (_) => '$titre\u00A0: $lu',
+            onChanged: (v) => surChangement((v / pas).round() * pas),
+          ),
+        ],
+      ),
+    );
+  }
+}

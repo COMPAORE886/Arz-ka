@@ -182,7 +182,7 @@ class _BienvenueState extends State<Bienvenue> {
         const SizedBox(height: 22),
         for (final ligne in const [
           'Chaque matin, ce que tu peux dépenser pour tenir jusqu’à la paie.',
-          'Ton salaire rangé dans des calebasses : loyer, marché, famille, tontine…',
+          'Ton salaire rangé dans des calebasses\u00A0: loyer, marché, famille, tontine…',
           'Tout reste sur ton téléphone. Pas de compte, pas de publicité.',
         ])
           Padding(
@@ -219,7 +219,7 @@ class _BienvenueState extends State<Bienvenue> {
         Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('Combien touches-tu chaque mois ?', style: manrope(26, graisse: 800, couleur: p.texte, espacement: -0.5)),
+            Text('Combien touches-tu chaque mois\u00A0?', style: manrope(26, graisse: 800, couleur: p.texte, espacement: -0.5)),
             const SizedBox(height: 6),
             Text('Ton salaire net, celui qui arrive vraiment.', style: manrope(15, couleur: p.texteDoux)),
             const SizedBox(height: 16),
@@ -249,9 +249,9 @@ class _BienvenueState extends State<Bienvenue> {
     final prochaine = paieSuivante(_maintenant, _jour);
     return _pas(
       haut: [
-        Text('Quel jour tombe ton salaire ?', style: manrope(26, graisse: 800, couleur: p.texte, espacement: -0.5)),
+        Text('Quel jour tombe ton salaire\u00A0?', style: manrope(26, graisse: 800, couleur: p.texte, espacement: -0.5)),
         const SizedBox(height: 6),
-        Text('Prochaine paie : ${dateLongue(prochaine)}.', style: manrope(15, couleur: p.texteDoux)),
+        Text('Prochaine paie\u00A0: ${dateLongue(prochaine)}.', style: manrope(15, couleur: p.texteDoux)),
         const SizedBox(height: 22),
         GrilleJours(
           choisi: _jour,
@@ -357,7 +357,7 @@ class _BienvenueState extends State<Bienvenue> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                'Réparti : ${fcfa(reparti)} · à placer plus tard : ${fcfa(_salaire - reparti)}',
+                'Réparti\u00A0: ${fcfa(reparti)} · à placer plus tard\u00A0: ${fcfa(_salaire - reparti)}',
                 textAlign: TextAlign.center,
                 style: manrope(13, graisse: 600, couleur: p.texteDoux),
               ),

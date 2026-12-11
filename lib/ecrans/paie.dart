@@ -27,7 +27,7 @@ Future<void> ouvrirPaie(BuildContext context, {String? ficheId}) async {
   final validee = await nav.push<bool>(MaterialPageRoute(builder: (_) => EcranPaie(ficheId: fiche)));
   if (validee != true) return;
   nav.popUntil((r) => r.isFirst);
-  CoquilleState.enVue?.aller(0);
+  CoquilleState.enVue?.aller(Onglet.mois);
   final suivi = etat.donnees.fiches.where((f) => f.id == fiche).map((f) => SuiviFiche(f, etat.livre)).firstOrNull;
   if (suivi != null && suivi.reste > 0 && nav.mounted) annoncer(nav.context, 'Paie notée. Il manque encore ${fcfa(suivi.reste)} sur ta fiche.');
 }

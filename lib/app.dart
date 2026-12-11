@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'composants/formulaire.dart';
+import 'composants/ouverture.dart';
 import 'domaine/modeles.dart';
 import 'donnees/fichiers.dart';
 import 'ecrans/bienvenue.dart';
@@ -30,6 +31,9 @@ class BoucleApp extends StatefulWidget {
 class _BoucleAppState extends State<BoucleApp> with WidgetsBindingObserver {
   final _navigateur = GlobalKey<NavigatorState>();
   final _navigateurDuVerrou = GlobalKey<NavigatorState>();
+
+  /// L'animation d'entrée, au premier lancement seulement : revenir dans Boucle ne la rejoue pas.
+  bool _ouverture = true;
 
   @override
   void initState() {
@@ -114,7 +118,13 @@ class _BoucleAppState extends State<BoucleApp> with WidgetsBindingObserver {
                     systemNavigationBarColor: Colors.transparent,
                     systemNavigationBarContrastEnforced: false,
                   ),
-                  child: _SousVerrou(verrou: widget.verrou, navigateur: _navigateurDuVerrou, enfant: enfant!),
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      _SousVerrou(verrou: widget.verrou, navigateur: _navigateurDuVerrou, enfant: enfant!),
+                      if (_ouverture) Ouverture(prete: etat.pret || etat.panne != null, surFin: () => setState(() => _ouverture = false)),
+                    ],
+                  ),
                 );
               },
               home: etat.panne != null

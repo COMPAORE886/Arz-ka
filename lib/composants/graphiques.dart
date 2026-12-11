@@ -7,11 +7,15 @@ import 'dart:math' as math;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../domaine/analyses.dart' show Periode;
 import '../domaine/dates.dart';
+import '../domaine/depenses.dart' show aSuffi;
 import '../domaine/format.dart';
 import '../theme/theme.dart';
 import 'elements.dart';
 import 'argent.dart';
+
+part 'graphiques_depenses.dart';
 
 /// Des graduations rondes qui couvrent [bas, haut], zéro compris.
 List<int> graduations(int bas, int haut, {int nombre = 4}) {

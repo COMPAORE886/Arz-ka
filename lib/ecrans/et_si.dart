@@ -186,9 +186,9 @@ class _EssaiState extends State<_Essai> {
           ),
           const EtiquetteChamp('Sur combien de temps\u00A0?'),
           ChoixPuces<int>(valeurs: const [6, 12, 24, 36], choisie: _s.mois, libelle: (m) => m < 12 ? '$m mois' : '${m ~/ 12} ${pluriel(m ~/ 12, 'an')}', surChoix: (m) => _changer(_s.copyWith(mois: m, achatMois: _s.achatMois > m ? m : null))),
-          _Curseur('Tes revenus', _s.salaire, -10000, 5000, 500, _s.salaire == -10000 ? 'Plus rien' : _s.salaire == 0 ? 'Comme avant' : pourcentSigne(_s.salaire), (v) => _changer(_s.copyWith(salaire: v))),
-          _Curseur('Tes dépenses', _s.depenses, -5000, 5000, 500, _s.depenses == 0 ? 'Comme avant' : pourcentSigne(_s.depenses), (v) => _changer(_s.copyWith(depenses: v))),
-          _Curseur('Hausse des prix, par an', _s.inflation, 0, 2000, 100, _s.inflation == 0 ? 'Aucune' : pourcentSigne(_s.inflation), (v) => _changer(_s.copyWith(inflation: v))),
+          Curseur('Tes revenus', _s.salaire, -10000, 5000, 500, _s.salaire == -10000 ? 'Plus rien' : _s.salaire == 0 ? 'Comme avant' : pourcentSigne(_s.salaire), (v) => _changer(_s.copyWith(salaire: v))),
+          Curseur('Tes dépenses', _s.depenses, -5000, 5000, 500, _s.depenses == 0 ? 'Comme avant' : pourcentSigne(_s.depenses), (v) => _changer(_s.copyWith(depenses: v))),
+          Curseur('Hausse des prix, par an', _s.inflation, 0, 2000, 100, _s.inflation == 0 ? 'Aucune' : pourcentSigne(_s.inflation), (v) => _changer(_s.copyWith(inflation: v))),
           LigneChamp(
             icone: Icons.event_repeat_rounded,
             titre: 'Une charge de plus par mois',
@@ -208,48 +208,11 @@ class _EssaiState extends State<_Essai> {
             },
           ),
           if (_s.achat > 0)
-            _Curseur('Quand\u00A0?', _s.achatMois, 1, _s.mois, 1, 'Dans ${_s.achatMois} mois', (v) => _changer(_s.copyWith(achatMois: v))),
+            Curseur('Quand\u00A0?', _s.achatMois, 1, _s.mois, 1, 'Dans ${_s.achatMois} mois', (v) => _changer(_s.copyWith(achatMois: v))),
           const SizedBox(height: 18),
           OutlinedButton.icon(onPressed: _garder, icon: const Icon(Icons.bookmark_add_outlined), label: Text(_s.id.isEmpty ? 'Garder cet essai' : 'Enregistrer les changements')),
           const SizedBox(height: 12),
           Text('Ce calcul prolonge ton passé\u00A0; il ne sait rien des surprises. Les remboursements de tes dettes suivent leur échéancier.', style: manrope(12.5, couleur: p.texteDoux, hauteur: 1.4)),
-        ],
-      ),
-    );
-  }
-}
-
-class _Curseur extends StatelessWidget {
-  const _Curseur(this.titre, this.valeur, this.min, this.max, this.pas, this.lu, this.surChangement);
-  final String titre;
-  final int valeur;
-  final int min;
-  final int max;
-  final int pas;
-  final String lu;
-  final ValueChanged<int> surChangement;
-
-  @override
-  Widget build(BuildContext context) {
-    final p = context.palette;
-    return Padding(
-      padding: const EdgeInsets.only(top: 14),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          DeuxBouts(
-            Text(titre, style: manrope(14.5, graisse: 640, couleur: p.texte)),
-            Text(lu, style: manrope(14.5, graisse: 720, couleur: p.texte)),
-          ),
-          Slider(
-            value: valeur.clamp(min, max).toDouble(),
-            min: min.toDouble(),
-            max: max.toDouble(),
-            divisions: (max - min) ~/ pas,
-            label: lu,
-            semanticFormatterCallback: (_) => '$titre\u00A0: $lu',
-            onChanged: (v) => surChangement((v / pas).round() * pas),
-          ),
         ],
       ),
     );

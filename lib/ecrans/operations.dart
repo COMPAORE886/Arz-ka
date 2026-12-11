@@ -15,16 +15,26 @@ import '../domaine/regles.dart';
 import '../donnees/fichiers.dart';
 import '../etat/boucle_etat.dart';
 import '../theme/theme.dart';
+import 'coquille.dart';
+import 'liens.dart';
 import 'pieces.dart';
 import 'rapports.dart';
 import 'saisie.dart';
 
 enum _Periode { cycle, trente, annee, tout }
 
+/// Une liste d'opérations déjà filtrée, posée par-dessus la page en cours.
+void ouvrirOperations(BuildContext context, Filtre filtre, {required String titre}) => Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => Scaffold(appBar: AppBar(title: Text(titre, maxLines: 1, overflow: TextOverflow.ellipsis)), body: EcranOperations(filtre: filtre))),
+    );
+
 class EcranOperations extends StatefulWidget {
-  const EcranOperations({super.key, this.filtre});
+  const EcranOperations({super.key, this.filtre, this.selecteur});
 
   final Filtre? filtre;
+
+  /// Le choix entre « Dépenses », « Opérations » et « Bilan », quand la liste est dans son onglet.
+  final Widget? selecteur;
 
   @override
   State<EcranOperations> createState() => _EcranOperationsState();
@@ -92,6 +102,7 @@ class _EcranOperationsState extends State<EcranOperations> {
             ),
           ),
         ),
+        if (widget.selecteur != null) SliverToBoxAdapter(child: widget.selecteur),
         SliverToBoxAdapter(
           child: Padding(
             padding: const EdgeInsets.fromLTRB(20, 10, 20, 0),
@@ -360,6 +371,7 @@ class _Detail extends StatelessWidget {
         if (origine != null) ligne('Rembourse', VueOperation(origine, etat.livre).titre),
         if (rembourse > 0) ligne('Déjà remboursé', context.f(rembourse)),
         if (pieces.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: RangeePieces(pieces)),
+        BlocLiens(Lien(CibleLien.operation, id), marge: 0),
         const SizedBox(height: 14),
         Wrap(
           spacing: 8,
@@ -381,6 +393,8 @@ class _Detail extends StatelessWidget {
                   final f = await choisirPiece(context);
                   if (f != null) await etat.joindre(f, operationId: id);
                 })),
+            if (CoquilleState.enVue != null)
+              _action(context, Icons.calendar_today_rounded, 'Voir ce jour', () => CoquilleState.rejoindre(context, Onglet.calendrier, jour: jour(o.date))),
             _action(context, Icons.delete_outline_rounded, 'Effacer', () {
               final parent = Navigator.of(context);
               parent.pop();

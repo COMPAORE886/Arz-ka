@@ -14,6 +14,7 @@ import '../domaine/format.dart';
 import '../domaine/modeles.dart';
 import '../etat/boucle_etat.dart';
 import '../theme/theme.dart';
+import 'liens.dart';
 import 'operations.dart';
 
 void ouvrirDettes(BuildContext context) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const EcranDettes()));
@@ -70,7 +71,7 @@ class EcranDettes extends StatelessWidget {
                 leading: Icon(Icons.check_circle_rounded, color: p.nere),
                 title: Text(s.dette.avec, style: manrope(15, graisse: 620, couleur: p.texte)),
                 subtitle: Text('${s.dette.sens.libelle} · ${context.f(s.dette.capital)}', style: manrope(13, couleur: p.texteDoux)),
-                onTap: () => _ouvrirDetail(context, s.dette.id),
+                onTap: () => ouvrirDetailDette(context, s.dette.id),
               ),
           ],
         ],
@@ -116,7 +117,7 @@ class _CarteDette extends StatelessWidget {
     final d = suivi.dette;
     final suite = suivi.aVenir(PorteeBoucle.de(context).maintenant);
     return Carte(
-      surAppui: () => _ouvrirDetail(context, d.id),
+      surAppui: () => ouvrirDetailDette(context, d.id),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -141,7 +142,7 @@ class _CarteDette extends StatelessWidget {
   }
 }
 
-void _ouvrirDetail(BuildContext context, String id) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => _DetailDette(id)));
+void ouvrirDetailDette(BuildContext context, String id) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => _DetailDette(id)));
 
 class _DetailDette extends StatelessWidget {
   const _DetailDette(this.id);
@@ -242,6 +243,7 @@ class _DetailDette extends StatelessWidget {
             const TitreSection('Ce qui a bougé'),
             for (final o in mouvements) LigneOperation(operation: o, avecDate: true, surAppui: () => ouvrirDetail(context, o.id)),
           ],
+          BlocLiens(Lien(CibleLien.dette, id), sansOperations: true),
         ],
       ),
     );
@@ -350,7 +352,7 @@ class _RemboursementState extends State<_Remboursement> {
     final prochaine = widget.prochaine;
     final attendu = prochaine == null
         ? null
-        : Attendu(origine: OrigineAttendu.dette, id: _d.id, libelle: jeDois ? 'Rembourser ${_d.avec}' : '${_d.avec} te rembourse', date: prochaine.date, montant: prochaine.montant, entrant: !jeDois);
+        : Attendu(origine: OrigineAttendu.dette, id: _d.id, libelle: jeDois ? 'Rembourser ${_d.avec}' : '${_d.avec} te rembourse', date: prochaine.date, montant: prochaine.montant, entrant: !jeDois, calebasseId: _d.calebasseId);
     return FeuilleFormulaire(
       titre: jeDois ? 'Remboursement à ${_d.avec}' : '${_d.avec} rembourse',
       sousTitre: trop ? 'C’est ${fcfa(principal - _s.reste)} de plus que ce qui reste. Vérifie le montant ou la part d’intérêts.' : 'Après ce versement, il restera ${fcfa(_s.reste - principal)}.',

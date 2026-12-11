@@ -14,6 +14,7 @@ import '../domaine/modeles.dart';
 import '../etat/boucle_etat.dart';
 import '../theme/theme.dart';
 import 'a_venir.dart';
+import 'liens.dart';
 import 'operations.dart';
 
 void ouvrirTontines(BuildContext context) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const EcranTontines()));
@@ -57,7 +58,7 @@ class EcranTontines extends StatelessWidget {
                 leading: Icon(Icons.groups_rounded, color: p.texteDoux),
                 title: Text(t.nom, style: manrope(15, graisse: 620, couleur: p.texte)),
                 subtitle: Text('${t.parts} tours de ${context.f(t.cotisation)}', style: manrope(13, couleur: p.texteDoux)),
-                onTap: () => _ouvrirDetail(context, t.id),
+                onTap: () => ouvrirDetailTontine(context, t.id),
               ),
           ],
         ],
@@ -77,7 +78,7 @@ class _CarteTontine extends StatelessWidget {
     final maintenant = PorteeBoucle.de(context).maintenant;
     final tour = suivi.tourEnCours(maintenant);
     return Carte(
-      surAppui: () => _ouvrirDetail(context, t.id),
+      surAppui: () => ouvrirDetailTontine(context, t.id),
       child: Row(
         children: [
           CercleTontine(parts: t.parts, tour: tour, monTour: t.monTour, taille: 96),
@@ -109,7 +110,7 @@ String _phraseDuTour(SuiviTontine s, DateTime maintenant) {
   return 'Ton tour\u00A0: le ${s.monTour.year == maintenant.year ? dateCourte(s.monTour) : dateAvecAnnee(s.monTour)}.';
 }
 
-void _ouvrirDetail(BuildContext context, String id) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => _DetailTontine(id)));
+void ouvrirDetailTontine(BuildContext context, String id) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => _DetailTontine(id)));
 
 class _DetailTontine extends StatelessWidget {
   const _DetailTontine(this.id);
@@ -203,6 +204,7 @@ class _DetailTontine extends StatelessWidget {
             const TitreSection('Ce qui a bougé'),
             for (final o in mouvements) LigneOperation(operation: o, avecDate: true, surAppui: () => ouvrirDetail(context, o.id)),
           ],
+          BlocLiens(Lien(CibleLien.tontine, id), sansOperations: true),
         ],
       ),
     );

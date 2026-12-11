@@ -9,12 +9,14 @@ import '../composants/formulaire.dart';
 import '../composants/graphiques.dart';
 import '../composants/montant.dart';
 import '../domaine/analyses.dart' show variation;
+import '../domaine/conseiller.dart' show notePourFiche;
 import '../domaine/format.dart';
 import '../domaine/modeles.dart';
 import '../domaine/paie.dart';
 import '../donnees/fichiers.dart';
 import '../etat/boucle_etat.dart';
 import '../theme/theme.dart';
+import 'carnet.dart';
 import 'operations.dart';
 import 'paie.dart';
 import 'pieces.dart';
@@ -101,6 +103,8 @@ class _EcranFichesState extends State<EcranFiches> {
   }
 }
 
+Future<void> ouvrirDetailFiche(BuildContext context, String id) => _ouvrir(context, (_) => _DetailFiche(id));
+
 Future<void> _ouvrir(BuildContext context, WidgetBuilder b) => Navigator.of(context).push(MaterialPageRoute<void>(builder: b));
 
 class _LigneFiche extends StatelessWidget {
@@ -129,7 +133,7 @@ class _LigneFiche extends StatelessWidget {
         style: manrope(13, couleur: p.texteDoux),
       ),
       trailing: Text(context.f(suivi.net), style: fraunces(17, couleur: p.texte)),
-      onTap: () => _ouvrir(context, (_) => _DetailFiche(f.id)),
+      onTap: () => ouvrirDetailFiche(context, f.id),
     );
   }
 }
@@ -151,6 +155,7 @@ class _DetailFiche extends StatelessWidget {
     final v = netAvant == null ? null : variation(netAvant, s.net);
     final pieces = [for (final x in etat.donnees.pieces) if (x.ficheId == id) x];
     final versements = [for (final o in etat.donnees.operations) if (o.ficheId == id) o];
+    final notes = [for (final n in etat.donnees.notes) if (notePourFiche(n, f)) n]..sort((a, b) => a.date.compareTo(b.date));
     return Scaffold(
       appBar: AppBar(
         title: Text(majuscule(moisEtAnnee(f.mois))),
@@ -239,6 +244,22 @@ class _DetailFiche extends StatelessWidget {
                   label: Text(pieces.isEmpty ? 'Joindre le bulletin (photo ou PDF)' : 'Joindre un autre fichier'),
                 ),
               ],
+            ),
+          ),
+          const TitreSection('Ce que tu avais noté'),
+          if (notes.isEmpty)
+            const Vide('Heures en plus, absence, prime promise\u00A0: note-les au travail. Tu les retrouveras ici, devant ton bulletin.')
+          else
+            for (final n in notes) LigneNote(n),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 4, 20, 0),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: ActionChip(
+                avatar: Icon(Icons.edit_note_rounded, size: 18, color: p.texteDoux),
+                label: const Text('Noter pour ce bulletin'),
+                onPressed: () => ouvrirNote(context, genre: GenreNote.travail, liens: [Lien(CibleLien.fiche, f.id)]),
+              ),
             ),
           ),
           if (versements.isNotEmpty) ...[

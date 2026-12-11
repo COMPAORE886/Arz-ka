@@ -10,7 +10,9 @@ import '../composants/elements.dart';
 import '../composants/icones.dart';
 import '../composants/jauge.dart';
 import '../composants/montant.dart';
+import '../domaine/analyses.dart' show Duree, Periode;
 import '../domaine/calculs.dart';
+import '../domaine/depenses.dart';
 import '../domaine/engagements.dart';
 import '../domaine/format.dart';
 import '../domaine/modeles.dart';
@@ -18,13 +20,17 @@ import '../etat/boucle_etat.dart';
 import '../theme/theme.dart';
 import 'a_venir.dart';
 import 'calebasses.dart';
+import 'calendrier.dart';
 import 'comptes.dart';
+import 'conseiller.dart';
 import 'coquille.dart';
+import 'depenses.dart';
 import 'objectifs.dart';
 import 'operations.dart';
 import 'paie.dart';
 import 'reglages.dart';
 import 'sauvegarde.dart';
+import 'suivi.dart';
 
 class Accueil extends StatelessWidget {
   const Accueil({super.key});
@@ -137,7 +143,7 @@ class Accueil extends StatelessWidget {
         if (bilan.paieEnRetard)
           _marge(Bandeau(
             icone: Icons.savings_rounded,
-            texte: 'Le ${dateCourte(bilan.prochainePaie)} est passé : ton salaire est tombé ?',
+            texte: 'Le ${dateCourte(bilan.prochainePaie)} est passé\u00A0: ton salaire est tombé\u00A0?',
             action: 'Déclarer',
             surAction: () => ouvrirPaie(context),
           )),
@@ -187,6 +193,22 @@ class Accueil extends StatelessWidget {
   List<Widget> _module(BuildContext context, BoucleEtat etat, Bilan bilan, ModuleAccueil m) {
     final p = context.palette;
     switch (m) {
+      case ModuleAccueil.conseiller:
+        return const [SliverToBoxAdapter(child: ConseilDuMoment())];
+      case ModuleAccueil.semaine:
+        return [
+          SliverToBoxAdapter(child: TitreSection('Ma semaine', action: 'Calendrier', surAction: () => CoquilleState.de(context)?.aller(Onglet.calendrier, jour: bilan.aujourdhui))),
+          const SliverToBoxAdapter(child: MaSemaine()),
+        ];
+      case ModuleAccueil.depenses:
+        final mois = Depenses(etat.donnees, Periode.de(Duree.cycle, etat.donnees, etat.maintenant), etat.maintenant);
+        if (mois.total <= 0) return const [];
+        return [
+          SliverToBoxAdapter(
+            child: TitreSection('Où part l’argent', action: 'Détail', surAction: () => CoquilleState.de(context)?.aller(Onglet.depenses, vue: VueSuivi.depenses)),
+          ),
+          SliverToBoxAdapter(child: ApercuDepenses(mois)),
+        ];
       case ModuleAccueil.aVenir:
         final liste = attendus(etat.donnees, etat.maintenant, plusJours(bilan.aujourdhui, 10));
         if (liste.isEmpty) return const [];
@@ -263,7 +285,7 @@ class Accueil extends StatelessWidget {
         final recentes = etat.donnees.operations.take(5).toList();
         return [
           SliverToBoxAdapter(
-            child: TitreSection('Dernières opérations', action: recentes.isEmpty ? null : 'Tout voir', surAction: () => CoquilleState.de(context)?.aller(1)),
+            child: TitreSection('Dernières opérations', action: recentes.isEmpty ? null : 'Tout voir', surAction: () => CoquilleState.de(context)?.aller(Onglet.depenses, vue: VueSuivi.operations)),
           ),
           if (recentes.isEmpty)
             const SliverToBoxAdapter(child: Vide('Rien de noté pour l’instant. Le bouton «\u00A0+\u00A0» note une dépense en deux gestes.'))
@@ -314,7 +336,7 @@ class _Projection extends StatelessWidget {
     final String texte;
     final bool alerte;
     if (moyenne == null || solde == null) {
-      texte = 'C’est le début du mois : la projection arrivera avec tes premières dépenses.';
+      texte = 'C’est le début du mois\u00A0: la projection arrivera avec tes premières dépenses.';
       alerte = false;
     } else if (manque != null) {
       texte = 'Au rythme de la semaine (${context.f(moyenne.round())} par jour), le quotidien serait vide le ${dateCourte(manque)}. '
@@ -349,7 +371,7 @@ class _PetiteCalebasse extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = context.palette;
     return Semantics(
-      label: '${etat.calebasse.nom} : reste ${context.dit(etat.reste)} sur ${context.dit(etat.prevu)}',
+      label: '${etat.calebasse.nom}\u00A0: reste ${context.dit(etat.reste)} sur ${context.dit(etat.prevu)}',
       child: SizedBox(
         width: 140,
         child: Carte(

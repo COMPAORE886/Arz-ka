@@ -13,9 +13,16 @@ import '../domaine/format.dart';
 import '../domaine/modeles.dart';
 import '../etat/boucle_etat.dart';
 import '../theme/theme.dart';
+import 'liens.dart';
 import 'paie.dart';
 
 void ouvrirAVenir(BuildContext context) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const EcranAVenir()));
+
+/// Une échéance à créer, avec ce que Boucle sait déjà, ou [existante] à modifier.
+Future<void> ouvrirEcheance(BuildContext context, {Echeance? existante, String? libelle, int? montant, DateTime? debut, Rythme? rythme, String? calebasseId}) => ouvrirFeuille<void>(
+      context,
+      (_) => _FormulaireEcheance(existante: existante, libelle: libelle, montant: montant, debut: debut, rythme: rythme, calebasseId: calebasseId),
+    );
 
 class EcranAVenir extends StatelessWidget {
   const EcranAVenir({super.key});
@@ -37,7 +44,7 @@ class EcranAVenir extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('Ce qui arrive')),
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => ouvrirFeuille<void>(context, (_) => const _FormulaireEcheance()),
+        onPressed: () => ouvrirEcheance(context),
         backgroundColor: p.bissapPlein,
         foregroundColor: p.surBissap,
         icon: const Icon(Icons.add_rounded),
@@ -72,7 +79,7 @@ class EcranAVenir extends StatelessWidget {
                 title: Text(e.libelle, style: manrope(15, graisse: 650, couleur: p.texte)),
                 subtitle: Text('${e.rythme.libelle}${e.fin == null ? '' : ', jusqu’au ${dateAvecAnnee(e.fin!)}'}', style: manrope(12.5, couleur: p.texteDoux)),
                 trailing: Text(context.f(e.montant), style: fraunces(16, couleur: p.texte)),
-                onTap: () => ouvrirFeuille<void>(context, (_) => _FormulaireEcheance(existante: e)),
+                onTap: () => ouvrirEcheance(context, existante: e),
               ),
           ],
         ],
@@ -220,8 +227,13 @@ class _ConfirmationState extends State<_Confirmation> {
 }
 
 class _FormulaireEcheance extends StatefulWidget {
-  const _FormulaireEcheance({this.existante});
+  const _FormulaireEcheance({this.existante, this.libelle, this.montant, this.debut, this.rythme, this.calebasseId});
   final Echeance? existante;
+  final String? libelle;
+  final int? montant;
+  final DateTime? debut;
+  final Rythme? rythme;
+  final String? calebasseId;
 
   @override
   State<_FormulaireEcheance> createState() => _FormulaireEcheanceState();
@@ -230,13 +242,13 @@ class _FormulaireEcheance extends StatefulWidget {
 class _FormulaireEcheanceState extends State<_FormulaireEcheance> {
   late final Echeance? _e = widget.existante;
   late final BoucleEtat _etat = PorteeBoucle.lire(context);
-  late final _libelle = TextEditingController(text: _e?.libelle ?? '');
-  late int _montant = _e?.montant ?? 0;
-  late Rythme _rythme = _e?.rythme ?? Rythme.mensuel;
-  late DateTime _debut = _e?.debut ?? plusJours(_etat.maintenant, 1);
+  late final _libelle = TextEditingController(text: _e?.libelle ?? widget.libelle ?? '');
+  late int _montant = _e?.montant ?? widget.montant ?? 0;
+  late Rythme _rythme = _e?.rythme ?? widget.rythme ?? Rythme.mensuel;
+  late DateTime _debut = _e?.debut ?? widget.debut ?? plusJours(_etat.maintenant, 1);
   late DateTime? _fin = _e?.fin;
   late bool _revenu = _e?.revenu ?? false;
-  late String? _calebasse = _e?.calebasseId ?? _etat.calebassesActives.firstOrNull?.id;
+  late String? _calebasse = _e?.calebasseId ?? widget.calebasseId ?? _etat.calebassesActives.firstOrNull?.id;
 
   @override
   void dispose() {
@@ -329,6 +341,7 @@ class _FormulaireEcheanceState extends State<_FormulaireEcheance> {
             surChoix: (c) => setState(() => _calebasse = c.id),
           ),
         ],
+        if (_e != null) BlocLiens(Lien(CibleLien.echeance, _e.id), marge: 0),
       ],
     );
   }
