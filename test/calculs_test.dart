@@ -1,21 +1,13 @@
 import 'package:boucle/domaine/calculs.dart';
 import 'package:boucle/domaine/depart.dart';
+import 'package:boucle/domaine/exemple.dart';
 import 'package:boucle/domaine/format.dart';
 import 'package:boucle/domaine/modeles.dart';
+import 'package:boucle/domaine/regles.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
 
-const quotidien = Calebasse(id: 'q', nom: 'Marché', icone: 'panier', genre: Genre.quotidien, prevu: 30000, ordre: 0);
-const loyer = Calebasse(id: 'l', nom: 'Loyer', icone: 'maison', genre: Genre.chargeFixe, prevu: 40000, ordre: 1);
-
-Donnees mois({required DateTime debut, List<Operation> operations = const [], int salaire = 100000}) => Donnees(
-      reglages: const Reglages(salaireHabituel: 100000, jourDePaie: 28),
-      calebasses: const [quotidien, loyer],
-      cycles: [Cycle(id: 'c', debut: debut, salaire: salaire, repartition: const {'q': 30000, 'l': 40000})],
-      operations: operations,
-    );
-
-Operation depense(DateTime date, int montant, [String calebasse = 'q']) =>
-    Operation(id: '${date.toIso8601String()}$montant$calebasse', type: TypeOperation.depense, montant: montant, date: date, calebasseId: calebasse);
+import 'outils.dart';
 
 void main() {
   group('dates de paie', () {
@@ -65,11 +57,11 @@ void main() {
     });
 
     test('le loyer n’entre pas dans le chiffre du jour mais reste à payer', () {
-      final d = mois(debut: DateTime(2026, 11, 28), operations: [depense(DateTime(2026, 11, 29, 9), 15000, 'l')]);
+      final d = mois(debut: DateTime(2026, 11, 28), operations: [depense(DateTime(2026, 11, 29, 9), 15000, 'loyer')]);
       final b = calculerBilan(d, DateTime(2026, 12, 10))!;
       expect(b.partDuJour, 30000 ~/ 18);
       expect(b.aPayer, 25000);
-      expect(b.depenses, 15000);
+      expect(b.sorties, 15000);
       expect(b.resteDuMois, 85000);
     });
 
@@ -80,7 +72,28 @@ void main() {
 
     test('les dépenses d’un autre cycle ne comptent pas', () {
       final d = mois(debut: DateTime(2026, 11, 28), operations: [depense(DateTime(2026, 11, 20), 9000)]);
-      expect(calculerBilan(d, DateTime(2026, 12, 10))!.depenses, 0);
+      expect(calculerBilan(d, DateTime(2026, 12, 10))!.sorties, 0);
+    });
+
+    test('le report du mois d’avant s’ajoute, même négatif', () {
+      final b = calculerBilan(mois(debut: DateTime(2026, 11, 28), apport: -5000), DateTime(2026, 12, 10))!;
+      expect((b.entrees, b.nonReparti, b.resteDuMois), (95000, 25000, 95000));
+    });
+
+    test('une paie tombée deux jours en avance compte pour le mois qui suit', () {
+      final b = calculerBilan(mois(debut: DateTime(2026, 11, 26)), DateTime(2026, 12, 10))!;
+      expect(b.prochainePaie, DateTime(2026, 12, 28));
+    });
+
+    test('un cycle de départ, lui, s’arrête à la prochaine paie même toute proche', () {
+      final c = Cycle(id: 'd', debut: DateTime(2026, 11, 24), apport: 0, repartition: const {}, depart: true);
+      expect(finPrevue(c, 28), DateTime(2026, 11, 28));
+    });
+
+    test('dépenser son épargne ne vide pas les calebasses', () {
+      final d = mois(debut: DateTime(2026, 11, 28), operations: [op(TypeOperation.depense, 7000, DateTime(2026, 12, 2), compte: 'epargne', calebasse: 'marche')]);
+      final b = calculerBilan(d, DateTime(2026, 12, 10))!;
+      expect((b.sorties, b.quotidienDepenseAvant), (0, 0));
     });
 
     test('une paie en retard laisse un chiffre du jour utile', () {
@@ -117,22 +130,30 @@ void main() {
   });
 
   group('exemple d’Awa', () {
-    test('un mois cohérent, toujours daté d’aujourd’hui', () {
-      final maintenant = DateTime(2026, 12, 10, 18);
+    final maintenant = DateTime(2026, 12, 10, 18);
+
+    test('des mois cohérents, toujours datés d’aujourd’hui', () {
       final d = exempleAwa(maintenant);
       final b = calculerBilan(d, maintenant)!;
       expect(b.cycle.debut, DateTime(2026, 11, 28));
-      expect(b.revenus, 185000);
-      expect(b.nonReparti, 0);
+      expect(d.cycles.length, 15);
       expect(d.operations.every((o) => !o.date.isAfter(maintenant)), isTrue);
       expect(b.partDuJour, greaterThan(0));
+      expect(b.resteDuMois, Livre.de(d).courant);
+    });
+
+    test('aucun compte ne passe sous zéro en trois ans', () {
+      final d = exempleAwa(maintenant, mois: 36);
+      final soldes = {for (final c in d.comptes) c.id: c.soldeInitial};
+      for (final o in d.operations.reversed) {
+        surLesComptes(o, (id, v) => soldes[id] = soldes[id]! + v);
+        expect(soldes.entries.where((e) => e.value < 0), isEmpty, reason: '${o.date} ${o.note} $soldes');
+      }
     });
 
     test('les données passent par le JSON sans perte', () {
-      final d = exempleAwa(DateTime(2026, 12, 10, 18));
-      final relu = Donnees.depuisJson(d.versJson());
-      expect(relu.operations.length, d.operations.length);
-      expect(calculerBilan(relu, DateTime(2026, 12, 10, 18))!.depenses, calculerBilan(d, DateTime(2026, 12, 10, 18))!.depenses);
+      final d = exempleAwa(maintenant);
+      expect(Donnees.depuisJson(d.versJson()).versJson(), d.versJson());
     });
   });
 
@@ -141,6 +162,22 @@ void main() {
       expect(fcfa(185000), '185\u00A0000\u00A0F');
       expect(fcfa(-1200), '−1\u00A0200\u00A0F');
       expect(fcfa(0), '0\u00A0F');
+      expect(abrege(1250000), '1,3\u00A0M');
+      expect(abrege(45200), '45\u00A0k');
+      expect(pourcent(1550), '15,5\u00A0%');
+      expect(pourcentSigne(-1480), '−15\u00A0%');
+    });
+
+    test('les mots autour des nombres', () {
+      expect([parRapportAAvant(720), parRapportAAvant(-5000), parRapportAAvant(40)], ['7\u00A0% de plus qu’avant', '50\u00A0% de moins qu’avant', 'comme avant']);
+      expect([deQui('Awa'), deQui('Élise'), deQui('Yves'), deQui('Salif'), deQui('Yacouba'), deQui('Ouassim')], ['d’Awa', 'd’Élise', 'd’Yves', 'de Salif', 'de Yacouba', 'de Ouassim']);
+    });
+
+    test('le premier du mois s’écrit « 1er »', () async {
+      await initializeDateFormatting('fr');
+      expect(dateCourte(DateTime(2026, 12)), '1er décembre');
+      expect(dateLongue(DateTime(2026, 12)), 'mardi 1er décembre');
+      expect(dateAvecAnnee(DateTime(2026, 12, 2)), '2 décembre 2026');
     });
   });
 }

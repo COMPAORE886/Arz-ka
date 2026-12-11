@@ -1,40 +1,16 @@
-/// Les calculs du mois, sans interface : prochaine paie, chiffre du jour, projection.
+/// Les calculs du mois, sans interface : chiffre du jour, projection, état des calebasses.
 /// Fonctions pures, testées dans test/calculs_test.dart.
 library;
 
 import 'dart:math' as math;
 
+import 'dates.dart';
 import 'modeles.dart';
+import 'regles.dart';
 
-DateTime jour(DateTime d) => DateTime(d.year, d.month, d.day);
+export 'dates.dart';
 
-int joursDansLeMois(int annee, int mois) => DateTime(annee, mois + 1, 0).day;
-
-/// La date de paie d'un mois donné : le 31 devient le 30 ou le 28 dans les mois plus courts.
-DateTime datePaie(int annee, int mois, int jourDePaie) {
-  final normalise = DateTime(annee, mois);
-  return DateTime(normalise.year, normalise.month, math.min(jourDePaie, joursDansLeMois(normalise.year, normalise.month)));
-}
-
-/// La première date de paie strictement après `apres`.
-DateTime paieSuivante(DateTime apres, int jourDePaie) {
-  final a = jour(apres);
-  final ceMois = datePaie(a.year, a.month, jourDePaie);
-  return ceMois.isAfter(a) ? ceMois : datePaie(a.year, a.month + 1, jourDePaie);
-}
-
-/// La dernière date de paie au plus tard `le` (pour démarrer un premier cycle).
-DateTime dernierePaie(DateTime le, int jourDePaie) {
-  final d = jour(le);
-  final ceMois = datePaie(d.year, d.month, jourDePaie);
-  return !ceMois.isAfter(d) ? ceMois : datePaie(d.year, d.month - 1, jourDePaie);
-}
-
-/// Nombre de jours calendaires entre deux dates (insensible aux changements d'heure).
-int ecartJours(DateTime de, DateTime a) =>
-    DateTime.utc(a.year, a.month, a.day).difference(DateTime.utc(de.year, de.month, de.day)).inDays;
-
-/// Ce qu'une calebasse a reçu et dépensé pendant le cycle.
+/// Ce qu'une calebasse a reçu et laissé partir pendant le cycle.
 class EtatCalebasse {
   const EtatCalebasse(this.calebasse, this.prevu, this.depense);
 
@@ -47,6 +23,17 @@ class EtatCalebasse {
   /// Niveau de la calebasse, de 0 (vide) à 1 (pleine).
   double get niveau => prevu <= 0 ? 0 : (reste / prevu).clamp(0.0, 1.0);
   bool get videe => prevu > 0 && reste <= 0;
+
+  /// Un loyer payé vide sa calebasse, et c'est bien ainsi : seules les dépenses de tous les jours alertent en baissant.
+  bool get enAlerte => reste < 0 || (calebasse.genre == Genre.quotidien && prevu > 0 && niveau < 0.15);
+
+  /// Ce que veut dire une calebasse vide, selon ce qu'elle devait payer.
+  String get motVide => switch (calebasse.genre) {
+        Genre.chargeFixe => 'Payé',
+        Genre.engagement => 'Tenu',
+        Genre.epargne => 'Placé',
+        _ => 'Vide',
+      };
 }
 
 class Bilan {
@@ -56,14 +43,13 @@ class Bilan {
     required this.prochainePaie,
     required this.joursRestants,
     required this.joursDuCycle,
-    required this.revenus,
-    required this.depenses,
+    required this.entrees,
+    required this.sorties,
     required this.calebasses,
     required this.quotidienPrevu,
     required this.quotidienDepenseAvant,
     required this.quotidienDepenseAujourdhui,
     required this.aPayer,
-    required this.nonReparti,
     required this.moyenne7Jours,
     required this.paieEnRetard,
   });
@@ -75,8 +61,12 @@ class Bilan {
   /// Jours jusqu'à la paie, aujourd'hui compris (au moins 1).
   final int joursRestants;
   final int joursDuCycle;
-  final int revenus;
-  final int depenses;
+
+  /// Le report du mois d'avant, plus tout l'argent arrivé pendant le cycle.
+  final int entrees;
+
+  /// Tout ce qui est sorti des calebasses : dépenses, mais aussi épargne, dettes et tontines.
+  final int sorties;
   final List<EtatCalebasse> calebasses;
   final int quotidienPrevu;
   final int quotidienDepenseAvant;
@@ -85,16 +75,17 @@ class Bilan {
   /// Charges fixes pas encore réglées ce mois-ci.
   final int aPayer;
 
-  /// Argent reçu mais pas encore mis dans une calebasse (salaire non réparti, revenu d'à-côté).
-  final int nonReparti;
-
   /// Dépense quotidienne moyenne des sept derniers jours avant aujourd'hui ; null au premier jour du cycle.
   final double? moyenne7Jours;
 
   /// La date de paie est passée sans que le nouveau salaire ait été déclaré.
   final bool paieEnRetard;
 
-  int get resteDuMois => revenus - depenses;
+  /// Argent reçu mais pas encore mis dans une calebasse (salaire non réparti, revenu d'à-côté, report).
+  int get nonReparti => entrees - cycle.reparti;
+
+  /// Ce qu'il reste hors épargne. Égal au solde des comptes courants (vérifié par les tests).
+  int get resteDuMois => entrees - sorties;
   int get resteQuotidien => quotidienPrevu - quotidienDepenseAvant - quotidienDepenseAujourdhui;
 
   /// La part d'aujourd'hui : ce qui reste du quotidien au matin, divisé par les jours jusqu'à la paie.
@@ -117,8 +108,7 @@ class Bilan {
     final m = moyenne7Jours;
     final solde = soldeProjete;
     if (m == null || solde == null || solde >= 0 || m <= 0) return null;
-    final jours = math.max(0, resteQuotidien) / m;
-    return aujourdhui.add(Duration(days: jours.floor() + 1));
+    return plusJours(aujourdhui, (math.max(0, resteQuotidien) / m).floor() + 1);
   }
 }
 
@@ -131,54 +121,71 @@ Cycle? cycleEnCours(Donnees d, DateTime maintenant) {
   return meilleur;
 }
 
-bool _dansLeCycle(DateTime date, DateTime debut, DateTime fin) {
-  final j = jour(date);
-  return !j.isBefore(jour(debut)) && j.isBefore(jour(fin));
+/// Ce qui reste d'un cycle au matin du jour [fin] : le report proposé au cycle suivant.
+int resteDuCycle(Donnees d, Cycle cycle, DateTime fin) {
+  final livre = Livre.de(d);
+  var reste = cycle.apport;
+  for (final o in livre.entre(jour(cycle.debut), jour(fin))) {
+    reste += entreeDuMois(o, livre.estEpargne);
+    sortieDesCalebasses(o, livre.estEpargne, (_, montant) => reste -= montant);
+  }
+  return reste;
+}
+
+/// Donne à chaque cycle ce qui restait du précédent.
+List<Cycle> reporterLesRestes(Donnees d) {
+  final livre = Livre.de(d);
+  final cycles = [...d.cycles]..sort((a, b) => a.debut.compareTo(b.debut));
+  final resultat = <Cycle>[];
+  var reste = cycles.first.apport;
+  for (var i = 0; i < cycles.length; i++) {
+    final c = cycles[i].copyWith(apport: reste);
+    resultat.add(c);
+    if (i + 1 == cycles.length) break;
+    for (final o in livre.entre(jour(c.debut), jour(cycles[i + 1].debut))) {
+      reste += entreeDuMois(o, livre.estEpargne);
+      sortieDesCalebasses(o, livre.estEpargne, (_, montant) => reste -= montant);
+    }
+  }
+  return resultat;
 }
 
 Bilan? calculerBilan(Donnees d, DateTime maintenant) {
   final reglages = d.reglages;
   final cycle = cycleEnCours(d, maintenant);
   if (reglages == null || cycle == null) return null;
+  final livre = Livre.de(d);
   final aujourdhui = jour(maintenant);
-  final prochaine = paieSuivante(cycle.debut, reglages.jourDePaie);
+  final prochaine = finPrevue(cycle, reglages.jourDePaie);
   final paieEnRetard = !aujourdhui.isBefore(prochaine);
   // Si la paie est en retard, on compte comme si elle tombait demain : le chiffre du jour reste utile.
-  final finDuCycle = paieEnRetard ? aujourdhui.add(const Duration(days: 1)) : prochaine;
+  final finDuCycle = paieEnRetard ? plusJours(aujourdhui, 1) : prochaine;
   final joursRestants = math.max(1, ecartJours(aujourdhui, finDuCycle));
   final joursDuCycle = math.max(joursRestants, ecartJours(cycle.debut, finDuCycle));
 
-  final duCycle = d.operations.where((o) => _dansLeCycle(o.date, cycle.debut, finDuCycle)).toList();
-  final depensesParCalebasse = <String, int>{};
-  var depenses = 0;
-  var revenusEnPlus = 0;
-  var quotidienAvant = 0;
-  var quotidienAujourdhui = 0;
-  final genres = {for (final c in d.calebasses) c.id: c.genre};
+  final sortiesParCalebasse = <String, int>{};
   final quotidienParJour = <DateTime, int>{};
-  for (final o in duCycle) {
-    if (o.estDepense) {
-      depenses += o.montant;
-      if (o.calebasseId != null) depensesParCalebasse[o.calebasseId!] = (depensesParCalebasse[o.calebasseId!] ?? 0) + o.montant;
-      if (genres[o.calebasseId] == Genre.quotidien) {
-        if (jour(o.date) == aujourdhui) {
-          quotidienAujourdhui += o.montant;
-        } else {
-          quotidienAvant += o.montant;
-          quotidienParJour[jour(o.date)] = (quotidienParJour[jour(o.date)] ?? 0) + o.montant;
-        }
+  var entrees = cycle.apport;
+  var sorties = 0;
+  for (final o in livre.entre(jour(cycle.debut), finDuCycle)) {
+    entrees += entreeDuMois(o, livre.estEpargne);
+    sortieDesCalebasses(o, livre.estEpargne, (id, montant) {
+      sorties += montant;
+      if (id == null) return;
+      sortiesParCalebasse[id] = (sortiesParCalebasse[id] ?? 0) + montant;
+      if (livre.calebasses[id]?.genre == Genre.quotidien) {
+        final j = jour(o.date);
+        quotidienParJour[j] = (quotidienParJour[j] ?? 0) + montant;
       }
-    } else {
-      revenusEnPlus += o.montant;
-    }
+    });
   }
 
   final calebasses = [
     for (final c in [...d.calebasses]..sort((a, b) => a.ordre.compareTo(b.ordre)))
-      EtatCalebasse(c, cycle.repartition[c.id] ?? 0, depensesParCalebasse[c.id] ?? 0),
+      if (!c.archivee || (cycle.repartition[c.id] ?? 0) > 0 || (sortiesParCalebasse[c.id] ?? 0) != 0)
+        EtatCalebasse(c, cycle.repartition[c.id] ?? 0, sortiesParCalebasse[c.id] ?? 0),
   ];
-  final quotidienPrevu = calebasses.where((e) => e.calebasse.genre == Genre.quotidien).fold(0, (s, e) => s + e.prevu);
-  final aPayer = calebasses.where((e) => e.calebasse.genre == Genre.chargeFixe).fold(0, (s, e) => s + math.max(0, e.reste));
+  final quotidienAujourdhui = quotidienParJour.remove(aujourdhui) ?? 0;
 
   double? moyenne;
   final joursPasses = ecartJours(cycle.debut, aujourdhui);
@@ -186,7 +193,7 @@ Bilan? calculerBilan(Donnees d, DateTime maintenant) {
     final fenetre = math.min(7, joursPasses);
     var total = 0;
     for (var i = 1; i <= fenetre; i++) {
-      total += quotidienParJour[aujourdhui.subtract(Duration(days: i))] ?? 0;
+      total += quotidienParJour[plusJours(aujourdhui, -i)] ?? 0;
     }
     moyenne = total / fenetre;
   }
@@ -197,23 +204,33 @@ Bilan? calculerBilan(Donnees d, DateTime maintenant) {
     prochainePaie: prochaine,
     joursRestants: joursRestants,
     joursDuCycle: joursDuCycle,
-    revenus: cycle.salaire + revenusEnPlus,
-    depenses: depenses,
+    entrees: entrees,
+    sorties: sorties,
     calebasses: calebasses,
-    quotidienPrevu: quotidienPrevu,
-    quotidienDepenseAvant: quotidienAvant,
+    quotidienPrevu: calebasses.where((e) => e.calebasse.genre == Genre.quotidien).fold(0, (s, e) => s + e.prevu),
+    quotidienDepenseAvant: quotidienParJour.values.fold(0, (a, b) => a + b),
     quotidienDepenseAujourdhui: quotidienAujourdhui,
-    aPayer: aPayer,
-    nonReparti: cycle.salaire + revenusEnPlus - cycle.reparti,
+    aPayer: calebasses.where((e) => e.calebasse.genre == Genre.chargeFixe).fold(0, (s, e) => s + math.max(0, e.reste)),
     moyenne7Jours: moyenne,
     paieEnRetard: paieEnRetard,
   );
 }
 
-/// Les montants proposés, ramenés au salaire de la personne et arrondis à 500 F.
-Map<String, int> proposerRepartition(List<Calebasse> calebasses, int salaire) {
+/// Les montants proposés, ramenés à la somme à répartir et arrondis à 500 F vers le bas.
+Map<String, int> proposerRepartition(List<Calebasse> calebasses, int somme) {
   final total = calebasses.fold(0, (s, c) => s + c.prevu);
-  if (total == 0 || salaire <= 0) return {for (final c in calebasses) c.id: 0};
-  final proposition = {for (final c in calebasses) c.id: ((c.prevu * salaire / total) / 500).floor() * 500};
-  return proposition;
+  if (total == 0 || somme <= 0) return {for (final c in calebasses) c.id: 0};
+  return {for (final c in calebasses) c.id: c.prevu * somme ~/ total ~/ 500 * 500};
 }
+
+/// L'arrondi à 500 F laisse un reliquat : il va à la plus grosse calebasse du quotidien.
+Map<String, int> sansReliquat(Map<String, int> repartition, List<Calebasse> calebasses, int total) {
+  final reliquat = total - repartition.values.fold<int>(0, (a, b) => a + b);
+  if (reliquat <= 0 || calebasses.isEmpty) return repartition;
+  final quotidien = calebasses.where((c) => c.genre == Genre.quotidien).toList();
+  final cible = (quotidien.isEmpty ? calebasses : quotidien).reduce((a, b) => (repartition[b.id] ?? 0) > (repartition[a.id] ?? 0) ? b : a);
+  return {...repartition, cible.id: (repartition[cible.id] ?? 0) + reliquat};
+}
+
+/// Partage [total] en [n] parts égales ; les francs restants vont aux premières parts, toujours de la même façon.
+List<int> parts(int total, int n) => [for (var i = 0; i < n; i++) total ~/ n + (i < total % n ? 1 : 0)];

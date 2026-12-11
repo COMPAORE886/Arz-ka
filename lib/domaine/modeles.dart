@@ -1,12 +1,17 @@
-/// Les données de Boucle : calebasses, opérations, cycles de paie et réglages.
+/// Les données de Boucle : comptes, calebasses, opérations, cycles de paie et réglages.
 /// Tous les montants sont des francs CFA entiers (le franc n'a pas de centimes en pratique).
+/// Les dates sont celles du téléphone au moment de l'opération, sans conversion de fuseau.
 library;
 
+import 'plan.dart';
+
+export 'plan.dart';
+
 enum Genre {
-  chargeFixe('Charge fixe', 'Payée une fois dans le mois : réservée, elle ne compte pas dans le chiffre du jour.'),
-  quotidien('Quotidien', 'Les dépenses de tous les jours : elles font le chiffre du jour.'),
-  engagement('Engagement', 'Ce que tu as promis : famille, tontine.'),
-  imprevu('Imprévu', 'Mis de côté pour ce qu’on ne prévoit pas : santé, cérémonies.'),
+  chargeFixe('Charge fixe', 'Payée une fois dans le mois : réservée, elle ne compte pas dans le chiffre du jour.'),
+  quotidien('Quotidien', 'Les dépenses de tous les jours : elles font le chiffre du jour.'),
+  engagement('Engagement', 'Ce que tu as promis : famille, tontine, dettes.'),
+  imprevu('Imprévu', 'Mis de côté pour ce qu’on ne prévoit pas : santé, cérémonies.'),
   epargne('Épargne', 'Ce que tu gardes pour plus tard.');
 
   const Genre(this.libelle, this.explication);
@@ -15,7 +20,15 @@ enum Genre {
 }
 
 class Calebasse {
-  const Calebasse({required this.id, required this.nom, required this.icone, required this.genre, required this.prevu, required this.ordre});
+  const Calebasse({
+    required this.id,
+    required this.nom,
+    required this.icone,
+    required this.genre,
+    required this.prevu,
+    required this.ordre,
+    this.archivee = false,
+  });
 
   final String id;
   final String nom;
@@ -26,16 +39,21 @@ class Calebasse {
   final int prevu;
   final int ordre;
 
-  Calebasse copyWith({String? nom, String? icone, Genre? genre, int? prevu, int? ordre}) => Calebasse(
+  /// Rangée : elle ne reçoit plus rien, mais ses anciennes dépenses gardent son nom.
+  final bool archivee;
+
+  Calebasse copyWith({String? nom, String? icone, Genre? genre, int? prevu, int? ordre, bool? archivee}) => Calebasse(
         id: id,
         nom: nom ?? this.nom,
         icone: icone ?? this.icone,
         genre: genre ?? this.genre,
         prevu: prevu ?? this.prevu,
         ordre: ordre ?? this.ordre,
+        archivee: archivee ?? this.archivee,
       );
 
-  Map<String, Object?> versJson() => {'id': id, 'nom': nom, 'icone': icone, 'genre': genre.name, 'prevu': prevu, 'ordre': ordre};
+  Map<String, Object?> versJson() =>
+      {'id': id, 'nom': nom, 'icone': icone, 'genre': genre.name, 'prevu': prevu, 'ordre': ordre, 'archivee': archivee};
 
   factory Calebasse.depuisJson(Map<String, Object?> j) => Calebasse(
         id: j['id'] as String,
@@ -44,30 +62,204 @@ class Calebasse {
         genre: Genre.values.byName(j['genre'] as String),
         prevu: j['prevu'] as int,
         ordre: j['ordre'] as int,
+        archivee: vrai(j['archivee']),
       );
 }
 
-enum TypeOperation { depense, revenu }
+enum TypeCompte {
+  especes('Espèces', 'billet'),
+  orangeMoney('Orange Money', 'telephone'),
+  moovMoney('Moov Money', 'telephone'),
+  autreMobile('Autre Mobile Money', 'telephone'),
+  banque('Banque', 'banque'),
+  epargne('Épargne', 'cauri'),
+  autre('Autre', 'portefeuille');
+
+  const TypeCompte(this.libelle, this.icone);
+  final String libelle;
+  final String icone;
+}
+
+/// Un endroit où se trouve l'argent.
+class Compte {
+  const Compte({required this.id, required this.nom, required this.type, this.soldeInitial = 0, required this.ouvertLe, this.ordre = 0, this.archive = false});
+
+  final String id;
+  final String nom;
+  final TypeCompte type;
+
+  /// Ce qu'il y avait dessus quand on l'a ajouté à Boucle.
+  final int soldeInitial;
+  final DateTime ouvertLe;
+  final int ordre;
+  final bool archive;
+
+  /// L'argent d'un compte d'épargne reste hors des calebasses et du chiffre du jour.
+  bool get estEpargne => type == TypeCompte.epargne;
+
+  Compte copyWith({String? nom, TypeCompte? type, int? soldeInitial, int? ordre, bool? archive}) => Compte(
+        id: id,
+        nom: nom ?? this.nom,
+        type: type ?? this.type,
+        soldeInitial: soldeInitial ?? this.soldeInitial,
+        ouvertLe: ouvertLe,
+        ordre: ordre ?? this.ordre,
+        archive: archive ?? this.archive,
+      );
+
+  Map<String, Object?> versJson() => {
+        'id': id,
+        'nom': nom,
+        'type': type.name,
+        'solde_initial': soldeInitial,
+        'ouvert_le': ouvertLe.toIso8601String(),
+        'ordre': ordre,
+        'archive': archive,
+      };
+
+  factory Compte.depuisJson(Map<String, Object?> j) => Compte(
+        id: j['id'] as String,
+        nom: j['nom'] as String,
+        type: TypeCompte.values.byName(j['type'] as String),
+        soldeInitial: j['solde_initial'] as int,
+        ouvertLe: DateTime.parse(j['ouvert_le'] as String),
+        ordre: j['ordre'] as int,
+        archive: vrai(j['archive']),
+      );
+}
+
+/// Ce que fait chaque type d'opération est écrit dans regles.dart, et nulle part ailleurs.
+enum TypeOperation {
+  depense('Dépense'),
+  revenu('Revenu'),
+  salaire('Salaire'),
+  transfert('Transfert'),
+  remboursement('Remboursement'),
+  ajustement('Ajustement'),
+  dette('Dette'),
+  tontine('Tontine');
+
+  const TypeOperation(this.libelle);
+  final String libelle;
+}
 
 class Operation {
-  const Operation({required this.id, required this.type, required this.montant, required this.date, this.calebasseId, this.note = ''});
+  const Operation({
+    required this.id,
+    required this.type,
+    required this.montant,
+    required this.date,
+    required this.compteId,
+    this.versCompteId,
+    this.frais = 0,
+    this.interets = 0,
+    this.entrant = false,
+    this.calebasseId,
+    this.parts = const {},
+    this.note = '',
+    this.ficheId,
+    this.detteId,
+    this.tontineId,
+    this.origineId,
+    this.echeanceId,
+    this.echeanceDate,
+  });
 
   final String id;
   final TypeOperation type;
+
+  /// Toujours positif : le sens vient du type, et de [entrant] pour un ajustement, une dette ou une tontine.
   final int montant;
   final DateTime date;
+  final String compteId;
+
+  /// Compte d'arrivée d'un transfert.
+  final String? versCompteId;
+
+  /// Frais d'un transfert, payés en plus par le compte de départ.
+  final int frais;
+
+  /// Part d'intérêts et de frais comprise dans le montant d'un remboursement de dette.
+  final int interets;
+
+  /// L'argent arrive-t-il (vrai) ou part-il (faux) ? Utile aux ajustements, dettes et tontines.
+  final bool entrant;
   final String? calebasseId;
+
+  /// Dépense partagée entre plusieurs calebasses (identifiant → francs) ; leur somme vaut le montant.
+  final Map<String, int> parts;
   final String note;
+  final String? ficheId;
+  final String? detteId;
+  final String? tontineId;
+
+  /// La dépense d'origine d'un remboursement.
+  final String? origineId;
+
+  /// L'échéance confirmée par cette opération, et sa date : une même échéance ne se confirme qu'une fois.
+  final String? echeanceId;
+  final DateTime? echeanceDate;
 
   bool get estDepense => type == TypeOperation.depense;
+
+  /// Les mots précédés de « # » dans la note servent d'étiquettes.
+  Iterable<String> get etiquettes => RegExp(r'#([\p{L}\d_-]+)', unicode: true).allMatches(note).map((m) => m[1]!.toLowerCase());
+
+  Operation copyWith({
+    String? id,
+    TypeOperation? type,
+    int? montant,
+    DateTime? date,
+    String? compteId,
+    int? frais,
+    int? interets,
+    Map<String, int>? parts,
+    String? note,
+    String? Function()? calebasseId,
+    String? Function()? versCompteId,
+    String? Function()? echeanceId,
+    DateTime? Function()? echeanceDate,
+  }) =>
+      Operation(
+        id: id ?? this.id,
+        type: type ?? this.type,
+        montant: montant ?? this.montant,
+        date: date ?? this.date,
+        compteId: compteId ?? this.compteId,
+        versCompteId: versCompteId == null ? this.versCompteId : versCompteId(),
+        frais: frais ?? this.frais,
+        interets: interets ?? this.interets,
+        entrant: entrant,
+        calebasseId: calebasseId == null ? this.calebasseId : calebasseId(),
+        parts: parts ?? this.parts,
+        note: note ?? this.note,
+        ficheId: ficheId,
+        detteId: detteId,
+        tontineId: tontineId,
+        origineId: origineId,
+        echeanceId: echeanceId == null ? this.echeanceId : echeanceId(),
+        echeanceDate: echeanceDate == null ? this.echeanceDate : echeanceDate(),
+      );
 
   Map<String, Object?> versJson() => {
         'id': id,
         'type': type.name,
         'montant': montant,
         'date': date.toIso8601String(),
+        'compte': compteId,
+        'vers_compte': versCompteId,
+        'frais': frais,
+        'interets': interets,
+        'entrant': entrant,
         'calebasse': calebasseId,
+        'parts': parts,
         'note': note,
+        'fiche': ficheId,
+        'dette': detteId,
+        'tontine': tontineId,
+        'origine': origineId,
+        'echeance': echeanceId,
+        'echeance_date': echeanceDate?.toIso8601String(),
       };
 
   factory Operation.depuisJson(Map<String, Object?> j) => Operation(
@@ -75,20 +267,33 @@ class Operation {
         type: TypeOperation.values.byName(j['type'] as String),
         montant: j['montant'] as int,
         date: DateTime.parse(j['date'] as String),
+        compteId: j['compte'] as String,
+        versCompteId: j['vers_compte'] as String?,
+        frais: j['frais'] as int,
+        interets: j['interets'] as int,
+        entrant: vrai(j['entrant']),
         calebasseId: j['calebasse'] as String?,
-        note: (j['note'] as String?) ?? '',
+        parts: francsParCle(j['parts']),
+        note: j['note'] as String,
+        ficheId: j['fiche'] as String?,
+        detteId: j['dette'] as String?,
+        tontineId: j['tontine'] as String?,
+        origineId: j['origine'] as String?,
+        echeanceId: j['echeance'] as String?,
+        echeanceDate: dateOuNull(j['echeance_date']),
       );
 }
 
 /// Une période de paie : du jour où le salaire tombe au suivant.
 class Cycle {
-  const Cycle({required this.id, required this.debut, required this.salaire, required this.repartition, this.depart = false});
+  const Cycle({required this.id, required this.debut, required this.apport, required this.repartition, this.depart = false});
 
   final String id;
   final DateTime debut;
 
-  /// Le salaire reçu, ou pour un cycle de départ ce qui restait de la dernière paie.
-  final int salaire;
+  /// Ce qui restait du cycle d'avant (ou ce qu'on avait en poche au premier lancement).
+  /// Négatif si le mois précédent s'est terminé à découvert. Le salaire, lui, est une opération.
+  final int apport;
 
   /// Premier cycle commencé entre deux paies, le jour où l'on a installé Boucle.
   final bool depart;
@@ -98,30 +303,53 @@ class Cycle {
 
   int get reparti => repartition.values.fold(0, (a, b) => a + b);
 
-  Cycle copyWith({Map<String, int>? repartition, int? salaire}) =>
-      Cycle(id: id, debut: debut, salaire: salaire ?? this.salaire, repartition: repartition ?? this.repartition, depart: depart);
+  Cycle copyWith({Map<String, int>? repartition, int? apport}) =>
+      Cycle(id: id, debut: debut, apport: apport ?? this.apport, repartition: repartition ?? this.repartition, depart: depart);
 
-  Map<String, Object?> versJson() => {
-        'id': id,
-        'debut': debut.toIso8601String(),
-        'salaire': salaire,
-        'repartition': repartition,
-        if (depart) 'depart': true,
-      };
+  Map<String, Object?> versJson() =>
+      {'id': id, 'debut': debut.toIso8601String(), 'apport': apport, 'depart': depart, 'repartition': repartition};
 
   factory Cycle.depuisJson(Map<String, Object?> j) => Cycle(
         id: j['id'] as String,
         debut: DateTime.parse(j['debut'] as String),
-        salaire: j['salaire'] as int,
-        repartition: (j['repartition'] as Map).map((k, v) => MapEntry(k as String, v as int)),
-        depart: j['depart'] == true,
+        apport: j['apport'] as int,
+        depart: vrai(j['depart']),
+        repartition: francsParCle(j['repartition']),
       );
 }
 
-enum ChoixTheme { systeme, clair, sombre }
+enum ChoixTheme {
+  systeme('Comme le téléphone'),
+  clair('Clair'),
+  sombre('Sombre'),
+  noir('Noir profond');
+
+  const ChoixTheme(this.libelle);
+  final String libelle;
+}
+
+/// Les blocs de l'accueil que l'on peut masquer et ranger. Le chiffre du jour, lui, reste toujours en tête.
+enum ModuleAccueil {
+  aVenir('Ce qui arrive'),
+  calebasses('Les calebasses'),
+  comptes('Mes comptes'),
+  objectifs('Mes objectifs'),
+  dernieres('Dernières opérations');
+
+  const ModuleAccueil(this.libelle);
+  final String libelle;
+}
 
 class Reglages {
-  const Reglages({required this.salaireHabituel, required this.jourDePaie, this.prenom = '', this.theme = ChoixTheme.systeme});
+  const Reglages({
+    required this.salaireHabituel,
+    required this.jourDePaie,
+    this.prenom = '',
+    this.theme = ChoixTheme.systeme,
+    this.discret = false,
+    this.modules = ModuleAccueil.values,
+    this.derniereSauvegarde,
+  });
 
   final int salaireHabituel;
 
@@ -130,54 +358,164 @@ class Reglages {
   final String prenom;
   final ChoixTheme theme;
 
-  Reglages copyWith({int? salaireHabituel, int? jourDePaie, String? prenom, ChoixTheme? theme}) => Reglages(
+  /// Mode discret : les montants sont masqués tant qu'on ne les demande pas.
+  final bool discret;
+
+  /// Les blocs visibles de l'accueil, dans l'ordre voulu.
+  final List<ModuleAccueil> modules;
+  final DateTime? derniereSauvegarde;
+
+  Reglages copyWith({
+    int? salaireHabituel,
+    int? jourDePaie,
+    String? prenom,
+    ChoixTheme? theme,
+    bool? discret,
+    List<ModuleAccueil>? modules,
+    DateTime? derniereSauvegarde,
+  }) =>
+      Reglages(
         salaireHabituel: salaireHabituel ?? this.salaireHabituel,
         jourDePaie: jourDePaie ?? this.jourDePaie,
         prenom: prenom ?? this.prenom,
         theme: theme ?? this.theme,
+        discret: discret ?? this.discret,
+        modules: modules ?? this.modules,
+        derniereSauvegarde: derniereSauvegarde ?? this.derniereSauvegarde,
       );
 
-  Map<String, Object?> versJson() => {'salaire': salaireHabituel, 'jour': jourDePaie, 'prenom': prenom, 'theme': theme.name};
+  Map<String, Object?> versJson() => {
+        'salaire': salaireHabituel,
+        'jour': jourDePaie,
+        'prenom': prenom,
+        'theme': theme.name,
+        'discret': discret,
+        'modules': [for (final m in modules) m.name],
+        'derniere_sauvegarde': derniereSauvegarde?.toIso8601String(),
+      };
 
   factory Reglages.depuisJson(Map<String, Object?> j) => Reglages(
         salaireHabituel: j['salaire'] as int,
         jourDePaie: j['jour'] as int,
         prenom: (j['prenom'] as String?) ?? '',
         theme: ChoixTheme.values.byName((j['theme'] as String?) ?? 'systeme'),
+        discret: vrai(j['discret']),
+        modules: j['modules'] == null ? ModuleAccueil.values : [for (final m in j['modules'] as List) ModuleAccueil.values.byName(m as String)],
+        derniereSauvegarde: dateOuNull(j['derniere_sauvegarde']),
       );
 }
 
+/// Tout ce que Boucle connaît, à un instant donné. Immuable : chaque action en produit une nouvelle version.
 class Donnees {
-  const Donnees({this.reglages, this.calebasses = const [], this.cycles = const [], this.operations = const []});
+  const Donnees({
+    this.reglages,
+    this.comptes = const [],
+    this.calebasses = const [],
+    this.cycles = const [],
+    this.operations = const [],
+    this.modeles = const [],
+    this.fiches = const [],
+    this.echeances = const [],
+    this.objectifs = const [],
+    this.allocations = const [],
+    this.dettes = const [],
+    this.tontines = const [],
+    this.scenarios = const [],
+    this.pieces = const [],
+  });
 
   final Reglages? reglages;
+  final List<Compte> comptes;
   final List<Calebasse> calebasses;
   final List<Cycle> cycles;
+
+  /// De la plus récente à la plus ancienne.
   final List<Operation> operations;
+  final List<ModelePaie> modeles;
+  final List<Fiche> fiches;
+  final List<Echeance> echeances;
+  final List<Objectif> objectifs;
+  final List<Allocation> allocations;
+  final List<Dette> dettes;
+  final List<Tontine> tontines;
+  final List<Scenario> scenarios;
+  final List<Piece> pieces;
 
-  bool get configure => reglages != null && cycles.isNotEmpty;
+  bool get configure => reglages != null && cycles.isNotEmpty && comptes.isNotEmpty;
 
-  Donnees copyWith({Reglages? reglages, List<Calebasse>? calebasses, List<Cycle>? cycles, List<Operation>? operations}) => Donnees(
+  Donnees copyWith({
+    Reglages? reglages,
+    List<Compte>? comptes,
+    List<Calebasse>? calebasses,
+    List<Cycle>? cycles,
+    List<Operation>? operations,
+    List<ModelePaie>? modeles,
+    List<Fiche>? fiches,
+    List<Echeance>? echeances,
+    List<Objectif>? objectifs,
+    List<Allocation>? allocations,
+    List<Dette>? dettes,
+    List<Tontine>? tontines,
+    List<Scenario>? scenarios,
+    List<Piece>? pieces,
+  }) =>
+      Donnees(
         reglages: reglages ?? this.reglages,
+        comptes: comptes ?? this.comptes,
         calebasses: calebasses ?? this.calebasses,
         cycles: cycles ?? this.cycles,
         operations: operations ?? this.operations,
+        modeles: modeles ?? this.modeles,
+        fiches: fiches ?? this.fiches,
+        echeances: echeances ?? this.echeances,
+        objectifs: objectifs ?? this.objectifs,
+        allocations: allocations ?? this.allocations,
+        dettes: dettes ?? this.dettes,
+        tontines: tontines ?? this.tontines,
+        scenarios: scenarios ?? this.scenarios,
+        pieces: pieces ?? this.pieces,
       );
 
-  static const int version = 1;
+  /// Version du format de sauvegarde. La version 1 se lit avec migration_v1.dart.
+  static const int version = 2;
 
   Map<String, Object?> versJson() => {
         'version': version,
+        'devise': 'XOF',
         'reglages': reglages?.versJson(),
-        'calebasses': [for (final c in calebasses) c.versJson()],
-        'cycles': [for (final c in cycles) c.versJson()],
-        'operations': [for (final o in operations) o.versJson()],
+        'comptes': [for (final x in comptes) x.versJson()],
+        'calebasses': [for (final x in calebasses) x.versJson()],
+        'cycles': [for (final x in cycles) x.versJson()],
+        'operations': [for (final x in operations) x.versJson()],
+        'modeles': [for (final x in modeles) x.versJson()],
+        'fiches': [for (final x in fiches) x.versJson()],
+        'echeances': [for (final x in echeances) x.versJson()],
+        'objectifs': [for (final x in objectifs) x.versJson()],
+        'allocations': [for (final x in allocations) x.versJson()],
+        'dettes': [for (final x in dettes) x.versJson()],
+        'tontines': [for (final x in tontines) x.versJson()],
+        'scenarios': [for (final x in scenarios) x.versJson()],
+        'pieces': [for (final x in pieces) x.versJson()],
       };
 
-  factory Donnees.depuisJson(Map<String, Object?> j) => Donnees(
-        reglages: j['reglages'] == null ? null : Reglages.depuisJson((j['reglages'] as Map).cast<String, Object?>()),
-        calebasses: [for (final c in (j['calebasses'] as List? ?? const [])) Calebasse.depuisJson((c as Map).cast<String, Object?>())],
-        cycles: [for (final c in (j['cycles'] as List? ?? const [])) Cycle.depuisJson((c as Map).cast<String, Object?>())],
-        operations: [for (final o in (j['operations'] as List? ?? const [])) Operation.depuisJson((o as Map).cast<String, Object?>())],
-      );
+  factory Donnees.depuisJson(Map<String, Object?> j) {
+    List<T> liste<T>(String cle, T Function(Map<String, Object?>) lire) =>
+        [for (final x in (j[cle] as List? ?? const [])) lire((x as Map).cast<String, Object?>())];
+    return Donnees(
+      reglages: j['reglages'] == null ? null : Reglages.depuisJson((j['reglages'] as Map).cast<String, Object?>()),
+      comptes: liste('comptes', Compte.depuisJson),
+      calebasses: liste('calebasses', Calebasse.depuisJson),
+      cycles: liste('cycles', Cycle.depuisJson),
+      operations: liste('operations', Operation.depuisJson),
+      modeles: liste('modeles', ModelePaie.depuisJson),
+      fiches: liste('fiches', Fiche.depuisJson),
+      echeances: liste('echeances', Echeance.depuisJson),
+      objectifs: liste('objectifs', Objectif.depuisJson),
+      allocations: liste('allocations', Allocation.depuisJson),
+      dettes: liste('dettes', Dette.depuisJson),
+      tontines: liste('tontines', Tontine.depuisJson),
+      scenarios: liste('scenarios', Scenario.depuisJson),
+      pieces: liste('pieces', Piece.depuisJson),
+    );
+  }
 }
