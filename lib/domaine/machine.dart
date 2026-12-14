@@ -196,7 +196,9 @@ List<Levier> leviersProposes(Donnees d, Periode periode, DateTime maintenant) {
     });
     if (o.sousPointId case final s?) points[s] = (points[s] ?? 0) + o.montant;
     if (o.montant <= petiteDepense) petites += o.montant;
-    if (o.note.trim().length >= 3) {
+    // Retirer le loyer ou une facture d'un mois rejoué ne dirait rien d'utile : on propose les dépenses qui se décident.
+    final fixe = parts.keys.every((id) => livre.calebasses[id]?.genre == Genre.chargeFixe);
+    if (!fixe && o.note.trim().length >= 3) {
       final cle = plat(o.note).trim();
       mots[cle] = (mots[cle]?.$1 ?? o.note.trim(), (mots[cle]?.$2 ?? 0) + o.montant);
     }

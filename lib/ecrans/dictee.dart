@@ -15,6 +15,7 @@ import '../domaine/calculs.dart';
 import '../domaine/dictee.dart';
 import '../domaine/format.dart';
 import '../domaine/modeles.dart';
+import '../domaine/verifications.dart' show premierJour;
 import '../donnees/fichiers.dart';
 import '../donnees/voix.dart';
 import '../etat/etat_app.dart';
@@ -325,7 +326,10 @@ class _CarteLigne extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.only(left: 10),
                 child: Wrap(spacing: 8, runSpacing: 0, children: [
-                  puce(Icons.event_rounded, jourFamilier(l.date, etat.maintenant), null),
+                  puce(Icons.event_rounded, jourFamilier(l.date, etat.maintenant), () async {
+                    final d = await demanderDate(context, initiale: l.date, premiere: premierJour(etat.donnees) ?? etat.maintenant, derniere: etat.maintenant, aide: 'Quel jour\u00A0?');
+                    if (d != null) surChange(l.copyWith(date: d));
+                  }),
                   puce(l.revenu ? Icons.south_west_rounded : Icons.north_east_rounded, l.revenu ? 'Reçu' : 'Dépensé', () => surChange(l.copyWith(revenu: !l.revenu, calebasseId: () => null, sousPointId: () => null))),
                   if (!l.revenu)
                     puce(l.calebasseId == null ? Icons.water_drop_outlined : iconeDe(etat.calebasse(l.calebasseId)?.icone ?? 'autre'), etat.calebasse(l.calebasseId)?.nom ?? 'Calebasse', () async {

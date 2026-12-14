@@ -121,7 +121,9 @@ class _EcranAnneeEnImagesState extends State<EcranAnneeEnImages> with SingleTick
               detail: 'Le ${joursDeLaSemaine[calme]} est le plus calme. Pour les dépenses de tous les jours.',
               visuel: _Semaine(cher: cher, calme: calme),
             ),
-      (context) => _Page(
+      // Aucun jour sans dépense : la page ne dirait rien d'utile.
+      if (r.joursSansDepense > 0)
+        (context) => _Page(
             sur: 'Des jours tranquilles',
             grand: '${r.joursSansDepense} ${pluriel(r.joursSansDepense, 'jour')} sans dépense',
             detail: 'Sur ${r.joursConnus} jours suivis.',

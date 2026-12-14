@@ -73,6 +73,10 @@ void main() {
       expect((sans.etat, sans.prete), (EtatLigne.sansMontant, false));
       expect(sans.copyWith(montant: 500).prete, isFalse, reason: 'il manque encore la calebasse');
       expect(sans.copyWith(montant: 500, calebasseId: () => 'marche').prete, isTrue);
+      // Un jour à venir se corrige en choisissant un jour vécu ; sans somme, la ligne attend toujours.
+      final demain = lireDictee('deux mille au marché demain', awa, maintenant).single;
+      expect(demain.copyWith(date: DateTime(2026, 12, 9)).prete, isTrue);
+      expect(sans.copyWith(date: DateTime(2026, 12, 9)).etat, EtatLigne.sansMontant);
     });
   });
 

@@ -90,16 +90,21 @@ class LigneDictee {
 
   bool get prete => etat == EtatLigne.prete && montant != null && (revenu || calebasseId != null);
 
-  LigneDictee copyWith({String? libelle, int? montant, bool? revenu, String? Function()? calebasseId, String? Function()? sousPointId, String? Function()? compteId}) => LigneDictee(
+  /// [date] doit déjà être un jour permis (vécu, et connu d'Arzèka) : la feuille ne propose que ceux-là.
+  LigneDictee copyWith({String? libelle, int? montant, DateTime? date, bool? revenu, String? Function()? calebasseId, String? Function()? sousPointId, String? Function()? compteId}) => LigneDictee(
         texte: texte,
         libelle: libelle ?? this.libelle,
         montant: montant ?? this.montant,
-        date: date,
+        date: date ?? this.date,
         revenu: revenu ?? this.revenu,
         calebasseId: calebasseId == null ? this.calebasseId : calebasseId(),
         sousPointId: sousPointId == null ? this.sousPointId : sousPointId(),
         compteId: compteId == null ? this.compteId : compteId(),
-        etat: montant == null ? etat : (etat == EtatLigne.sansMontant ? EtatLigne.prete : etat),
+        etat: (montant ?? this.montant) == null
+            ? EtatLigne.sansMontant
+            : date != null || etat == EtatLigne.sansMontant
+                ? EtatLigne.prete
+                : etat,
       );
 }
 
