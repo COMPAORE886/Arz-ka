@@ -22,6 +22,7 @@ import 'a_venir.dart';
 import 'ajouter.dart';
 import 'carnet.dart';
 import 'coquille.dart';
+import 'mes_mois.dart';
 import 'operations.dart';
 import 'saisie.dart';
 
@@ -138,6 +139,7 @@ class _EcranCalendrierState extends State<EcranCalendrier> {
                       _choisi = auj;
                     }),
                   ),
+                IconButton(tooltip: 'Mes mois, année par année', icon: Icon(Icons.calendar_view_month_rounded, color: p.texteDoux), onPressed: () => ouvrirMesMois(context)),
                 IconButton(tooltip: 'Mon carnet', icon: Icon(Icons.menu_book_rounded, color: p.texteDoux), onPressed: () => ouvrirCarnet(context)),
               ]),
             ),

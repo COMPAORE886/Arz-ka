@@ -23,6 +23,7 @@ import '../theme/theme.dart';
 import 'a_venir.dart';
 import 'conseiller.dart';
 import 'coquille.dart';
+import 'mes_mois.dart';
 import 'operations.dart';
 import 'rapports.dart';
 import 'saisie.dart';
@@ -192,6 +193,7 @@ class _EcranDepensesState extends State<EcranDepenses> {
               padding: const EdgeInsets.fromLTRB(20, 14, 8, 0),
               child: Row(children: [
                 Expanded(child: Semantics(header: true, child: Text('Dépenses', style: manrope(28, graisse: 800, couleur: p.texte, espacement: -0.6)))),
+                IconButton(tooltip: 'Mes mois, année par année', icon: Icon(Icons.calendar_view_month_rounded, color: p.texteDoux), onPressed: () => ouvrirMesMois(context)),
                 IconButton(
                   tooltip: 'Exporter ces dépenses',
                   icon: Icon(Icons.ios_share_rounded, color: p.texteDoux),
@@ -643,7 +645,9 @@ class _EcranDepensesState extends State<EcranDepenses> {
 
   List<Widget> _mois(BuildContext context, EtatApp etat, _Vue v, Map<String?, Color> couleurs) {
     final mois = v.long.parMois.keys.toList();
-    if (mois.length < 2 || v.long.total <= 0) return const [];
+    if (mois.length < 2 || v.long.total <= 0) {
+      return [_marge(Align(alignment: Alignment.centerLeft, child: TextButton.icon(onPressed: () => ouvrirMesMois(context), icon: const Icon(Icons.calendar_view_month_rounded), label: const Text('Mes mois, année par année'))), haut: 14)];
+    }
     final p = context.palette;
     final totaux = [for (final m in mois) v.long.parMois[m]!.values.fold(0, (s, x) => s + x)];
     int somme(String? id, DateTime m) => v.long.parMois[m]![id] ?? 0;
@@ -658,16 +662,16 @@ class _EcranDepensesState extends State<EcranDepenses> {
     final lignes = v.long.calebassesTriees.take(10).toList();
     final ligne = _ligneChaleur == null || _ligneChaleur! >= lignes.length ? null : lignes[_ligneChaleur!];
     return [
-      _titre('Mois après mois'),
+      _titre('Mois après mois', action: 'Tous mes mois', surAction: () => ouvrirMesMois(context)),
       _marge(Carte(
         padding: const EdgeInsets.fromLTRB(10, 14, 12, 12),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          BarresEmpilees(mois: mois, couches: couches, moyenne: moyenne, choisi: i, surChoix: (x) => setState(() => _moisEmpile = x)),
+          BarresEmpilees(mois: mois, couches: couches, moyenne: moyenne, choisi: i, surChoix: (x) => x == _moisEmpile ? ouvrirUnMois(context, mois[x]) : setState(() => _moisEmpile = x)),
           Padding(
             padding: const EdgeInsets.fromLTRB(8, 10, 8, 10),
             child: Text(
               i != null
-                  ? '${majuscule(moisEtAnnee(mois[i]))}\u00A0: ${context.f(totaux[i])}${moyenne == null ? '' : ', ${context.f((totaux[i] - moyenne).abs())} de ${totaux[i] >= moyenne ? 'plus' : 'moins'} que ta moyenne'}.'
+                  ? '${majuscule(moisEtAnnee(mois[i]))}\u00A0: ${context.f(totaux[i])}${moyenne == null ? '' : ', ${context.f((totaux[i] - moyenne).abs())} de ${totaux[i] >= moyenne ? 'plus' : 'moins'} que ta moyenne'}. Touche-le encore pour l’ouvrir.'
                   : moyenne == null
                       ? 'Touche un mois pour lire ses chiffres.'
                       : 'En moyenne ${context.f(moyenne)} par mois complet, le trait en pointillés. Touche un mois.',

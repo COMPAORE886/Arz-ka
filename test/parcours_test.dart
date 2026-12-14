@@ -12,6 +12,7 @@ import 'package:arzeka/ecrans/calebasses.dart';
 import 'package:arzeka/ecrans/carnet.dart';
 import 'package:arzeka/ecrans/conseiller.dart';
 import 'package:arzeka/ecrans/fiches.dart';
+import 'package:arzeka/ecrans/mes_mois.dart';
 import 'package:arzeka/ecrans/objectifs.dart';
 import 'package:arzeka/ecrans/operations.dart';
 import 'package:arzeka/ecrans/saisie.dart';
@@ -149,6 +150,28 @@ void main() {
     expect(find.byType(EcranOperations), findsOneWidget);
     await _retour(tester);
     expect(find.byType(EcranOperations), findsNothing);
+  });
+
+  testWidgets('« Mes mois » : une année en douze cases, un mois ouvert, ses sous-points, puis le mois d’avant', (tester) async {
+    await lancerAvecAwa(tester);
+    await onglet(tester, 'Dépenses');
+    await tester.tap(find.byTooltip('Mes mois, année par année'));
+    await tester.pumpAndSettle();
+    expect(find.byType(EcranMesMois), findsOneWidget);
+    expect(find.text('Dépensé depuis le 1er janvier'), findsOneWidget);
+    await _toucher(tester, find.text('2025'));
+    expect(find.text('Dépensé en 2025'), findsOneWidget);
+    await _toucher(tester, find.text('2026').first);
+    await _toucher(tester, find.bySemanticsLabel(RegExp('^Novembre 2026')));
+    expect(find.text('Novembre 2026'), findsOneWidget);
+    await _chercher(tester, find.text('Marché et repas'));
+    await _toucher(tester, find.text('Marché et repas'));
+    expect(find.text('Repas de midi'), findsOneWidget);
+    await tester.tap(find.byTooltip('Mois précédent'));
+    await tester.pumpAndSettle();
+    expect(find.text('Octobre 2026'), findsOneWidget);
+    await toutParcourir(tester);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('toucher une part l’écrit au centre de l’anneau', (tester) async {
