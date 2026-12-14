@@ -11,7 +11,7 @@ import sys
 from pathlib import Path
 
 # Demander l'empreinte ou le visage (la première est l'ancien nom, pour Android 7 à 9).
-ATTENDUES = {"android.permission.USE_FINGERPRINT", "android.permission.USE_BIOMETRIC"}
+ATTENDUES = {"android.permission.USE_FINGERPRINT", "android.permission.USE_BIOMETRIC", "android.permission.RECORD_AUDIO"}
 
 
 def outils() -> Path:

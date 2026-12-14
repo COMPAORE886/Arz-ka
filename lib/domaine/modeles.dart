@@ -395,6 +395,7 @@ class Reglages {
     this.derniereSauvegarde,
     this.conseilsRanges = const {},
     this.joursDeTravail = const {1, 2, 3, 4, 5},
+    this.voixDuTelephone = false,
   });
 
   final int salaireHabituel;
@@ -417,6 +418,9 @@ class Reglages {
   /// Les jours travaillés, de 1 (lundi) à 7 (dimanche).
   final Set<int> joursDeTravail;
 
+  /// La personne accepte le service vocal du téléphone, qui peut passer par Internet, quand l'écoute hors connexion manque.
+  final bool voixDuTelephone;
+
   Reglages copyWith({
     int? salaireHabituel,
     int? jourDePaie,
@@ -427,6 +431,7 @@ class Reglages {
     DateTime? derniereSauvegarde,
     Map<String, DateTime>? conseilsRanges,
     Set<int>? joursDeTravail,
+    bool? voixDuTelephone,
   }) =>
       Reglages(
         salaireHabituel: salaireHabituel ?? this.salaireHabituel,
@@ -438,6 +443,7 @@ class Reglages {
         derniereSauvegarde: derniereSauvegarde ?? this.derniereSauvegarde,
         conseilsRanges: conseilsRanges ?? this.conseilsRanges,
         joursDeTravail: joursDeTravail ?? this.joursDeTravail,
+        voixDuTelephone: voixDuTelephone ?? this.voixDuTelephone,
       );
 
   Map<String, Object?> versJson() => {
@@ -452,6 +458,7 @@ class Reglages {
         'derniere_sauvegarde': derniereSauvegarde?.toIso8601String(),
         'conseils_ranges': {for (final e in conseilsRanges.entries) e.key: e.value.toIso8601String()},
         'jours_de_travail': [...joursDeTravail]..sort(),
+        'voix_du_telephone': voixDuTelephone,
       };
 
   factory Reglages.depuisJson(Map<String, Object?> j) => Reglages(
@@ -464,6 +471,7 @@ class Reglages {
         derniereSauvegarde: dateOuNull(j['derniere_sauvegarde']),
         conseilsRanges: {for (final e in (j['conseils_ranges'] as Map? ?? const {}).entries) e.key as String: DateTime.parse(e.value as String)},
         joursDeTravail: {...(j['jours_de_travail'] as List? ?? const [1, 2, 3, 4, 5]).cast<int>()},
+        voixDuTelephone: vrai(j['voix_du_telephone']),
       );
 
   /// Les blocs de la version 1.1, la dernière à ne pas écrire ceux qu'elle connaissait.

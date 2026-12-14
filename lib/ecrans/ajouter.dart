@@ -11,6 +11,7 @@ import '../etat/etat_app.dart';
 import '../theme/theme.dart';
 import 'a_venir.dart';
 import 'carnet.dart';
+import 'dictee.dart';
 import 'saisie.dart';
 
 /// [date] : le jour touché dans le calendrier. Une dépense ne se note pas dans l'avenir : elle se prévoit.
@@ -30,7 +31,7 @@ Future<void> ouvrirAjout(BuildContext context, {DateTime? date}) async {
           child: Text(date == null ? 'Que veux-tu noter\u00A0?' : majuscule(dateLongue(date)), style: manrope(19, graisse: 760, couleur: p.texte)),
         ),
         for (final a in _Ajout.values)
-          if (!(futur && a.vecu) && !(passe && a == _Ajout.echeance))
+          if (!(futur && a.vecu) && !(passe && a == _Ajout.echeance) && !(date != null && a == _Ajout.voix))
             ListTile(
               contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 2),
               leading: Container(
@@ -48,6 +49,8 @@ Future<void> ouvrirAjout(BuildContext context, {DateTime? date}) async {
   });
   if (choix == null || !context.mounted) return;
   switch (choix) {
+    case _Ajout.voix:
+      await ouvrirDictee(context);
     case _Ajout.depense:
       await ouvrirSaisie(context, date: date);
     case _Ajout.rentree:
@@ -60,6 +63,7 @@ Future<void> ouvrirAjout(BuildContext context, {DateTime? date}) async {
 }
 
 enum _Ajout {
+  voix(Icons.mic_rounded, 'À la voix', 'Dis-le\u00A0: «\u00A0deux mille au marché et mille de crédit\u00A0».', vecu: true),
   depense(Icons.shopping_basket_rounded, 'Une dépense', 'Elle sort d’une calebasse et d’un compte.', vecu: true),
   rentree(Icons.savings_rounded, 'De l’argent reçu', 'Un petit travail, un cadeau, une vente.', vecu: true),
   note(Icons.edit_note_rounded, 'Une note dans le carnet', 'Un prix, une idée, une dépense prévue, des heures en plus.'),

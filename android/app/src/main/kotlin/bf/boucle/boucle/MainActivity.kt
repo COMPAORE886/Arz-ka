@@ -7,8 +7,11 @@ import io.flutter.plugin.common.MethodChannel
 
 // FlutterFragmentActivity : la fenêtre d'empreinte digitale d'Android en a besoin.
 class MainActivity : FlutterFragmentActivity() {
+    private var voix: Voix? = null
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        voix = Voix(this, flutterEngine.dartExecutor.binaryMessenger)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "app/ecran").setMethodCallHandler { appel, reponse ->
             if (appel.method != "proteger") {
                 reponse.notImplemented()
@@ -22,5 +25,18 @@ class MainActivity : FlutterFragmentActivity() {
             }
             reponse.success(null)
         }
+    }
+
+    @Deprecated("Le micro passe encore par cette réponse sur FragmentActivity.")
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        if (voix?.surPermission(requestCode, grantResults) != true) {
+            @Suppress("DEPRECATION")
+            super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        }
+    }
+
+    override fun onDestroy() {
+        voix?.liberer()
+        super.onDestroy()
     }
 }

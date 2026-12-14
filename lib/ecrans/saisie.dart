@@ -21,6 +21,7 @@ import '../domaine/verifications.dart';
 import '../donnees/fichiers.dart';
 import '../etat/etat_app.dart';
 import '../theme/theme.dart';
+import 'dictee.dart';
 
 /// [modele] : l'opération à modifier, ou à recopier si [copie] est vrai. [date] : le jour touché dans le calendrier.
 Future<void> ouvrirSaisie(BuildContext context, {Operation? modele, bool copie = false, TypeOperation type = TypeOperation.depense, String? calebasseId, DateTime? date}) =>
@@ -476,6 +477,12 @@ class _FeuilleSaisieState extends State<FeuilleSaisie> {
             setState(() => _date = _aCetteHeure(d));
           }),
           if (!_noteOuverte) puce(Icons.edit_note_rounded, 'Note', () => setState(() => _noteOuverte = true)),
+          if (_m == null && _montant == 0 && (_type == TypeOperation.depense || _type == TypeOperation.revenu))
+            puce(Icons.mic_rounded, 'Dicter', () {
+              final nav = Navigator.of(context);
+              nav.pop();
+              ouvrirDictee(nav.context);
+            }),
           if (_type == TypeOperation.depense && _montant > 1) puce(Icons.call_split_rounded, 'Partager', _ajouterPart),
           if (_type == TypeOperation.transfert)
             puce(Icons.toll_rounded, _frais == 0 ? 'Frais' : 'Frais ${fcfa(_frais)}', () async {
