@@ -29,6 +29,7 @@ const _autresIcones = <String, IconData>{
   'portefeuille': Icons.account_balance_wallet_rounded,
   'calendrier': Icons.event_note_rounded,
   'essai': Icons.alt_route_rounded,
+  'machine': Icons.history_rounded,
 };
 
 IconData iconeDe(String cle) => iconesCalebasses[cle] ?? _autresIcones[cle] ?? Icons.category_rounded;

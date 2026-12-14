@@ -6,6 +6,7 @@ import 'package:arzeka/domaine/calculs.dart';
 import 'package:arzeka/domaine/depenses.dart';
 import 'package:arzeka/domaine/engagements.dart';
 import 'package:arzeka/domaine/exemple.dart';
+import 'package:arzeka/domaine/machine.dart';
 import 'package:arzeka/domaine/modeles.dart';
 import 'package:arzeka/domaine/paie.dart';
 import 'package:arzeka/domaine/regles.dart';
@@ -339,6 +340,43 @@ void main() {
       final x = Depenses(d, Periode(DateTime(2026, 12), DateTime(2027)), le);
       expect(x.parCalebasse['poche'], 4000);
       expect(x.parSousPoint, {'essence': 3000});
+    });
+  });
+
+  group('la machine à remonter le mois', () {
+    // Paie de 100 000 F le 28 novembre ; 2 000 F de marché chaque jour du 28 novembre au 9 décembre ; loyer pas encore payé.
+    final debut = DateTime(2026, 11, 28), le = DateTime(2026, 12, 10, 9);
+    final d = mois(debut: debut, operations: [
+      for (var i = 0; i < 12; i++) op(TypeOperation.depense, 2000, DateTime(2026, 11, 28 + i, 12), calebasse: 'marche', note: i.isEven ? 'Riz' : 'Pain'),
+    ]);
+
+    test('rejouer sans le marché : 24 000 F de plus au soir du 9 décembre, et rien ne change sans levier', () {
+      final p = Periode(debut, DateTime(2026, 12, 28));
+      final vrai = Rejeu(d, p, le, const {});
+      expect(vrai.rejoue, vrai.reel);
+      expect(vrai.reel.last, Livre.de(d).courant, reason: 'le dernier soir vécu est l’argent d’aujourd’hui');
+      final sans = Rejeu(d, p, le, {const SansCalebasse('marche')});
+      expect(sans.garde, 24000);
+      expect(Rejeu(d, p, le, {const SansLibelle('riz')}).garde, 12000);
+      expect(Rejeu(d, p, le, {SansJour(DateTime(2026, 12, 5).weekday)}).garde, 4000, reason: 'deux samedis dans la période');
+    });
+
+    test('une dépense partagée ne rend que la part retirée', () {
+      final part = op(TypeOperation.depense, 5000, DateTime(2026, 12, 9, 18), parts: {'marche': 3000, 'loyer': 2000});
+      expect(retire(part, {const SansCalebasse('marche')}, Livre.de(d)), 3000);
+      expect(retire(part, {SansJour(part.date.weekday)}, Livre.de(d)), 3000, reason: 'le loyer est une charge fixe');
+    });
+
+    test('un coup dur : 76 000 F, 40 000 de loyer à payer, 2 000 F par jour ; on tient pile jusqu’à la paie, et cinq jours de retard font manquer', () {
+      final s = simulerCoupDur(d, le, const CoupDur())!;
+      expect((s.rythme, s.depart, s.paie), (2000, 76000, DateTime(2026, 12, 28)));
+      expect(s.argent.first, 34000);
+      expect((s.tient, s.marge), (true, 0));
+      final tard = simulerCoupDur(d, le, const CoupDur(retard: 5))!;
+      expect((tard.tient, tard.tientJusqua, tard.paie), (false, DateTime(2026, 12, 27), DateTime(2027, 1, 2)));
+      final panne = simulerCoupDur(d, le, const CoupDur(depense: 10000))!;
+      expect([for (var i = 0; i < s.argent.length; i++) s.argent[i] - panne.argent[i]].toSet(), {10000});
+      expect(panne.tientJusqua, DateTime(2026, 12, 22));
     });
   });
 

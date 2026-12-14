@@ -12,6 +12,7 @@ import 'package:arzeka/ecrans/calebasses.dart';
 import 'package:arzeka/ecrans/carnet.dart';
 import 'package:arzeka/ecrans/conseiller.dart';
 import 'package:arzeka/ecrans/fiches.dart';
+import 'package:arzeka/ecrans/machine.dart';
 import 'package:arzeka/ecrans/mes_mois.dart';
 import 'package:arzeka/ecrans/objectifs.dart';
 import 'package:arzeka/ecrans/operations.dart';
@@ -170,6 +171,24 @@ void main() {
     await tester.tap(find.byTooltip('Mois précédent'));
     await tester.pumpAndSettle();
     expect(find.text('Octobre 2026'), findsOneWidget);
+    await toutParcourir(tester);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('la machine : un coup dur depuis le Plan, puis un mois rejoué sans une calebasse', (tester) async {
+    await lancerAvecAwa(tester);
+    await onglet(tester, 'Plan');
+    await _chercher(tester, find.text('La machine à remonter le mois'));
+    await _toucher(tester, find.text('La machine à remonter le mois'));
+    expect(find.byType(EcranMachine), findsOneWidget);
+    expect(find.textContaining(RegExp('^Tu tiens|^L’argent manque')), findsOneWidget);
+    await _toucher(tester, find.text('La moto en panne'));
+    await _chercher(tester, find.text('Rejouer un mois'), pas: -300);
+    await _toucher(tester, find.text('Rejouer un mois'));
+    final levier = find.widgetWithText(FilterChip, 'sans Loisirs');
+    await _chercher(tester, levier);
+    await _toucher(tester, levier);
+    expect(find.textContaining('Sans Loisirs, tu aurais'), findsOneWidget);
     await toutParcourir(tester);
     expect(tester.takeException(), isNull);
   });

@@ -13,6 +13,7 @@ import '../domaine/format.dart';
 import '../domaine/modeles.dart';
 import '../etat/etat_app.dart';
 import '../theme/theme.dart';
+import 'machine.dart';
 
 void ouvrirEtSi(BuildContext context) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const EcranEtSi()));
 
@@ -44,6 +45,7 @@ class EcranEtSi extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(20, 4, 20, 0),
             child: Text('Essaie une décision avant de la prendre. Rien de ce que tu fais ici ne change tes vrais comptes.', style: manrope(15, couleur: p.texteDoux, hauteur: 1.45)),
           ),
+          _Ligne('La machine à remonter le mois', 'Rejouer un mois passé, ou essayer un coup dur', () => ouvrirMachine(context)),
           if (gardes.isNotEmpty) ...[
             const TitreSection('Tes essais'),
             for (final s in gardes)

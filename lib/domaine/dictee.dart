@@ -116,7 +116,7 @@ final _revenus = RegExp(
 final _bavardage = RegExp(
   "$_avant(j'?ai|j|ai|depense|dépensé|depensee|dépensée|paye|payé|payee|payée|achete|acheté|achetee|achetée|mis|donne|donné|pris|recu|reçu|recue|reçue|gagne|gagné|touche|touché|vendu|encaisse|encaissé|on m'a|m'a|envoye|envoyé|rendu|rembourse|remboursé|"
   r"francs?|fcfa|cfa|f|hier|avant-hier|avant hier|aujourd'hui|ce matin|ce soir|cet apres-midi|cet après-midi|lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche|dernier|passe|passé|"
-  r"avec|par|sur|en|orange money|moov money|orange|moov|especes|espèces|cash|liquide|la banque|banque)" + _apres,
+  "avec|par|sur|en|orange money|moov money|orange|moov|especes|espèces|cash|liquide|la banque|banque)$_apres",
   caseSensitive: false,
   unicode: true,
 );

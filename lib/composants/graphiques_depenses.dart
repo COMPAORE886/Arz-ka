@@ -928,3 +928,106 @@ class _PeintreBudgets extends CustomPainter {
   @override
   bool shouldRepaint(_PeintreBudgets a) => a.p != p || a.vus != vus;
 }
+
+// ————— Deux chemins d'argent —————
+
+/// L'argent jour par jour, tel qu'il a été (gris) et tel qu'il aurait été ou serait (bissap). La seconde ligne se
+/// trace de gauche à droite, comme une plume : la technique du « line drawing » de Jake Archibald (2013),
+/// refaite avec les mesures du chemin. En pointillés quand c'est une estimation.
+class DeuxCourbes extends StatelessWidget {
+  const DeuxCourbes({super.key, required this.jours, this.reel, required this.autre, this.estimee = false, this.choisi, this.surChoix, this.hauteur = 196, required this.description});
+
+  final List<DateTime> jours;
+  final List<int>? reel;
+  final List<int> autre;
+  final bool estimee;
+  final int? choisi;
+  final ValueChanged<int>? surChoix;
+  final double hauteur;
+  final String description;
+
+  @override
+  Widget build(BuildContext context) {
+    final masque = context.masque;
+    return _Toile(
+      hauteur: hauteur,
+      nombre: jours.length,
+      choisi: choisi,
+      surChoix: surChoix,
+      description: description,
+      rang: (o, s) => jours.length < 2 ? 0 : ((o.dx - _PeintreDeuxCourbes.gauche) / ((s.width - _PeintreDeuxCourbes.gauche - 8) / (jours.length - 1))).round().clamp(0, jours.length - 1),
+      peindre: (t, e) => _PeintreDeuxCourbes(context.palette, t, e, jours, reel, autre, estimee, choisi, masque),
+    );
+  }
+}
+
+class _PeintreDeuxCourbes extends _Peintre {
+  _PeintreDeuxCourbes(Palette p, double t, TextScaler e, this.jours, this.reel, this.autre, this.estimee, this.choisi, this.masque)
+      : super(p, t, e, (Object.hashAll(autre), Object.hashAll(reel ?? const []), choisi, masque, estimee));
+  static const gauche = 44.0;
+
+  final List<DateTime> jours;
+  final List<int>? reel;
+  final List<int> autre;
+  final bool estimee;
+  final int? choisi;
+  final bool masque;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (jours.isEmpty) return;
+    final toutes = [...autre, ...?reel];
+    final mini = math.min(0, toutes.reduce(math.min)), maxi = math.max(1, toutes.reduce(math.max));
+    final crans = graduations(mini, maxi, nombre: 3);
+    final bas = size.height - 22;
+    double y(num v) => bas - (bas - 10) * (v - crans.first) / (crans.last - crans.first);
+    double x(int i) => jours.length == 1 ? (gauche + size.width) / 2 : gauche + (size.width - gauche - 8) * i / (jours.length - 1);
+    axe(canvas, size, crans, y, gauche, masque: masque);
+    if (mini < 0) {
+      canvas.drawRect(Rect.fromLTRB(gauche, y(0), size.width, bas), Paint()..color = p.piment.withValues(alpha: 0.09));
+      _ecrire(canvas, 'sous zéro', Offset(gauche + 6, y(0) + 10), doux, echelle: echelle);
+    }
+    Path chemin(List<int> v) {
+      final c = Path()..moveTo(x(0), y(v[0]));
+      for (var i = 1; i < v.length; i++) {
+        c.lineTo(x(i), y(v[i]));
+      }
+      return c;
+    }
+
+    Paint trait(Color couleur, double epaisseur) => Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = epaisseur
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round
+      ..color = couleur;
+    if (reel case final r?) canvas.drawPath(chemin(r), trait(p.texteDoux.withValues(alpha: 0.7), 2));
+    // La ligne se trace au fil de l'avancement.
+    final plume = trait(p.bissap, 2.4);
+    for (final m in chemin(autre).computeMetrics()) {
+      final fin = m.length * t;
+      if (!estimee) {
+        canvas.drawPath(m.extractPath(0, fin), plume);
+      } else {
+        for (var d = 0.0; d < fin; d += 9) {
+          canvas.drawPath(m.extractPath(d, math.min(d + 5, fin)), plume);
+        }
+      }
+      if (t < 1 && fin > 0) {
+        final bout = m.getTangentForOffset(fin)?.position;
+        if (bout != null) canvas.drawCircle(bout, 4, Paint()..color = p.bissap);
+      }
+    }
+    if (choisi case final i? when i < jours.length) {
+      canvas.drawLine(Offset(x(i), 4), Offset(x(i), bas), Paint()..color = p.texte.withValues(alpha: 0.35));
+      for (final (v, c) in [if (reel != null) (reel![i], p.texteDoux), (autre[i], p.bissap)]) {
+        canvas.drawCircle(Offset(x(i), y(v)), 6, Paint()..color = p.surface);
+        canvas.drawCircle(Offset(x(i), y(v)), 4, Paint()..color = c);
+      }
+    }
+    final saut = math.max(1, (jours.length * 34 / (size.width - gauche)).ceil());
+    for (var i = 0; i < jours.length; i += saut) {
+      _ecrire(canvas, '${jours[i].day}', Offset(x(i), size.height - 8), doux, ancre: Alignment.center, echelle: echelle);
+    }
+  }
+}

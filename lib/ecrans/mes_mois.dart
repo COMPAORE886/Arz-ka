@@ -20,6 +20,7 @@ import '../domaine/recherche.dart';
 import '../etat/etat_app.dart';
 import '../theme/theme.dart';
 import 'depenses.dart' show couleursDesCalebasses;
+import 'machine.dart';
 import 'operations.dart';
 import 'rapports.dart';
 
@@ -375,6 +376,14 @@ class _EcranUnMoisState extends State<EcranUnMois> {
               child: TextButton(
                 onPressed: () => ouvrirOperations(context, Filtre(debut: v.periode.debut, fin: v.periode.fin), titre: majuscule(moisEtAnnee(_mois))),
                 child: const Text('Toutes les opérations du mois'),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 4, 20, 0),
+              child: OutlinedButton.icon(
+                onPressed: () => ouvrirMachine(context, periode: v.periode),
+                icon: const Icon(Icons.history_rounded),
+                label: const Text('Rejouer ce mois sans certaines dépenses'),
               ),
             ),
           ],

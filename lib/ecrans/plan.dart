@@ -24,6 +24,7 @@ import 'conseiller.dart';
 import 'dettes.dart';
 import 'et_si.dart';
 import 'fiches.dart';
+import 'machine.dart';
 import 'objectifs.dart';
 import 'tontines.dart';
 
@@ -119,6 +120,13 @@ class EcranPlan extends StatelessWidget {
               dessin: tontine == null
                   ? const PastilleIcone('cercle', taille: 52)
                   : CercleTontine(parts: tontine.tontine.parts, tour: tontine.tourEnCours(etat.maintenant), monTour: tontine.tontine.monTour, taille: 62),
+            ),
+            const SizedBox(height: 12),
+            _Porte(
+              titre: 'La machine à remonter le mois',
+              texte: resumeCoupDur(d, etat.maintenant),
+              surAppui: () => ouvrirMachine(context, coupDur: true),
+              dessin: const PastilleIcone('machine', taille: 52),
             ),
             const SizedBox(height: 12),
             _Porte(
