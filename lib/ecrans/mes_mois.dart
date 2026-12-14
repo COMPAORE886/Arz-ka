@@ -11,6 +11,7 @@ import '../composants/formulaire.dart';
 import '../composants/graphiques.dart';
 import '../composants/icones.dart';
 import '../composants/montant.dart';
+import '../composants/pagne.dart';
 import '../domaine/analyses.dart';
 import '../domaine/annees.dart';
 import '../domaine/calculs.dart';
@@ -19,6 +20,7 @@ import '../domaine/modeles.dart';
 import '../domaine/recherche.dart';
 import '../etat/etat_app.dart';
 import '../theme/theme.dart';
+import 'annee_images.dart';
 import 'depenses.dart' show couleursDesCalebasses;
 import 'machine.dart';
 import 'operations.dart';
@@ -102,6 +104,31 @@ class _EcranMesMoisState extends State<EcranMesMois> {
               ],
             ),
           ),
+          if (v.depenses.nombre > 0)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 18, 20, 0),
+              child: Carte(
+                padding: const EdgeInsets.fromLTRB(14, 12, 12, 12),
+                surAppui: () => ouvrirAnneeEnImages(context, _annee),
+                child: Row(children: [
+                  ExcludeSemantics(
+                    child: SizedBox(
+                      width: 54,
+                      child: Pagne(annee: _annee, parJour: v.depenses.parJour, connusDepuis: v.premiere ?? DateTime(_annee), connusJusqua: plusJours(jour(etat.maintenant), 1), anime: false),
+                    ),
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text('Ton année $_annee en images', style: manrope(16.5, graisse: 740, couleur: p.texte)),
+                      const SizedBox(height: 2),
+                      Text('Tes mois tenus, ta calebasse de l’année, et le pagne tissé de tes jours.', style: manrope(13, couleur: p.texteDoux, hauteur: 1.35)),
+                    ]),
+                  ),
+                  Icon(Icons.chevron_right_rounded, color: p.texteDoux),
+                ]),
+              ),
+            ),
           const TitreSection('Mois par mois'),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20),

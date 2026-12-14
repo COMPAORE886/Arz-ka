@@ -375,7 +375,7 @@ void main() {
       final tard = simulerCoupDur(d, le, const CoupDur(retard: 5))!;
       expect((tard.tient, tard.tientJusqua, tard.paie), (false, DateTime(2026, 12, 27), DateTime(2027, 1, 2)));
       final panne = simulerCoupDur(d, le, const CoupDur(depense: 10000))!;
-      expect([for (var i = 0; i < s.argent.length; i++) s.argent[i] - panne.argent[i]].toSet(), {10000});
+      expect({for (var i = 0; i < s.argent.length; i++) s.argent[i] - panne.argent[i]}, {10000});
       expect(panne.tientJusqua, DateTime(2026, 12, 22));
     });
   });
