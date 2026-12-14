@@ -182,7 +182,12 @@ void main() {
   });
 
   test('une base d’Arzèka 1.1 s’ouvre sans rien perdre, et gagne le carnet', () async {
-    final avant = awa.copyWith(notes: const []);
+    // Une base 1.1 ignorait le carnet (1.2) et les sous-points (1.3) : « avant » n'a ni l'un ni les autres.
+    final avant = awa.copyWith(
+      notes: const [],
+      sousPoints: const [],
+      operations: [for (final o in awa.operations) o.copyWith(sousPointId: () => null)],
+    );
     await (await ouvrir()).enregistrer(const Donnees(), avant);
     ouverts.removeLast().fermer();
     // On ramène le fichier à ce que la 1.1 écrivait : pas de table des notes, pas de réglages nés avec la 1.2.
@@ -190,6 +195,8 @@ void main() {
       ..execute("PRAGMA cipher = 'sqlcipher'")
       ..execute("PRAGMA key = \"x'${coffre.contenu['cle-base']}'\"")
       ..execute('DROP TABLE notes')
+      ..execute('DROP TABLE sous_points')
+      ..execute('ALTER TABLE operations DROP COLUMN sous_point')
       ..execute("""UPDATE reglages SET contenu = json_remove(json_set(contenu, '\$.modules', json('["comptes","aVenir"]')), '\$.modules_connus', '\$.conseils_ranges', '\$.jours_de_travail')""")
       ..execute('PRAGMA user_version = 1')
       ..close();
@@ -212,6 +219,16 @@ void main() {
     final note = NoteFinanciere(id: 'n', date: DateTime(2026, 12, 12), genre: GenreNote.note, texte: 'Premier mot', creeLe: DateTime(2026, 12, 10, 18));
     await depot.enregistrer(relu, relu.copyWith(notes: [note]));
     expect((await depot.charger()).notes.single.texte, 'Premier mot');
+  });
+
+  test('un sous-point se garde avec ses dépenses, et la base refuse celui qui n’existe pas', () async {
+    final depot = await ouvrir();
+    await depot.enregistrer(const Donnees(), awa);
+    final relu = await depot.charger();
+    expect([for (final x in relu.sousPoints) x.versJson()], [for (final x in awa.sousPoints) x.versJson()]);
+    expect(relu.operations.where((o) => o.sousPointId == 'midi'), isNotEmpty);
+    final perdue = op(TypeOperation.depense, 500, DateTime(2026, 12, 10, 19), calebasse: 'marche', point: 'inconnu');
+    await expectLater(depot.enregistrer(relu, relu.copyWith(operations: [perdue, ...relu.operations])), throwsA(isA<SqliteException>()));
   });
 
   group('données d’Arzèka 1.0', () {

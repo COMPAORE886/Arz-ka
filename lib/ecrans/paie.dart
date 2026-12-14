@@ -250,6 +250,8 @@ class _EcranPaieState extends State<EcranPaie> {
             itemBuilder: (context, i) {
               final c = calebasses[i];
               final valeur = _repartition[c.id] ?? 0;
+              final points = _etat.sousPointsDe(c.id);
+              final parts = partsDesSousPoints(points, valeur);
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -273,6 +275,11 @@ class _EcranPaieState extends State<EcranPaie> {
                       ),
                     ),
                   ),
+                  if (points.any((x) => parts[x.id]! > 0))
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(44, 0, 0, 4),
+                      child: Text([for (final x in points) if (parts[x.id]! > 0) '${x.nom} ${fcfa(parts[x.id]!)}'].join(', '), style: manrope(12.5, couleur: p.texteDoux, hauteur: 1.35)),
+                    ),
                   CurseurElastique(
                     valeur: valeur,
                     maximum: _total > 0 ? _total : 1,

@@ -153,6 +153,9 @@ class _EcranDepensesState extends State<EcranDepenses> {
   FiltreDepenses _filtre = const FiltreDepenses();
   _Par _par = _Par.genres;
   Genre? _genre;
+
+  /// La calebasse ouverte dans l'anneau, quand elle a des sous-points.
+  String? _dans;
   int? _part, _jourCumul, _moisEmpile, _ligneChaleur, _jourSemaine, _heure;
   bool _parOperation = false;
   (Donnees, DateTime, Duree, int, Periode?, FiltreDepenses, _Vue)? _cache;
@@ -161,6 +164,7 @@ class _EcranDepensesState extends State<EcranDepenses> {
         c();
         _part = _jourCumul = _moisEmpile = _ligneChaleur = _jourSemaine = _heure = null;
         _genre = null;
+        _dans = null;
       });
 
   _Vue _calculer(EtatApp etat) {
@@ -355,10 +359,11 @@ class _EcranDepensesState extends State<EcranDepenses> {
 
   final _hautDeLAnneau = GlobalKey();
 
-  /// On entre dans une famille : l'anneau change, il revient donc sous les yeux si la page avait défilé.
-  void _ouvrirGenre(Genre g) {
+  /// On entre dans une famille ou dans une calebasse : l'anneau change, il revient donc sous les yeux si la page avait défilé.
+  void _entrer({Genre? genre, String? calebasse}) {
     setState(() {
-      _genre = g;
+      _genre = genre ?? _genre;
+      _dans = calebasse;
       _part = null;
     });
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -370,13 +375,14 @@ class _EcranDepensesState extends State<EcranDepenses> {
     });
   }
 
-  void _operations(String titre, {String? calebasseId, String? compteId, String texte = ''}) {
+  void _operations(String titre, {String? calebasseId, String? sousPointId, String? compteId, String texte = ''}) {
     final v = _cache!.$7;
     ouvrirOperations(
       context,
       Filtre(
         texte: texte,
         calebasseId: calebasseId,
+        sousPointId: sousPointId,
         compteId: compteId ?? _filtre.compteId,
         types: const {TypeOperation.depense, TypeOperation.remboursement, TypeOperation.transfert, TypeOperation.dette},
         debut: v.periode.debut,
@@ -395,9 +401,15 @@ class _EcranDepensesState extends State<EcranDepenses> {
               e.value,
               couleurs[e.key] ?? autre(i),
               iconeDe(etat.calebasse(e.key)?.icone ?? 'autre'),
-              ouvrir: e.key == null ? null : () => _operations(etat.calebasse(e.key)?.nom ?? 'Opérations', calebasseId: e.key),
+              suite: _precisee(etat, x, e.key),
+              ouvrir: e.key == null
+                  ? null
+                  : _precisee(etat, x, e.key)
+                      ? () => _entrer(calebasse: e.key)
+                      : () => _operations(etat.calebasse(e.key)?.nom ?? 'Opérations', calebasseId: e.key),
             ),
         ];
+    if (_dans case final id?) return _partsDuDedans(etat, x, id, p);
     switch (_par) {
       case _Par.genres when _genre != null:
         return desCalebasses(x.calebassesTriees.where((e) => (etat.calebasse(e.key)?.genre ?? Genre.imprevu) == _genre));
@@ -406,7 +418,7 @@ class _EcranDepensesState extends State<EcranDepenses> {
         const icones = {Genre.chargeFixe: 'maison', Genre.quotidien: 'panier', Genre.engagement: 'cercle', Genre.imprevu: 'autre', Genre.epargne: 'cauri'};
         return [
           for (final e in tri)
-            _Part(nomsDesGenres[e.key]!, e.value, p.duGenre(e.key), iconeDe(icones[e.key]!), suite: true, ouvrir: () => _ouvrirGenre(e.key)),
+            _Part(nomsDesGenres[e.key]!, e.value, p.duGenre(e.key), iconeDe(icones[e.key]!), suite: true, ouvrir: () => _entrer(genre: e.key)),
         ];
       case _Par.calebasses:
         return desCalebasses(x.calebassesTriees);
@@ -422,6 +434,27 @@ class _EcranDepensesState extends State<EcranDepenses> {
             }(),
         ];
     }
+  }
+
+  static bool _precisee(EtatApp etat, Depenses x, String? calebasseId) =>
+      etat.donnees.sousPoints.any((s) => s.calebasseId == calebasseId && (x.parSousPoint[s.id] ?? 0) > 0);
+
+  /// Les sous-points d'une calebasse, du plus coûteux au moins coûteux, puis ce qui n'a pas été précisé.
+  List<_Part> _partsDuDedans(EtatApp etat, Depenses x, String id, Palette p) {
+    final icone = iconeDe(etat.calebasse(id)?.icone ?? 'autre');
+    final series = [p.serieIndigo, p.serieMiel, p.serieBissap, p.serieMauve, p.serieNere];
+    final points = [for (final s in etat.donnees.sousPoints) if (s.calebasseId == id) s]..sort((a, b) => a.ordre.compareTo(b.ordre));
+    final parts = [
+      for (final (i, s) in points.indexed)
+        if ((x.parSousPoint[s.id] ?? 0) > 0)
+          _Part(s.nom, x.parSousPoint[s.id]!, i < series.length ? series[i] : Color.lerp(p.texteDoux, p.surface, i.isEven ? 0.25 : 0.5)!, icone,
+              ouvrir: () => _operations(s.nom, calebasseId: id, sousPointId: s.id)),
+    ]..sort((a, b) => b.valeur.compareTo(a.valeur));
+    final reste = (x.parCalebasse[id] ?? 0) - points.fold<int>(0, (s, y) => s + (x.parSousPoint[y.id] ?? 0));
+    return [
+      ...parts,
+      if (reste > 0) _Part('Sans précision', reste, p.filet, icone, ouvrir: () => _operations(etat.calebasse(id)!.nom, calebasseId: id)),
+    ];
   }
 
   List<Widget> _anneau(BuildContext context, EtatApp etat, _Vue v, Map<String?, Color> couleurs) {
@@ -442,17 +475,21 @@ class _EcranDepensesState extends State<EcranDepenses> {
           _par = x;
           _part = null;
           _genre = null;
+          _dans = null;
         }),
       )),
-      if (_genre != null)
+      if (_genre != null || _dans != null)
         _marge(
           Align(
             alignment: Alignment.centerLeft,
             child: ActionChip(
               avatar: Icon(Icons.arrow_back_rounded, size: 18, color: p.texteDoux),
-              label: Text('${nomsDesGenres[_genre]}\u00A0: toutes les familles'),
+              label: Text(_dans == null
+                  ? '${nomsDesGenres[_genre]}\u00A0: toutes les familles'
+                  : '${etat.calebasse(_dans)!.nom}\u00A0: ${_genre == null ? 'toutes les calebasses' : 'retour'}'),
               onPressed: () => setState(() {
-                _genre = null;
+                if (_dans == null) _genre = null;
+                _dans = null;
                 _part = null;
               }),
             ),
@@ -471,9 +508,9 @@ class _EcranDepensesState extends State<EcranDepenses> {
               setState(() => _part = i);
             },
             centre: Column(mainAxisSize: MainAxisSize.min, children: [
-              Text(choisie?.nom ?? (_genre == null ? 'Dépensé' : nomsDesGenres[_genre]!), maxLines: 2, textAlign: TextAlign.center, overflow: TextOverflow.ellipsis, style: manrope(13, graisse: 660, couleur: p.texteDoux, hauteur: 1.2)),
+              Text(choisie?.nom ?? etat.calebasse(_dans)?.nom ?? (_genre == null ? 'Dépensé' : nomsDesGenres[_genre]!), maxLines: 2, textAlign: TextAlign.center, overflow: TextOverflow.ellipsis, style: manrope(13, graisse: 660, couleur: p.texteDoux, hauteur: 1.2)),
               const SizedBox(height: 2),
-              FittedBox(child: Text(context.f(choisie?.valeur ?? (_genre == null ? v.ici.total : total)), style: fraunces(27, couleur: p.texte))),
+              FittedBox(child: Text(context.f(choisie?.valeur ?? (_genre == null && _dans == null ? v.ici.total : total)), style: fraunces(27, couleur: p.texte))),
               Text(choisie == null ? 'Touche une part' : part(choisie.valeur), textAlign: TextAlign.center, style: manrope(12.5, graisse: 620, couleur: p.texteDoux)),
             ]),
           ),

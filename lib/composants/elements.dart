@@ -101,7 +101,7 @@ class VueOperation {
     final vers = livre.comptes[o.versCompteId]?.nom ?? '';
     final (icone, nom, sens) = switch (o.type) {
       TypeOperation.depense when o.parts.isNotEmpty => (Icons.call_split_rounded, 'Dépense partagée', -1),
-      TypeOperation.depense => (iconeDe(calebasse?.icone ?? 'autre'), calebasse?.nom ?? 'Dépense', -1),
+      TypeOperation.depense => (iconeDe(calebasse?.icone ?? 'autre'), livre.nomDuPoste(o.calebasseId, o.sousPointId) ?? 'Dépense', -1),
       TypeOperation.revenu => (Icons.south_west_rounded, 'Revenu', 1),
       TypeOperation.salaire => (Icons.payments_rounded, 'Salaire', 1),
       TypeOperation.transfert => (Icons.swap_horiz_rounded, '$compte vers $vers', 0),

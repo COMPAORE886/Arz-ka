@@ -204,6 +204,19 @@ CREATE TABLE notes (
 
 CREATE INDEX notes_par_date ON notes (date);
 ''',
+  // 1.3 : les sous-points d'une calebasse.
+  '''
+CREATE TABLE sous_points (
+  id TEXT PRIMARY KEY,
+  calebasse TEXT NOT NULL REFERENCES calebasses (id) DEFERRABLE INITIALLY DEFERRED,
+  nom TEXT NOT NULL CHECK (nom <> ''),
+  prevu INTEGER NOT NULL CHECK (prevu >= 0),
+  ordre INTEGER NOT NULL,
+  archive INTEGER NOT NULL CHECK (archive IN (0, 1))
+) STRICT;
+
+ALTER TABLE operations ADD COLUMN sous_point TEXT REFERENCES sous_points (id) DEFERRABLE INITIALLY DEFERRED;
+''',
 ];
 
 /// Le lien entre une liste de [Donnees] et sa table : les colonnes portent le nom des clés JSON.
@@ -225,6 +238,7 @@ class TableDe<T> {
 final List<TableDe<Object?>> tables = [
   _t<Compte>('comptes', ['id', 'nom', 'type', 'solde_initial', 'ouvert_le', 'ordre', 'archive'], (d) => d.comptes, (x) => x.id, (x) => x.versJson(), Compte.depuisJson),
   _t<Calebasse>('calebasses', ['id', 'nom', 'icone', 'genre', 'prevu', 'ordre', 'archivee'], (d) => d.calebasses, (x) => x.id, (x) => x.versJson(), Calebasse.depuisJson),
+  _t<SousPoint>('sous_points', ['id', 'calebasse', 'nom', 'prevu', 'ordre', 'archive'], (d) => d.sousPoints, (x) => x.id, (x) => x.versJson(), SousPoint.depuisJson),
   _t<Cycle>('cycles', ['id', 'debut', 'apport', 'depart'], (d) => d.cycles, (x) => x.id, (x) => x.versJson(), Cycle.depuisJson,
       enfants: ('repartitions', 'cycle', 'repartition'), parts: (x) => x.repartition),
   _t<ModelePaie>('modeles', ['id', 'employeur', 'rubriques', 'actif'], (d) => d.modeles, (x) => x.id, (x) => x.versJson(), ModelePaie.depuisJson),
@@ -242,6 +256,8 @@ final List<TableDe<Object?>> tables = [
       [
         'id', 'type', 'montant', 'date', 'compte', 'vers_compte', 'frais', 'interets', 'entrant', 'calebasse', //
         'note', 'fiche', 'dette', 'tontine', 'origine', 'echeance', 'echeance_date',
+        // « sous_point » est ajouté par ALTER TABLE : il arrive en dernière colonne, l'ordre de cette liste le suit.
+        'sous_point',
       ],
       (d) => d.operations,
       (x) => x.id,

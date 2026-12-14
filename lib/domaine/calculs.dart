@@ -10,13 +10,34 @@ import 'regles.dart';
 
 export 'dates.dart';
 
+/// Un sous-point pendant le cycle : sa part de la calebasse, et ce qui en est sorti.
+class EtatSousPoint {
+  const EtatSousPoint(this.point, this.prevu, this.depense);
+
+  /// Null pour ce que les sous-points ne précisent pas.
+  final SousPoint? point;
+  final int prevu;
+  final int depense;
+
+  int get reste => prevu - depense;
+  double get niveau => prevu <= 0 ? 0 : (reste / prevu).clamp(0.0, 1.0);
+}
+
 /// Ce qu'une calebasse a reçu et laissé partir pendant le cycle.
 class EtatCalebasse {
-  const EtatCalebasse(this.calebasse, this.prevu, this.depense);
+  const EtatCalebasse(this.calebasse, this.prevu, this.depense, [this.sousPoints = const []]);
 
   final Calebasse calebasse;
   final int prevu;
   final int depense;
+  final List<EtatSousPoint> sousPoints;
+
+  /// Ce qui n'appartient à aucun sous-point ; null s'il n'y a pas de sous-points, ou s'ils disent tout.
+  EtatSousPoint? get nonPrecise {
+    if (sousPoints.isEmpty) return null;
+    final p = prevu - sousPoints.fold<int>(0, (s, x) => s + x.prevu), d = depense - sousPoints.fold<int>(0, (s, x) => s + x.depense);
+    return p == 0 && d == 0 ? null : EtatSousPoint(null, p, d);
+  }
 
   int get reste => prevu - depense;
 
@@ -164,6 +185,7 @@ Bilan? calculerBilan(Donnees d, DateTime maintenant) {
   final joursDuCycle = math.max(joursRestants, ecartJours(cycle.debut, finDuCycle));
 
   final sortiesParCalebasse = <String, int>{};
+  final sortiesParPoint = <String, int>{};
   final quotidienParJour = <DateTime, int>{};
   var entrees = cycle.apport;
   var sorties = 0;
@@ -173,6 +195,7 @@ Bilan? calculerBilan(Donnees d, DateTime maintenant) {
       sorties += montant;
       if (id == null) return;
       sortiesParCalebasse[id] = (sortiesParCalebasse[id] ?? 0) + montant;
+      if (o.sousPointId case final point?) sortiesParPoint[point] = (sortiesParPoint[point] ?? 0) + montant;
       if (livre.calebasses[id]?.genre == Genre.quotidien) {
         final j = jour(o.date);
         quotidienParJour[j] = (quotidienParJour[j] ?? 0) + montant;
@@ -180,10 +203,20 @@ Bilan? calculerBilan(Donnees d, DateTime maintenant) {
     });
   }
 
+  List<EtatSousPoint> sousPoints(Calebasse c) {
+    final actifs = livre.sousPointsDe(c.id);
+    final parts = partsDesSousPoints(actifs, cycle.repartition[c.id] ?? 0);
+    return [
+      for (final x in actifs) EtatSousPoint(x, parts[x.id]!, sortiesParPoint[x.id] ?? 0),
+      for (final x in d.sousPoints)
+        if (x.archive && x.calebasseId == c.id && (sortiesParPoint[x.id] ?? 0) != 0) EtatSousPoint(x, 0, sortiesParPoint[x.id]!),
+    ];
+  }
+
   final calebasses = [
     for (final c in [...d.calebasses]..sort((a, b) => a.ordre.compareTo(b.ordre)))
       if (!c.archivee || (cycle.repartition[c.id] ?? 0) > 0 || (sortiesParCalebasse[c.id] ?? 0) != 0)
-        EtatCalebasse(c, cycle.repartition[c.id] ?? 0, sortiesParCalebasse[c.id] ?? 0),
+        EtatCalebasse(c, cycle.repartition[c.id] ?? 0, sortiesParCalebasse[c.id] ?? 0, sousPoints(c)),
   ];
   final quotidienAujourdhui = quotidienParJour.remove(aujourdhui) ?? 0;
 
@@ -214,6 +247,17 @@ Bilan? calculerBilan(Donnees d, DateTime maintenant) {
     moyenne7Jours: moyenne,
     paieEnRetard: paieEnRetard,
   );
+}
+
+/// La part de chaque sous-point dans une calebasse qui a reçu [recu]. Si elle a reçu moins que la somme de ses
+/// sous-points, chacun baisse en proportion, par tranches de 500 F ; ce que l'arrondi laisse va au plus gros.
+Map<String, int> partsDesSousPoints(List<SousPoint> points, int recu) {
+  final total = points.fold(0, (s, x) => s + x.prevu);
+  if (total <= recu) return {for (final x in points) x.id: x.prevu};
+  final parts = {for (final x in points) x.id: x.prevu * math.max(0, recu) ~/ total ~/ 500 * 500};
+  final gros = points.reduce((a, b) => b.prevu > a.prevu ? b : a).id;
+  final reliquat = math.max(0, recu) - parts.values.fold<int>(0, (a, b) => a + b);
+  return {...parts, gros: parts[gros]! + reliquat};
 }
 
 /// Les montants proposés, ramenés à la somme à répartir et arrondis à 500 F vers le bas.

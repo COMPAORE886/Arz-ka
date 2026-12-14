@@ -20,6 +20,7 @@ import '../donnees/depot.dart';
 
 export '../domaine/verifications.dart' show Refus;
 
+part 'actions_calebasses.dart';
 part 'actions_notes.dart';
 part 'actions_plan.dart';
 
@@ -224,6 +225,7 @@ class EtatApp extends ChangeNotifier {
   Future<Operation> noterDepense({
     required int montant,
     String? calebasseId,
+    String? sousPointId,
     Map<String, int> parts = const {},
     String? compteId,
     String note = '',
@@ -236,6 +238,7 @@ class EtatApp extends ChangeNotifier {
         date: date ?? maintenant,
         compteId: compteId ?? compteHabituel,
         calebasseId: parts.isEmpty ? calebasseId : null,
+        sousPointId: parts.isEmpty ? sousPointId : null,
         parts: parts,
         note: note.trim(),
       ));
@@ -272,7 +275,7 @@ class EtatApp extends ChangeNotifier {
         contenus: c.contenus,
       );
 
-  /// Ajoute en une fois les lignes choisies d'un relevé. Une dépense déjà vue retrouve sa calebasse ; les autres
+  /// Ajoute en une fois les lignes choisies d'un relevé. Une dépense déjà vue retrouve sa calebasse et son sous-point ; les autres
   /// restent sans calebasse, à ranger ensuite. Rend les identifiants créés, pour pouvoir tout annuler.
   Future<Set<String>> importerReleve(String compteId, List<LigneReleve> lignes) async {
     final habitudes = calebassesParLibelle(_donnees);
@@ -285,6 +288,7 @@ class EtatApp extends ChangeNotifier {
           date: l.date,
           compteId: compteId,
           calebasseId: l.montant < 0 ? habitudes[plat(l.libelle)] : null,
+          sousPointId: l.montant < 0 ? sousPointDevine(_donnees, habitudes[plat(l.libelle)], l.libelle)?.id : null,
           note: l.libelle,
         ),
     ];
@@ -358,7 +362,7 @@ class EtatApp extends ChangeNotifier {
         for (final p in _donnees.pieces) p.id: ?await _depot.contenu(p.id),
       };
 
-  // ————— Paie et calebasses —————
+  // ————— La paie —————
 
   /// Le salaire est tombé le [date] : un nouveau mois commence ce jour-là, avec ce qui restait de l'ancien.
   /// Déclarer deux fois la même paie le même jour corrige la première au lieu de l'ajouter.
@@ -411,61 +415,7 @@ class EtatApp extends ChangeNotifier {
         ficheId: ficheId,
       ));
 
-  /// Déplace de l'argent d'une calebasse à une autre pour le mois en cours (null : l'argent non réparti).
-  Future<void> deplacer({String? de, required String vers, required int montant}) async {
-    final cycle = cycleEnCours(_donnees, maintenant);
-    if (cycle == null || montant <= 0) return;
-    final repartition = Map<String, int>.of(cycle.repartition);
-    if (de != null) {
-      if ((repartition[de] ?? 0) < montant) throw const Refus('Cette calebasse n’a pas reçu autant ce mois-ci.');
-      repartition[de] = repartition[de]! - montant;
-    }
-    repartition[vers] = (repartition[vers] ?? 0) + montant;
-    await _changerRepartition(cycle, repartition);
-  }
-
-  Future<void> repartirLeMois(Map<String, int> repartition) async {
-    final cycle = cycleEnCours(_donnees, maintenant);
-    if (cycle != null) await _changerRepartition(cycle, repartition);
-  }
-
-  Future<void> _changerRepartition(Cycle cycle, Map<String, int> repartition) =>
-      _changer(_donnees.copyWith(cycles: [for (final c in _donnees.cycles) c.id == cycle.id ? c.copyWith(repartition: repartition) : c]));
-
   Future<void> modifierReglages(Reglages reglages) => _changer(_donnees.copyWith(reglages: reglages));
-
-  Future<void> enregistrerCalebasse(Calebasse c) => _changer(_donnees.copyWith(calebasses: _avec(_donnees.calebasses, c, (x) => x.id)));
-
-  /// Une calebasse qui a servi se range sans disparaître : les anciennes dépenses gardent son nom.
-  /// Ce qu'elle contenait encore ce mois-ci redevient de l'argent à répartir.
-  Future<void> retirerCalebasse(String id) async {
-    final d = _donnees;
-    final servi = d.operations.any((o) => o.calebasseId == id || o.parts.containsKey(id)) ||
-        d.echeances.any((e) => e.calebasseId == id) ||
-        d.dettes.any((x) => x.calebasseId == id) ||
-        d.tontines.any((t) => t.calebasseId == id);
-    final etat = bilan?.calebasses.where((e) => e.calebasse.id == id).firstOrNull;
-    final enCours = cycleEnCours(d, maintenant);
-    final cycles = [
-      for (final c in d.cycles)
-        if (!c.repartition.containsKey(id))
-          c
-        else if (!servi)
-          c.copyWith(repartition: Map.of(c.repartition)..remove(id))
-        else if (c.id == enCours?.id && etat != null)
-          c.copyWith(repartition: {...c.repartition, id: etat.depense.clamp(0, math.max(0, etat.prevu))})
-        else
-          c,
-    ];
-    await _changer(d.copyWith(
-      cycles: cycles,
-      calebasses: servi
-          ? [for (final c in d.calebasses) c.id == id ? c.copyWith(archivee: true) : c]
-          : [for (final c in d.calebasses) if (c.id != id) c],
-    ));
-  }
-
-  Future<void> ressortirCalebasse(String id) => enregistrerCalebasse(calebasse(id)!.copyWith(archivee: false));
 
   // ————— Comptes —————
 

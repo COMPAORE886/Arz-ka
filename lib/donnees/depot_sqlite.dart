@@ -173,6 +173,7 @@ class DepotSqlite implements Depot {
       reglages: reglages.isEmpty ? null : Reglages.depuisJson(jsonDecode(reglages.first['contenu'] as String) as Map<String, Object?>),
       comptes: m['comptes']!.cast<Compte>().toList(),
       calebasses: m['calebasses']!.cast<Calebasse>().toList(),
+      sousPoints: m['sous_points']!.cast<SousPoint>().toList(),
       cycles: m['cycles']!.cast<Cycle>().toList(),
       operations: m['operations']!.cast<Operation>().toList(),
       modeles: m['modeles']!.cast<ModelePaie>().toList(),

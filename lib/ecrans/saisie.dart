@@ -16,6 +16,7 @@ import '../domaine/format.dart';
 import '../domaine/habitudes.dart';
 import '../domaine/liens.dart';
 import '../domaine/modeles.dart';
+import '../domaine/recherche.dart';
 import '../domaine/verifications.dart';
 import '../donnees/fichiers.dart';
 import '../etat/etat_app.dart';
@@ -44,6 +45,7 @@ class _FeuilleSaisieState extends State<FeuilleSaisie> {
   late TypeOperation _type = _m?.type ?? widget.type;
   late int _montant = _m?.montant ?? 0;
   late String? _calebasse = _m?.calebasseId ?? _m?.parts.keys.firstOrNull ?? widget.calebasseId ?? _calebasseHabituelle();
+  late String? _point = _m?.sousPointId;
   late final Map<String, int> _autresParts = {...?_m?.parts}..remove(_calebasse);
   late String _compte = _m?.compteId ?? _etat.compteHabituel;
   late String? _vers = _m?.versCompteId ?? _autreCompte(_compte);
@@ -96,6 +98,7 @@ class _FeuilleSaisieState extends State<FeuilleSaisie> {
   Operation _operation() {
     final depense = _type == TypeOperation.depense;
     final partagee = depense && _autresParts.isNotEmpty;
+    final point = partagee || !_points.any((x) => x.id == _point) ? null : _point;
     final id = _modifie ? _m!.id : _etat.nouvelIdentifiant('o');
     if (_m != null && !_courant) {
       return _m.copyWith(id: id, montant: _montant, date: _date, compteId: _compte, note: _note.text.trim());
@@ -110,10 +113,17 @@ class _FeuilleSaisieState extends State<FeuilleSaisie> {
       versCompteId: _type == TypeOperation.transfert ? _vers : null,
       frais: _type == TypeOperation.transfert ? _frais : 0,
       calebasseId: (depense && !partagee) || versEpargne || _frais > 0 ? _calebasseDeLOperation(versEpargne) : null,
+      sousPointId: depense ? point : (_type == _m?.type ? _m?.sousPointId : null),
       parts: partagee ? {_calebasse!: _partPrincipale, ..._autresParts} : const {},
       note: _note.text.trim(),
     );
   }
+
+  /// Les sous-points de la calebasse choisie. Celui d'une ancienne dépense reste proposé même s'il a été retiré.
+  List<SousPoint> get _points => [
+        for (final x in _etat.donnees.sousPoints)
+          if (x.calebasseId == _calebasse && (!x.archive || x.id == _m?.sousPointId)) x,
+      ]..sort((a, b) => a.ordre.compareTo(b.ordre));
 
   /// Un transfert ne vide une calebasse que s'il met de l'argent de côté ou coûte des frais.
   String? _calebasseDeLOperation(bool versEpargne) {
@@ -144,7 +154,7 @@ class _FeuilleSaisieState extends State<FeuilleSaisie> {
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(
         persist: false,
-        content: Text(_modifie ? 'Corrigé$montant' : 'Noté$montant${regle != null ? ', et «\u00A0${regle.libelle}\u00A0» est réglé' : o.estDepense && o.parts.isEmpty ? ', ${_etat.calebasse(o.calebasseId)?.nom ?? ''}' : ''}'),
+        content: Text(_modifie ? 'Corrigé$montant' : 'Noté$montant${regle != null ? ', et «\u00A0${regle.libelle}\u00A0» est réglé' : o.estDepense && o.parts.isEmpty ? ', ${_etat.livre.nomDuPoste(o.calebasseId, o.sousPointId) ?? ''}' : ''}'),
         action: SnackBarAction(
           label: 'Annuler',
           onPressed: () => _modifie ? _etat.enregistrerOperation(_m!) : _etat.supprimerOperation(o.id),
@@ -205,10 +215,12 @@ class _FeuilleSaisieState extends State<FeuilleSaisie> {
                     libelle: (c) => c.nom,
                     icone: (c) => c.icone,
                     surChoix: (c) => setState(() {
+                      if (c.id != _calebasse) _point = c.id == _m?.calebasseId ? _m?.sousPointId : sousPointDevine(_etat.donnees, c.id, _note.text)?.id;
                       _calebasse = c.id;
                       _autresParts.remove(c.id);
                     }),
                   ),
+                  if (_autresParts.isEmpty && _points.isNotEmpty) _sousPoints(),
                   if (_autresParts.isNotEmpty) _partage(context),
                 ],
                 _rapprochement(context),
@@ -268,9 +280,11 @@ class _FeuilleSaisieState extends State<FeuilleSaisie> {
       if (_type == TypeOperation.depense) {
         final e = _etat.bilan?.calebasses.where((e) => e.calebasse.id == _calebasse).firstOrNull;
         if (e != null && jour(_date) == jour(_etat.maintenant)) {
-          final reste = e.reste - _partPrincipale;
+          final point = _autresParts.isEmpty ? e.sousPoints.where((x) => x.point!.id == _point && x.prevu > 0).firstOrNull : null;
+          final nom = point?.point!.nom ?? e.calebasse.nom;
+          final reste = (point?.reste ?? e.reste) - _partPrincipale;
           alerte = reste < 0;
-          texte = alerte ? '${e.calebasse.nom}\u00A0: il manquera ${context.f(-reste)}' : '${e.calebasse.nom}\u00A0: il restera ${context.f(reste)}';
+          texte = alerte ? '$nom\u00A0: il manquera ${context.f(-reste)}' : '$nom\u00A0: il restera ${context.f(reste)}';
         }
       }
       if (_type != TypeOperation.revenu && _montant > 0 && soldeApres < 0) {
@@ -283,6 +297,19 @@ class _FeuilleSaisieState extends State<FeuilleSaisie> {
       child: Text(texte, textAlign: TextAlign.center, style: manrope(13.5, graisse: 600, couleur: alerte ? p.piment : p.texteDoux)),
     );
   }
+
+  /// « Essence », « Nourriture » : préciser est un geste de plus, jamais une obligation.
+  Widget _sousPoints() => Padding(
+        padding: const EdgeInsets.only(top: 6),
+        child: ChoixPuces<SousPoint?>(
+          defile: true,
+          marges: const EdgeInsets.symmetric(horizontal: 20),
+          valeurs: [null, ..._points],
+          choisie: _points.where((x) => x.id == _point).firstOrNull,
+          libelle: (x) => x?.nom ?? 'Sans précision',
+          surChoix: (x) => setState(() => _point = x?.id),
+        ),
+      );
 
   static bool _memeAttente(Attendu? a, Attendu? b) => a != null && b != null && a.id == b.id && a.date == b.date;
 
@@ -345,6 +372,7 @@ class _FeuilleSaisieState extends State<FeuilleSaisie> {
                   onPressed: () => setState(() {
                     _montant = h.montant;
                     _calebasse = h.calebasseId;
+                    _point = h.sousPointId;
                     _compte = h.compteId;
                     _note.text = h.note;
                     _noteOuverte = true;

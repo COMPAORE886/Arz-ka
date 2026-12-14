@@ -24,6 +24,13 @@ const _calebasses = [
   Calebasse(id: 'epargne', nom: 'Épargne', icone: 'cauri', genre: Genre.epargne, prevu: 15000, ordre: 11),
 ];
 
+const _sousPoints = [
+  SousPoint(id: 'midi', calebasseId: 'marche', nom: 'Repas de midi', prevu: 36000),
+  SousPoint(id: 'samedi', calebasseId: 'marche', nom: 'Marché du samedi', prevu: 11000, ordre: 1),
+  SousPoint(id: 'unites', calebasseId: 'credit', nom: 'Unités', prevu: 6000),
+  SousPoint(id: 'internet-point', calebasseId: 'credit', nom: 'Internet', prevu: 5000, ordre: 1),
+];
+
 List<Rubrique> _rubriques(int base, int impot) => [
       Rubrique(libelle: 'Salaire de base', nature: Nature.gain, valeur: base, salaireDeBase: true),
       const Rubrique(libelle: 'Indemnité de logement', nature: Nature.gain, valeur: 30000),
@@ -40,7 +47,7 @@ Donnees exempleAwa(DateTime maintenant, {int mois = 14}) {
   var n = 0;
 
   void noter(TypeOperation type, DateTime jour, int heure, int montant, String compte, String note,
-      {String? vers, String? calebasse, int frais = 0, int interets = 0, bool entrant = false, String? fiche, String? dette, String? tontine, DateTime? echeance}) {
+      {String? vers, String? calebasse, String? point, int frais = 0, int interets = 0, bool entrant = false, String? fiche, String? dette, String? tontine, DateTime? echeance}) {
     final date = DateTime(jour.year, jour.month, jour.day, heure, hasard.nextInt(50) + 5);
     if (montant <= 0 || date.isAfter(maintenant)) return;
     operations.add(Operation(
@@ -54,6 +61,7 @@ Donnees exempleAwa(DateTime maintenant, {int mois = 14}) {
       interets: interets,
       entrant: entrant,
       calebasseId: calebasse,
+      sousPointId: point,
       note: note,
       ficheId: fiche,
       detteId: dette,
@@ -105,16 +113,16 @@ Donnees exempleAwa(DateTime maintenant, {int mois = 14}) {
       final date = plusJours(debut, j);
       final samedi = date.weekday == DateTime.saturday;
       noter(TypeOperation.depense, date, 12, (const [3, 3, 3, 3, 2][hasard.nextInt(5)] + (samedi ? 2 : 0)) * 500, 'especes',
-          samedi ? 'Marché de Gounghin' : const ['Riz gras au maquis', 'Tô sauce gombo', 'Haricots et riz', 'Pain et omelette'][hasard.nextInt(4)], calebasse: 'marche');
+          samedi ? 'Marché de Gounghin' : const ['Riz gras au maquis', 'Tô sauce gombo', 'Haricots et riz', 'Pain et omelette'][hasard.nextInt(4)], calebasse: 'marche', point: samedi ? 'samedi' : 'midi');
       if (j % 5 == 1) noter(TypeOperation.depense, date, 7, 3000, 'especes', 'Essence pour la moto', calebasse: 'transport');
-      if (j % 5 == 3) noter(TypeOperation.depense, date, 19, 1000, 'orange', 'Unités', calebasse: 'credit');
+      if (j % 5 == 3) noter(TypeOperation.depense, date, 19, 1000, 'orange', 'Unités', calebasse: 'credit', point: 'unites');
       if (j % 9 == 6) noter(TypeOperation.depense, date, 18, 1500, 'especes', 'Jus de bissap avec les collègues #amis', calebasse: 'loisirs');
     }
     if (fort) noter(TypeOperation.transfert, plusJours(debut, 9), 12, 12000, 'banque', 'Retrait pour les fêtes', vers: 'especes');
     if (i.isOdd || fort) noter(TypeOperation.depense, plusJours(debut, 10), 16, fort ? 12000 : 3000, 'especes', fort ? 'Fête de famille' : 'Baptême chez les Ouédraogo', calebasse: 'ceremonies');
     if (i % 4 == 2) noter(TypeOperation.depense, plusJours(debut, 15), 11, 6500, 'orange', 'Consultation et médicaments', calebasse: 'sante');
     if (i % 3 == 1) noter(TypeOperation.revenu, plusJours(debut, 18), 15, 12000, 'orange', 'Saisie de factures pour une boutique');
-    noter(TypeOperation.depense, plusJours(debut, 16), 8, 5000, 'orange', 'Forfait internet', calebasse: 'credit');
+    noter(TypeOperation.depense, plusJours(debut, 16), 8, 5000, 'orange', 'Forfait internet', calebasse: 'credit', point: 'internet-point');
     // L'école se paie tous les trois mois : ce mois-là, la calebasse de la famille reçoit un peu de ce qui restait.
     if ((debuts.length - 1 - i) % 3 == 0) {
       cycles[i] = cycles[i].copyWith(repartition: {...cycles[i].repartition, 'famille': cycles[i].repartition['famille']! + fraisDecole});
@@ -152,6 +160,7 @@ Donnees exempleAwa(DateTime maintenant, {int mois = 14}) {
       Compte(id: 'epargne', nom: 'Mon épargne', type: TypeCompte.epargne, soldeInitial: 20000, ouvertLe: ouverture, ordre: 3),
     ],
     calebasses: _calebasses,
+    sousPoints: _sousPoints,
     cycles: [cycles.first.copyWith(apport: 85000), ...cycles.skip(1)],
     operations: operations,
     modeles: [ModelePaie(id: 'cabinet', employeur: 'Cabinet Faso Comptes', rubriques: _rubriques(150000, 4000))],

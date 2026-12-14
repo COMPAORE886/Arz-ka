@@ -241,6 +241,37 @@ void main() {
     b.verifier();
   });
 
+  test('les sous-points d’une calebasse se rangent ; celui qui a servi s’archive au lieu de disparaître', () async {
+    final b = await demarrer();
+    final marche = b.etat.calebasse('marche')!;
+    await b.etat.enregistrerCalebasse(marche, sousPoints: [
+      SousPoint(id: 's1', calebasseId: marche.id, nom: 'Essence'),
+      SousPoint(id: 's2', calebasseId: marche.id, nom: 'Nourriture', ordre: 1),
+    ]);
+    expect(b.etat.sousPointsDe(marche.id).map((x) => x.nom), ['Essence', 'Nourriture']);
+    await b.etat.noterDepense(montant: 2000, calebasseId: marche.id, sousPointId: 's1');
+    // On retire les deux de la liste : s1 a servi (il s’archive), s2 n’a pas servi (il disparaît).
+    await b.etat.enregistrerCalebasse(marche, sousPoints: const []);
+    expect(b.etat.sousPointsDe(marche.id), isEmpty);
+    expect(b.etat.donnees.sousPoints.firstWhere((x) => x.id == 's1').archive, isTrue);
+    expect(b.etat.donnees.sousPoints.any((x) => x.id == 's2'), isFalse);
+    b.verifier();
+  });
+
+  test('retirer une calebasse qui a servi garde ses sous-points ; jamais servie, ils partent avec elle', () async {
+    final b = await demarrer();
+    await b.etat.enregistrerCalebasse(b.etat.calebasse('loisirs')!, sousPoints: [const SousPoint(id: 'bar', calebasseId: 'loisirs', nom: 'Bar')]);
+    await b.etat.retirerCalebasse('loisirs');
+    expect(b.etat.calebasse('loisirs'), isNull);
+    expect(b.etat.donnees.sousPoints.any((x) => x.calebasseId == 'loisirs'), isFalse);
+    await b.etat.enregistrerCalebasse(b.etat.calebasse('transport')!, sousPoints: [const SousPoint(id: 'essence', calebasseId: 'transport', nom: 'Essence')]);
+    await b.etat.noterDepense(montant: 1000, calebasseId: 'transport', sousPointId: 'essence');
+    await b.etat.retirerCalebasse('transport');
+    expect(b.etat.calebasse('transport')!.archivee, isTrue);
+    expect(b.etat.donnees.sousPoints.singleWhere((x) => x.id == 'essence').calebasseId, 'transport');
+    b.verifier();
+  });
+
   test('on ne réserve pas deux fois le même argent', () async {
     final b = await demarrer();
     await b.etat.enregistrerObjectif(Objectif(id: 'moto', nom: 'Moto', icone: 'moto', cible: 300000, creeLe: b.le));

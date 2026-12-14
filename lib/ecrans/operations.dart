@@ -282,6 +282,15 @@ class _FeuilleFiltresState extends State<_FeuilleFiltres> {
           icone: (c) => c.icone,
           surChoix: (c) => setState(() => _f = _f.copyWith(calebasseId: () => _f.calebasseId == c.id ? null : c.id)),
         ),
+        if ([for (final x in widget.etat.donnees.sousPoints) if (x.calebasseId == _f.calebasseId) x] case final points when points.isNotEmpty) ...[
+          const EtiquetteChamp('Sous-point'),
+          ChoixPuces<SousPoint>(
+            valeurs: points,
+            choisie: widget.etat.livre.sousPoints[_f.sousPointId],
+            libelle: (x) => x.nom,
+            surChoix: (x) => setState(() => _f = _f.copyWith(sousPointId: () => _f.sousPointId == x.id ? null : x.id)),
+          ),
+        ],
         if (comptes.length > 1) ...[
           const EtiquetteChamp('Compte'),
           ChoixPuces<Compte>(
@@ -365,6 +374,7 @@ class _Detail extends StatelessWidget {
         ] else
           ligne('Compte', vue.compte),
         if (o.calebasseId != null) ligne('Calebasse', etat.calebasse(o.calebasseId)?.nom ?? ''),
+        if (etat.livre.sousPoints[o.sousPointId] case final point?) ligne('Sous-point', point.nom),
         for (final e in o.parts.entries) ligne(etat.calebasse(e.key)?.nom ?? '', context.f(e.value)),
         if (o.interets > 0) ligne('Dont intérêts', context.f(o.interets)),
         if (fiche != null) ligne('Fiche de paie', '${majuscule(moisEtAnnee(fiche.mois))}, ${fiche.employeur}'),
@@ -428,6 +438,7 @@ class _Detail extends StatelessWidget {
         date: etat.maintenant,
         compteId: etat.compte(o.compteId)?.archive == false ? o.compteId : etat.compteHabituel,
         calebasseId: calebasse,
+        sousPointId: o.sousPointId,
         origineId: o.id,
         note: o.note.isEmpty ? '' : 'Remboursé\u00A0: ${o.note}',
       )),

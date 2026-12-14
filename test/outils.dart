@@ -24,6 +24,7 @@ Operation op(
   String compte = 'especes',
   String? vers,
   String? calebasse,
+  String? point,
   int frais = 0,
   int interets = 0,
   bool entrant = false,
@@ -45,6 +46,7 @@ Operation op(
       compteId: compte,
       versCompteId: vers,
       calebasseId: calebasse,
+      sousPointId: point,
       frais: frais,
       interets: interets,
       entrant: entrant,
@@ -57,6 +59,11 @@ Operation op(
       echeanceDate: echeanceDate,
       note: note,
     );
+
+/// L'argent de poche de 70 000 F : 20 000 F d'essence et 50 000 F de nourriture.
+const poche = Calebasse(id: 'poche', nom: 'Argent de poche', icone: 'cafe', genre: Genre.quotidien, prevu: 70000, ordre: 3);
+const essence = SousPoint(id: 'essence', calebasseId: 'poche', nom: 'Essence', prevu: 20000);
+const nourriture = SousPoint(id: 'nourriture', calebasseId: 'poche', nom: 'Nourriture', prevu: 50000, ordre: 1);
 
 Operation depense(DateTime date, int montant, [String calebasse = 'marche']) => op(TypeOperation.depense, montant, date, calebasse: calebasse);
 

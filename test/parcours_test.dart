@@ -8,6 +8,7 @@ import 'package:arzeka/domaine/exemple.dart';
 import 'package:arzeka/domaine/format.dart';
 import 'package:arzeka/domaine/modeles.dart';
 import 'package:arzeka/ecrans/a_venir.dart';
+import 'package:arzeka/ecrans/calebasses.dart';
 import 'package:arzeka/ecrans/carnet.dart';
 import 'package:arzeka/ecrans/conseiller.dart';
 import 'package:arzeka/ecrans/fiches.dart';
@@ -74,6 +75,51 @@ void main() {
     expect(find.textContaining('menuisier'), findsWidgets);
   });
 
+  testWidgets('70 000 F d’argent de poche, 20 000 d’essence, 50 000 de nourriture, puis une dépense d’essence', (tester) async {
+    final etat = await lancerAvecAwa(tester);
+    await etat.noterRevenu(montant: 80000, note: 'Petit travail');
+    await _pousser(tester, const EcranCalebasses());
+    await _chercher(tester, find.text('Ajouter une calebasse'));
+    await _toucher(tester, find.text('Ajouter une calebasse'));
+    await tester.enterText(find.byType(TextField).last, 'Argent de poche');
+    await tester.pumpAndSettle();
+    await _toucher(tester, find.text('Montant prévu chaque mois'));
+    await taper(tester, '7 0 000');
+    await tester.tap(find.text('Valider'));
+    await tester.pumpAndSettle();
+    for (final (nom, montant) in const [('Essence', '2 0 000'), ('Nourriture', '5 0 000')]) {
+      await _toucher(tester, find.text('Ajouter un sous-point'));
+      await tester.enterText(find.byType(TextField).last, nom);
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pumpAndSettle();
+      await taper(tester, montant);
+      await tester.tap(find.textContaining('Valider '));
+      await tester.pumpAndSettle();
+    }
+    expect(find.text('Tout est précisé.'), findsOneWidget);
+    await tester.tap(find.text('Enregistrer'));
+    await tester.pumpAndSettle();
+    final c = etat.donnees.calebasses.last;
+    expect((c.nom, c.prevu), ('Argent de poche', 70000));
+    expect([for (final x in etat.sousPointsDe(c.id)) (x.nom, x.prevu)], [('Essence', 20000), ('Nourriture', 50000)]);
+    expect(etat.bilan!.calebasses.firstWhere((e) => e.calebasse.id == c.id).prevu, 70000, reason: 'remplie dès ce mois-ci');
+
+    ouvrirSaisie(_nav(tester).context, calebasseId: c.id);
+    await tester.pumpAndSettle();
+    await taper(tester, '3 000');
+    await _toucher(tester, find.widgetWithText(ChoiceChip, 'Essence'));
+    expect(find.text('Essence\u00A0: il restera ${fcfa(17000)}'), findsOneWidget);
+    await tester.tap(find.text('Noter ${fcfa(3000)}'));
+    await tester.pumpAndSettle();
+    expect(etat.livre.nomDuPoste(c.id, etat.donnees.operations.first.sousPointId), 'Argent de poche · Essence');
+
+    ouvrirDetailCalebasse(_nav(tester).context, c.id);
+    await tester.pumpAndSettle();
+    await _chercher(tester, find.text('Reste ${fcfa(50000)}'));
+    expect(find.text('Reste ${fcfa(17000)}'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('le calendrier passe du mois de paie au mois civil, et d’un mois à l’autre', (tester) async {
     await lancerAvecAwa(tester);
     await onglet(tester, 'Calendrier');
@@ -89,17 +135,20 @@ void main() {
     expect(find.text('Décembre 2026'), findsOneWidget);
   });
 
-  testWidgets('l’anneau s’ouvre : une famille, puis une calebasse, puis ses opérations', (tester) async {
+  testWidgets('l’anneau s’ouvre : une famille, une calebasse, ses sous-points, puis les opérations', (tester) async {
     await lancerAvecAwa(tester);
     await onglet(tester, 'Dépenses');
     await _chercher(tester, find.text('Quotidien'));
     await _toucher(tester, find.text('Quotidien').last);
     expect(find.textContaining('toutes les familles'), findsOneWidget);
+    // « Marché et repas » a des sous-points : on y descend au lieu d’ouvrir tout de suite ses opérations.
     await _toucher(tester, find.text('Marché et repas').first);
-    expect(find.descendant(of: find.byType(AppBar), matching: find.text('Marché et repas')), findsOneWidget);
+    expect(find.textContaining('Marché et repas : retour'), findsOneWidget);
+    await _toucher(tester, find.text('Repas de midi').first);
+    expect(find.descendant(of: find.byType(AppBar), matching: find.text('Repas de midi')), findsOneWidget);
     expect(find.byType(EcranOperations), findsOneWidget);
     await _retour(tester);
-    expect(find.textContaining('toutes les familles', skipOffstage: false), findsOneWidget);
+    expect(find.byType(EcranOperations), findsNothing);
   });
 
   testWidgets('toucher une part l’écrit au centre de l’anneau', (tester) async {

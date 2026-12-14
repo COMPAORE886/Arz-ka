@@ -68,6 +68,36 @@ class Calebasse {
       );
 }
 
+/// Un sous-point d'une calebasse : « Essence » et « Nourriture » dans « Argent de poche ».
+class SousPoint {
+  const SousPoint({required this.id, required this.calebasseId, required this.nom, this.prevu = 0, this.ordre = 0, this.archive = false});
+
+  final String id;
+  final String calebasseId;
+  final String nom;
+
+  /// Sa part du montant prévu de la calebasse ; zéro quand il sert seulement à classer.
+  final int prevu;
+  final int ordre;
+
+  /// Retiré, mais ses anciennes dépenses gardent son nom.
+  final bool archive;
+
+  SousPoint copyWith({String? nom, int? prevu, int? ordre, bool? archive}) =>
+      SousPoint(id: id, calebasseId: calebasseId, nom: nom ?? this.nom, prevu: prevu ?? this.prevu, ordre: ordre ?? this.ordre, archive: archive ?? this.archive);
+
+  Map<String, Object?> versJson() => {'id': id, 'calebasse': calebasseId, 'nom': nom, 'prevu': prevu, 'ordre': ordre, 'archive': archive};
+
+  factory SousPoint.depuisJson(Map<String, Object?> j) => SousPoint(
+        id: j['id'] as String,
+        calebasseId: j['calebasse'] as String,
+        nom: j['nom'] as String,
+        prevu: j['prevu'] as int,
+        ordre: j['ordre'] as int,
+        archive: vrai(j['archive']),
+      );
+}
+
 enum TypeCompte {
   especes('Espèces', 'billet'),
   orangeMoney('Orange Money', 'telephone'),
@@ -157,6 +187,7 @@ class Operation {
     this.interets = 0,
     this.entrant = false,
     this.calebasseId,
+    this.sousPointId,
     this.parts = const {},
     this.note = '',
     this.ficheId,
@@ -188,6 +219,9 @@ class Operation {
   final bool entrant;
   final String? calebasseId;
 
+  /// Le sous-point de cette calebasse, quand on l'a précisé. Une dépense partagée n'en a pas.
+  final String? sousPointId;
+
   /// Dépense partagée entre plusieurs calebasses (identifiant → francs) ; leur somme vaut le montant.
   final Map<String, int> parts;
   final String note;
@@ -218,6 +252,7 @@ class Operation {
     Map<String, int>? parts,
     String? note,
     String? Function()? calebasseId,
+    String? Function()? sousPointId,
     String? Function()? versCompteId,
     String? Function()? echeanceId,
     DateTime? Function()? echeanceDate,
@@ -233,6 +268,8 @@ class Operation {
         interets: interets ?? this.interets,
         entrant: entrant,
         calebasseId: calebasseId == null ? this.calebasseId : calebasseId(),
+        // Un sous-point ne suit pas une opération qui change de calebasse.
+        sousPointId: sousPointId != null ? sousPointId() : (calebasseId == null || calebasseId() == this.calebasseId ? this.sousPointId : null),
         parts: parts ?? this.parts,
         note: note ?? this.note,
         ficheId: ficheId,
@@ -254,6 +291,7 @@ class Operation {
         'interets': interets,
         'entrant': entrant,
         'calebasse': calebasseId,
+        'sous_point': sousPointId,
         'parts': parts,
         'note': note,
         'fiche': ficheId,
@@ -275,6 +313,7 @@ class Operation {
         interets: j['interets'] as int,
         entrant: vrai(j['entrant']),
         calebasseId: j['calebasse'] as String?,
+        sousPointId: j['sous_point'] as String?,
         parts: francsParCle(j['parts']),
         note: j['note'] as String,
         ficheId: j['fiche'] as String?,
@@ -449,6 +488,7 @@ class Donnees {
     this.reglages,
     this.comptes = const [],
     this.calebasses = const [],
+    this.sousPoints = const [],
     this.cycles = const [],
     this.operations = const [],
     this.modeles = const [],
@@ -466,6 +506,7 @@ class Donnees {
   final Reglages? reglages;
   final List<Compte> comptes;
   final List<Calebasse> calebasses;
+  final List<SousPoint> sousPoints;
   final List<Cycle> cycles;
 
   /// De la plus récente à la plus ancienne.
@@ -489,6 +530,7 @@ class Donnees {
     Reglages? reglages,
     List<Compte>? comptes,
     List<Calebasse>? calebasses,
+    List<SousPoint>? sousPoints,
     List<Cycle>? cycles,
     List<Operation>? operations,
     List<ModelePaie>? modeles,
@@ -506,6 +548,7 @@ class Donnees {
         reglages: reglages ?? this.reglages,
         comptes: comptes ?? this.comptes,
         calebasses: calebasses ?? this.calebasses,
+        sousPoints: sousPoints ?? this.sousPoints,
         cycles: cycles ?? this.cycles,
         operations: operations ?? this.operations,
         modeles: modeles ?? this.modeles,
@@ -520,8 +563,9 @@ class Donnees {
         notes: notes ?? this.notes,
       );
 
-  /// Version du format de sauvegarde. La version 1 se lit avec migration_v1.dart.
-  static const int version = 2;
+  /// Version du format de sauvegarde. La version 1 se lit avec migration_v1.dart ; la 3 ajoute les sous-points
+  /// (une application plus ancienne refuse alors le fichier, au lieu de les perdre sans rien dire).
+  static const int version = 3;
 
   Map<String, Object?> versJson() => {
         'version': version,
@@ -529,6 +573,7 @@ class Donnees {
         'reglages': reglages?.versJson(),
         'comptes': [for (final x in comptes) x.versJson()],
         'calebasses': [for (final x in calebasses) x.versJson()],
+        'sous_points': [for (final x in sousPoints) x.versJson()],
         'cycles': [for (final x in cycles) x.versJson()],
         'operations': [for (final x in operations) x.versJson()],
         'modeles': [for (final x in modeles) x.versJson()],
@@ -550,6 +595,7 @@ class Donnees {
       reglages: j['reglages'] == null ? null : Reglages.depuisJson((j['reglages'] as Map).cast<String, Object?>()),
       comptes: liste('comptes', Compte.depuisJson),
       calebasses: liste('calebasses', Calebasse.depuisJson),
+      sousPoints: liste('sous_points', SousPoint.depuisJson),
       cycles: liste('cycles', Cycle.depuisJson),
       operations: liste('operations', Operation.depuisJson),
       modeles: liste('modeles', ModelePaie.depuisJson),

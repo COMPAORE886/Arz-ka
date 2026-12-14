@@ -111,13 +111,9 @@ GenreNote? _lireGenre(String t, int? montant) {
 
 List<Lien> _lireLiens(String t, Donnees d) {
   final liens = <Lien>{};
-  bool cite(String nom) {
-    final n = plat(nom).trim();
-    return n.length >= 3 && RegExp('(^|[^a-z0-9])${RegExp.escape(n)}s?(\$|[^a-z0-9])').hasMatch(t);
-  }
 
   /// Le nom entier, ou à défaut un de ses mots assez long pour ne pas se tromper (« Caisse populaire » pour « la caisse »).
-  bool evoque(String nom) => cite(nom) || plat(nom).split(RegExp(r'[^a-z0-9]+')).any((m) => m.length >= 4 && !_motsVides.contains(m) && cite(m));
+  bool evoque(String nom) => cite(t, nom) || plat(nom).split(RegExp(r'[^a-z0-9]+')).any((m) => m.length >= 4 && !_motsVides.contains(m) && cite(t, m));
 
   for (final o in d.objectifs.where((o) => !o.clos)) {
     if (evoque(o.nom)) liens.add(Lien(CibleLien.objectif, o.id));
@@ -133,8 +129,10 @@ List<Lien> _lireLiens(String t, Donnees d) {
   }
   final ouvertes = d.calebasses.where((c) => !c.archivee);
   final calebasse = ouvertes.where((c) => evoque(c.nom)).firstOrNull?.id ??
+      // « Essence » est un sous-point : la calebasse est celle qui le contient.
+      d.sousPoints.where((x) => !x.archive && ouvertes.any((c) => c.id == x.calebasseId) && evoque(x.nom)).firstOrNull?.calebasseId ??
       // « Du riz chez Issa » : déjà dépensé sous ce libellé, donc dans cette calebasse.
-      calebassesParLibelle(d).entries.where((e) => e.key.length >= 4 && cite(e.key)).firstOrNull?.value;
+      calebassesParLibelle(d).entries.where((e) => e.key.length >= 4 && cite(t, e.key)).firstOrNull?.value;
   if (calebasse != null) liens.add(Lien(CibleLien.calebasse, calebasse));
   return liens.toList();
 }

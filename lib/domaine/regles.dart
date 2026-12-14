@@ -139,7 +139,18 @@ class Livre {
 
   late final Map<String, SensDette> _sens = {for (final x in donnees.dettes) x.id: x.sens};
   late final Map<String, Calebasse> calebasses = {for (final c in donnees.calebasses) c.id: c};
+  late final Map<String, SousPoint> sousPoints = {for (final x in donnees.sousPoints) x.id: x};
   late final Map<String, Compte> comptes = {for (final c in donnees.comptes) c.id: c};
+
+  /// Les sous-points en service d'une calebasse, dans l'ordre où ils ont été rangés.
+  List<SousPoint> sousPointsDe(String? calebasseId) =>
+      [for (final x in donnees.sousPoints) if (x.calebasseId == calebasseId && !x.archive) x]..sort((a, b) => a.ordre.compareTo(b.ordre));
+
+  /// « Argent de poche · Essence », ou le seul nom de la calebasse.
+  String? nomDuPoste(String? calebasseId, String? sousPointId) {
+    final nom = calebasses[calebasseId]?.nom, point = sousPoints[sousPointId]?.nom;
+    return nom == null || point == null ? nom : '$nom · $point';
+  }
 
   /// Les notes dont l'argent a bougé : leur opération existe toujours.
   late final Set<String> notesPayees = () {

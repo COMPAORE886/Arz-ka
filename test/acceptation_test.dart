@@ -3,6 +3,7 @@ library;
 
 import 'package:arzeka/domaine/analyses.dart';
 import 'package:arzeka/domaine/calculs.dart';
+import 'package:arzeka/domaine/depenses.dart';
 import 'package:arzeka/domaine/engagements.dart';
 import 'package:arzeka/domaine/exemple.dart';
 import 'package:arzeka/domaine/modeles.dart';
@@ -276,6 +277,68 @@ void main() {
         final d = awa.copyWith(operations: [for (final o in awa.operations) if (!o.date.isAfter(jourVu)) o]);
         expect(calculerBilan(d, jourVu)!.resteDuMois, Livre.de(d).courant, reason: 'le $jourVu');
       }
+    });
+  });
+
+  group('les sous-points d’une calebasse', () {
+    final debut = DateTime(2026, 11, 28), le = DateTime(2026, 12, 10, 18);
+    Donnees avec(List<Operation> ops, {int recu = 70000, List<SousPoint> points = const [essence, nourriture]}) {
+      final d = mois(debut: debut, operations: ops, repartition: {'poche': recu});
+      return d.copyWith(calebasses: [...d.calebasses, poche], sousPoints: points);
+    }
+
+    EtatCalebasse etat(Donnees d) => calculerBilan(d, le)!.calebasses.firstWhere((e) => e.calebasse.id == 'poche');
+
+    test('70 000 F dont 20 000 d’essence et 50 000 de nourriture : chacun a son reste, et la somme fait la calebasse', () {
+      final e = etat(avec([
+        op(TypeOperation.depense, 3000, DateTime(2026, 12, 2), calebasse: 'poche', point: 'essence'),
+        op(TypeOperation.depense, 12000, DateTime(2026, 12, 3), calebasse: 'poche', point: 'nourriture'),
+        op(TypeOperation.depense, 1000, DateTime(2026, 12, 4), calebasse: 'poche'),
+      ]));
+      expect([for (final x in e.sousPoints) (x.prevu, x.depense, x.reste)], [(20000, 3000, 17000), (50000, 12000, 38000)]);
+      expect((e.nonPrecise!.prevu, e.nonPrecise!.depense), (0, 1000));
+      expect(e.reste, 54000);
+      expect(e.sousPoints.fold(0, (s, x) => s + x.reste) + e.nonPrecise!.reste, e.reste);
+    });
+
+    test('rien de plus à dire quand tout est précisé ; sinon la différence se montre', () {
+      expect(etat(avec(const [])).nonPrecise, isNull);
+      expect(etat(avec(const [], points: const [essence])).nonPrecise!.prevu, 50000);
+      expect(etat(avec(const [], points: const [])).nonPrecise, isNull);
+    });
+
+    test('50 000 F reçus au lieu de 70 000 : 14 000 et 36 000, et jamais un franc de plus ou de moins', () {
+      expect([for (final x in etat(avec(const [], recu: 50000)).sousPoints) x.prevu], [14000, 36000]);
+      for (final recu in const [0, 499, 10000, 69999, 70000, 90000]) {
+        final parts = partsDesSousPoints(const [essence, nourriture], recu);
+        expect(parts.values.fold(0, (a, b) => a + b), recu < 70000 ? recu : 70000, reason: '$recu');
+      }
+      expect(partsDesSousPoints(const [essence], -5000), {'essence': 0});
+      expect(partsDesSousPoints(const [], 5000), isEmpty);
+    });
+
+    test('un remboursement revient dans son sous-point', () {
+      final e = etat(avec([
+        op(TypeOperation.remboursement, 1000, DateTime(2026, 12, 5), calebasse: 'poche', point: 'essence', origine: 'plein'),
+        op(TypeOperation.depense, 3000, DateTime(2026, 12, 2), calebasse: 'poche', point: 'essence', identifiant: 'plein'),
+      ]));
+      expect(e.sousPoints.first.reste, 18000);
+    });
+
+    test('un sous-point retiré reste dans le mois où il a servi, et sa part redevient « sans précision »', () {
+      final e = etat(avec([op(TypeOperation.depense, 3000, DateTime(2026, 12, 2), calebasse: 'poche', point: 'essence')], points: [essence.copyWith(archive: true), nourriture]));
+      expect([for (final x in e.sousPoints) (x.point!.id, x.prevu, x.depense)], [('nourriture', 50000, 0), ('essence', 0, 3000)]);
+      expect(e.nonPrecise!.prevu, 20000);
+    });
+
+    test('les dépenses d’une période disent aussi leurs sous-points', () {
+      final d = avec([
+        op(TypeOperation.depense, 3000, DateTime(2026, 12, 2), calebasse: 'poche', point: 'essence'),
+        op(TypeOperation.depense, 1000, DateTime(2026, 12, 4), calebasse: 'poche'),
+      ]);
+      final x = Depenses(d, Periode(DateTime(2026, 12), DateTime(2027)), le);
+      expect(x.parCalebasse['poche'], 4000);
+      expect(x.parSousPoint, {'essence': 3000});
     });
   });
 

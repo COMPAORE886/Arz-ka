@@ -38,6 +38,9 @@ void verifierOperation(Donnees d, Operation o, DateTime maintenant, {Operation? 
   if (o.parts.isNotEmpty && o.parts.values.fold<int>(0, (a, b) => a + b) != o.montant) {
     throw const Refus('Les parts doivent faire exactement le montant de la dépense.');
   }
+  if (o.sousPointId case final point?) {
+    if (o.parts.isNotEmpty || livre.sousPoints[point]?.calebasseId != o.calebasseId) throw const Refus('Ce sous-point n’est pas dans cette calebasse.');
+  }
   if (o.origineId case final origine?) {
     final depense = d.operations.where((x) => x.id == origine).firstOrNull;
     final deja = (livre.rembourseParOperation[origine] ?? 0) - (avant?.montant ?? 0);

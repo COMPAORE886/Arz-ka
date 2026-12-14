@@ -72,6 +72,7 @@ extension ActionsPlan on EtatApp {
       entrant: a.entrant,
       interets: dette == null ? 0 : math.min(somme, interets ?? SuiviDette(dette, livre).interetsProposes),
       calebasseId: a.entrant ? null : (a.calebasseId ?? dette?.calebasseId ?? tontine?.calebasseId),
+      sousPointId: a.entrant ? null : sousPointDevine(_donnees, a.calebasseId, a.libelle)?.id,
       note: a.libelle,
       echeanceId: e?.id,
       detteId: dette?.id,

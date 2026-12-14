@@ -13,7 +13,7 @@ Feuille tableauOperations(Donnees d, Iterable<Operation> operations) {
   String calebasse(String? id) => livre.calebasses[id]?.nom ?? '';
   return Feuille(
     'Opérations',
-    const [('Date', 12), ('Type', 16), ('Libellé', 34), ('Calebasse', 24), ('Compte', 18), ('Vers', 18), ('Montant', 13), ('Frais', 10), ('Intérêts', 10), ('Effet sur les comptes', 20)],
+    const [('Date', 12), ('Type', 16), ('Libellé', 34), ('Calebasse', 24), ('Sous-point', 18), ('Compte', 18), ('Vers', 18), ('Montant', 13), ('Frais', 10), ('Intérêts', 10), ('Effet sur les comptes', 20)],
     [
       for (final o in operations)
         [
@@ -21,6 +21,7 @@ Feuille tableauOperations(Donnees d, Iterable<Operation> operations) {
           o.type.libelle,
           o.note,
           o.parts.isEmpty ? calebasse(o.calebasseId) : [for (final e in o.parts.entries) '${calebasse(e.key)} ${e.value}'].join(', '),
+          livre.sousPoints[o.sousPointId]?.nom ?? '',
           livre.comptes[o.compteId]?.nom ?? '',
           livre.comptes[o.versCompteId]?.nom ?? '',
           o.montant,

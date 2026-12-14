@@ -67,6 +67,7 @@ class Depenses {
         part += montant;
         parGenre[g] = (parGenre[g] ?? 0) + montant;
         parCalebasse[id] = (parCalebasse[id] ?? 0) + montant;
+        if (o.sousPointId case final point?) parSousPoint[point] = (parSousPoint[point] ?? 0) + montant;
         if (mois != null) mois[id] = (mois[id] ?? 0) + montant;
       });
       if (part == 0) continue;
@@ -105,6 +106,9 @@ class Depenses {
   int nombre = 0;
   final Map<Genre, int> parGenre = {};
   final Map<String?, int> parCalebasse = {};
+
+  /// Ce qui a été précisé ; le reste d'une calebasse est la différence avec [parCalebasse].
+  final Map<String, int> parSousPoint = {};
   final Map<String, int> parCompte = {};
   final Map<DateTime, int> parJour = {};
   final Map<String, int> parEtiquette = {};

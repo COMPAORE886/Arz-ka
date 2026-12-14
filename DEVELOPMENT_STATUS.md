@@ -25,6 +25,7 @@ Version **1.2.0**, mise à jour le 11 décembre 2026. Ce fichier fait foi : ce q
 | Import | Relevé CSV : aperçu, doublons, lignes refusées expliquées, annulation |
 | Sécurité | Base chiffrée, code, biométrie, attente après cinq erreurs, écran masqué, mode discret |
 | Sauvegarde | Fichier chiffré, restauration complète ou sans effet, rappel mensuel dans l’application |
+| Sous-points de calebasse (1.3) | Répartition par tranches de 500 F avec reliquat au plus gros, dépense précisée ou laissée « sans précision », sous-point deviné d'une note ou d'une habitude, anneau des dépenses à trois niveaux, filtre et rapports, sous-point archivé quand il a servi |
 | Reprise des versions 1.0 et 1.1 | Automatique au premier lancement |
 | Affichage | Ouverture animée, trois thèmes, petits écrans, texte jusqu’à 200 % |
 
