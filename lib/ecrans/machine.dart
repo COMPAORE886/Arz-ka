@@ -52,8 +52,8 @@ class _EcranMachineState extends State<EcranMachine> {
             padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
             child: Text(
               _coupDur
-                  ? 'Une paie en retard, une maladie, une moto en panne : jusqu’à quel jour tu tiens, à partir de ce que tu as aujourd’hui.'
-                  : 'Reprends un mois avec ses vrais chiffres, et retire ce que tu veux : tu vois ce qui serait resté.',
+                  ? 'Une paie en retard, une maladie, une moto en panne\u00A0: jusqu’à quel jour tu tiens, à partir de ce que tu as aujourd’hui.'
+                  : 'Reprends un mois avec ses vrais chiffres, et retire ce que tu veux\u00A0: tu vois ce qui serait resté.',
               style: manrope(14.5, couleur: p.texteDoux, hauteur: 1.45),
             ),
           ),
@@ -113,7 +113,7 @@ class _RejouerState extends State<_Rejouer> {
     final enCours = periode.enCours(etat.maintenant);
     final phrase = _leviers.isEmpty
         ? 'Choisis ce que tu retires, plus bas.'
-        : '${majuscule([for (final l in _leviers) l.nom(livre)].join(', '))}, tu aurais ${enCours ? 'aujourd’hui' : 'fini le mois avec'} ${context.f(r.garde)} de plus : '
+        : '${majuscule([for (final l in _leviers) l.nom(livre)].join(', '))}, tu aurais ${enCours ? 'aujourd’hui' : 'fini le mois avec'} ${context.f(r.garde)} de plus\u00A0: '
             '${context.f(r.rejoue.last)} au lieu de ${context.f(r.reel.last)}.';
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -143,7 +143,7 @@ class _RejouerState extends State<_Rejouer> {
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text('Le soir du ${dateCourte(r.jours[i])}', style: manrope(13.5, graisse: 650, couleur: p.texteDoux)),
                 FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Montant(r.rejoue[i], taille: 34, couleur: r.rejoue[i] < 0 ? p.piment : p.texte)),
-                if (_leviers.isNotEmpty) Text('pour de vrai : ${context.f(r.reel[i])}', style: manrope(13, couleur: p.texteDoux)),
+                if (_leviers.isNotEmpty) Text('pour de vrai\u00A0: ${context.f(r.reel[i])}', style: manrope(13, couleur: p.texteDoux)),
               ]),
             ),
           ]),
@@ -157,7 +157,7 @@ class _RejouerState extends State<_Rejouer> {
             padding: const EdgeInsets.fromLTRB(20, 6, 20, 0),
             child: Text(
               r.manqueRejoue == null
-                  ? 'Tu n’aurais pas été à court : pour de vrai, l’argent a manqué le ${dateCourte(r.manqueReel!)}.'
+                  ? 'Tu n’aurais pas été à court\u00A0: pour de vrai, l’argent a manqué le ${dateCourte(r.manqueReel!)}.'
                   : 'L’argent aurait manqué le ${dateCourte(r.manqueRejoue!)} au lieu du ${dateCourte(r.manqueReel!)}.',
               style: manrope(13.5, graisse: 600, couleur: p.texteDoux, hauteur: 1.4),
             ),
@@ -182,7 +182,7 @@ class _RejouerState extends State<_Rejouer> {
               ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(8, 4, 8, 4),
-                child: Text('Glisse le doigt sur les jours : la calebasse se remplit quand tu remontes le temps.', style: manrope(12.5, couleur: p.texteDoux, hauteur: 1.35)),
+                child: Text('Glisse le doigt sur les jours\u00A0: la calebasse se remplit quand tu remontes le temps.', style: manrope(12.5, couleur: p.texteDoux, hauteur: 1.35)),
               ),
             ]),
           ),
@@ -258,7 +258,7 @@ class _CoupDurState extends State<_CoupDur> {
             ? 'L’argent manque dès aujourd’hui'
             : 'Tu tiens jusqu’au ${dateLongue(jusqua!)}';
     final detail = s.tient
-        ? 'Le ${dateCourte(s.paie)}, il te resterait ${context.f(s.marge)}. Le jour le plus serré : ${context.f(s.plusBas)}.'
+        ? 'Le ${dateCourte(s.paie)}, il te resterait ${context.f(s.marge)}. Le jour le plus serré\u00A0: ${context.f(s.plusBas)}.'
         : 'Il manquerait ${context.f(-s.plusBas)} avant la paie du ${dateCourte(s.paie)}.';
     final i = _jour == null || _jour! >= s.jours.length ? null : _jour;
     return Column(
@@ -315,7 +315,7 @@ class _CoupDurState extends State<_CoupDur> {
               Padding(
                 padding: const EdgeInsets.fromLTRB(8, 6, 8, 4),
                 child: Text(
-                  i == null ? 'En pointillés : une estimation. ${s.base}' : 'Le soir du ${dateCourte(s.jours[i])} : ${context.f(s.argent[i])}.',
+                  i == null ? 'En pointillés\u00A0: une estimation. ${s.base}' : 'Le soir du ${dateCourte(s.jours[i])}\u00A0: ${context.f(s.argent[i])}.',
                   style: manrope(12.5, couleur: i == null ? p.texteDoux : p.texte, hauteur: 1.4),
                 ),
               ),
@@ -332,7 +332,7 @@ class _CoupDurState extends State<_CoupDur> {
               titre: 'Une dépense imprévue, aujourd’hui',
               valeur: _c.depense == 0 ? 'Aucune' : fcfa(_c.depense),
               surAppui: () async {
-                final v = await demanderMontant(context, titre: 'Combien d’un coup ?', initial: _c.depense, zeroPossible: true);
+                final v = await demanderMontant(context, titre: 'Combien d’un coup\u00A0?', initial: _c.depense, zeroPossible: true);
                 if (v != null) setState(() => _c = _c.copyWith(depense: v));
               },
             ),
@@ -365,6 +365,6 @@ class _CoupDurState extends State<_CoupDur> {
 /// Pour les autres écrans : la phrase courte du coup dur le plus courant, une paie en retard de quinze jours.
 String resumeCoupDur(Donnees d, DateTime maintenant) {
   final s = simulerCoupDur(d, maintenant, const CoupDur(retard: 15));
-  if (s == null) return 'Une paie en retard, une maladie : jusqu’à quand tu tiens.';
-  return s.tient ? 'Paie en retard de 15 jours : tu tiens.' : 'Paie en retard de 15 jours : tu tiens jusqu’au ${dateCourte(s.tientJusqua ?? jour(maintenant))}.';
+  if (s == null) return 'Une paie en retard, une maladie\u00A0: jusqu’à quand tu tiens.';
+  return s.tient ? 'Paie en retard de 15 jours\u00A0: tu tiens.' : 'Paie en retard de 15 jours\u00A0: tu tiens jusqu’au ${dateCourte(s.tientJusqua ?? jour(maintenant))}.';
 }

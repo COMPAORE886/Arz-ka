@@ -45,12 +45,42 @@ String proposerMotDePasse() {
   return [for (var g = 0; g < 6; g++) [for (var i = 0; i < 4; i++) _alphabet[hasard.nextInt(_alphabet.length)]].join()].join('-');
 }
 
-/// Un mot de passe proposé par Arzèka se retape sans se soucier des tirets ni des majuscules.
+/// Une clé de 64 chiffres, comme celle des sauvegardes chiffrées de WhatsApp : environ 212 bits, à noter sur papier.
+String proposerCleChiffres() {
+  final hasard = math.Random.secure();
+  return [for (var g = 0; g < 16; g++) [for (var i = 0; i < 4; i++) hasard.nextInt(10)].join()].join(' ');
+}
+
+/// Un mot de passe proposé par Arzèka, ou une clé de 64 chiffres, se retape sans se soucier des espaces, des tirets
+/// ni des majuscules.
 String _normaliser(String secret) {
   final s = secret.trim();
   final brut = s.toUpperCase().replaceAll(RegExp(r'[\s-]'), '');
+  if (brut.length == 64 && RegExp(r'^\d+$').hasMatch(brut)) return brut;
   return brut.length == 24 && brut.split('').every(_alphabet.contains) ? brut : s;
 }
+
+/// Une clé déjà tirée d'un secret. La copie automatique la garde dans le coffre du téléphone : elle écrit
+/// sans redemander le secret, et le fichier s'ouvre ensuite avec ce même secret, sur n'importe quel téléphone.
+class CleDeSauvegarde {
+  const CleDeSauvegarde(this.cle, this.sel, this.cout);
+  final Uint8List cle;
+  final Uint8List sel;
+  final Cout cout;
+
+  Map<String, Object?> versJson() => {'cle': base64Encode(cle), 'sel': base64Encode(sel), 'cout': cout.versJson()};
+
+  factory CleDeSauvegarde.depuisJson(Map<String, Object?> j) =>
+      CleDeSauvegarde(base64Decode(j['cle'] as String), base64Decode(j['sel'] as String), Cout.depuisJson((j['cout'] as Map).cast<String, Object?>()));
+}
+
+Future<CleDeSauvegarde> preparerCle(String secret, {Cout cout = Cout.normal}) async {
+  final sel = octetsAuHasard(16);
+  return CleDeSauvegarde(await deriver(_normaliser(secret), sel, cout), sel, cout);
+}
+
+Future<Uint8List> ecrireAvecCle(Donnees donnees, Map<String, Uint8List> contenus, CleDeSauvegarde cle, DateTime maintenant) =>
+    compute(_ecrire, (donnees.versJson(), contenus, '', maintenant, cle.cout, cle));
 
 /// Null si le mot de passe convient, sinon ce qui lui manque.
 String? defautDuMotDePasse(String secret) {
@@ -61,11 +91,11 @@ String? defautDuMotDePasse(String secret) {
 }
 
 Future<Uint8List> ecrireSauvegarde(Donnees donnees, Map<String, Uint8List> contenus, String secret, DateTime maintenant, {Cout cout = Cout.normal}) =>
-    compute(_ecrire, (donnees.versJson(), contenus, _normaliser(secret), maintenant, cout));
+    compute(_ecrire, (donnees.versJson(), contenus, _normaliser(secret), maintenant, cout, null));
 
-Future<Uint8List> _ecrire((Map<String, Object?>, Map<String, Uint8List>, String, DateTime, Cout) x) async {
-  final (donnees, contenus, secret, maintenant, cout) = x;
-  final sel = octetsAuHasard(16), nonce = octetsAuHasard(12);
+Future<Uint8List> _ecrire((Map<String, Object?>, Map<String, Uint8List>, String, DateTime, Cout, CleDeSauvegarde?) x) async {
+  final (donnees, contenus, secret, maintenant, cout, prete) = x;
+  final sel = prete?.sel ?? octetsAuHasard(16), nonce = octetsAuHasard(12);
   final entete = utf8.encode(jsonEncode({
     'donnees': Donnees.version,
     'cree_le': maintenant.toIso8601String(),
@@ -83,7 +113,7 @@ Future<Uint8List> _ecrire((Map<String, Object?>, Map<String, Uint8List>, String,
     'donnees': donnees,
     'contenus': {for (final e in contenus.entries) e.key: base64Encode(e.value)},
   })));
-  final boite = await AesGcm.with256bits().encrypt(clair, secretKey: SecretKey(await deriver(secret, sel, cout)), nonce: nonce, aad: prefixe);
+  final boite = await AesGcm.with256bits().encrypt(clair, secretKey: SecretKey(prete?.cle ?? await deriver(secret, sel, cout)), nonce: nonce, aad: prefixe);
   return (BytesBuilder(copy: false)
         ..add(prefixe)
         ..add(boite.cipherText)

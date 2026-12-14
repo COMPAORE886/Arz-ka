@@ -145,7 +145,7 @@ void main() {
     expect(find.textContaining('toutes les familles'), findsOneWidget);
     // « Marché et repas » a des sous-points : on y descend au lieu d’ouvrir tout de suite ses opérations.
     await _toucher(tester, find.text('Marché et repas').first);
-    expect(find.textContaining('Marché et repas : retour'), findsOneWidget);
+    expect(find.textContaining('Marché et repas\u00A0: retour'), findsOneWidget);
     await _toucher(tester, find.text('Repas de midi').first);
     expect(find.descendant(of: find.byType(AppBar), matching: find.text('Repas de midi')), findsOneWidget);
     expect(find.byType(EcranOperations), findsOneWidget);

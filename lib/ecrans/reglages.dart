@@ -88,9 +88,13 @@ class EcranReglages extends StatelessWidget {
           _Ligne(
             Icons.shield_moon_rounded,
             'Sauvegarde',
-            sauvegarde == null ? 'Jamais faite' : 'La dernière\u00A0: ${jourFamilier(sauvegarde, etat.maintenant).toLowerCase()}',
+            [
+              sauvegarde == null ? 'Jamais faite' : 'La dernière\u00A0: ${jourFamilier(sauvegarde, etat.maintenant).toLowerCase()}',
+              if (Services.de(context).copie?.reglage case final c?) 'copie chiffrée dans ${c.document.lieu}',
+            ].join(', '),
             () => ouvrirSauvegarde(context),
           ),
+          _Ligne(Icons.phonelink_setup_rounded, 'Changer de téléphone', 'Emporter tout dans un fichier chiffré', () => ouvrirChangerDeTelephone(context)),
           _Ligne(Icons.ios_share_rounded, 'Rapports et exports', 'PDF, Excel, CSV', () => ouvrirRapports(context)),
           if (!etat.enVisite) ...[
             _Ligne(Icons.upload_file_rounded, 'Importer un relevé', 'Un fichier CSV de ta banque ou d’un tableur', () => ouvrirImport(context)),

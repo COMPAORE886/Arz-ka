@@ -99,7 +99,7 @@ class _EditeurCalebasseState extends State<_EditeurCalebasse> {
     final nav = Navigator.of(context);
     final ok = await confirmer(
       context,
-      titre: 'Retirer ${widget.existante!.nom} ?',
+      titre: 'Retirer ${widget.existante!.nom}\u00A0?',
       texte: 'Ce qu’elle contient encore redevient de l’argent à répartir. Ses anciennes dépenses gardent son nom, et tu pourras la ressortir.',
       oui: 'Retirer',
       danger: true,
@@ -160,7 +160,7 @@ class _EditeurCalebasseState extends State<_EditeurCalebasse> {
         : _prevu < m.recu
             ? '${fcfa(m.recu - m.cible)} redeviendront de l’argent à répartir.'
             : m.cible < _prevu
-                ? 'Il ne reste que ${fcfa(m.libre)} à répartir : elle contiendra ${fcfa(m.cible)} ce mois-ci.'
+                ? 'Il ne reste que ${fcfa(m.libre)} à répartir\u00A0: elle contiendra ${fcfa(m.cible)} ce mois-ci.'
                 : 'Pris sur les ${fcfa(m.libre)} qui attendent une calebasse.';
     return SwitchListTile(
       contentPadding: const EdgeInsets.fromLTRB(4, 4, 0, 0),
@@ -177,7 +177,7 @@ class _EditeurCalebasseState extends State<_EditeurCalebasse> {
     return [
       const EtiquetteChamp('À l’intérieur'),
       if (_points.isEmpty)
-        Text('Des sous-points pour savoir à quoi sert l’argent : essence, nourriture, sorties.', style: manrope(13, couleur: p.texteDoux, hauteur: 1.4)),
+        Text('Des sous-points pour savoir à quoi sert l’argent\u00A0: essence, nourriture, sorties.', style: manrope(13, couleur: p.texteDoux, hauteur: 1.4)),
       for (final x in _points)
         LigneChamp(icone: Icons.subdirectory_arrow_right_rounded, titre: x.nom, valeur: x.prevu == 0 ? 'Sans montant' : fcfa(x.prevu), montant: x.prevu > 0, surAppui: () => _sousPoint(x)),
       if (_points.isNotEmpty)

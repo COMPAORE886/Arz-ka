@@ -7,15 +7,19 @@ import 'package:arzeka/domaine/modeles.dart';
 import 'package:arzeka/donnees/coffre.dart';
 import 'package:arzeka/donnees/depot.dart';
 import 'package:arzeka/ecrans/a_venir.dart';
+import 'package:arzeka/ecrans/annee_images.dart';
 import 'package:arzeka/ecrans/calebasses.dart';
 import 'package:arzeka/ecrans/carnet.dart';
 import 'package:arzeka/ecrans/comptes.dart';
 import 'package:arzeka/ecrans/conseiller.dart';
 import 'package:arzeka/ecrans/coquille.dart';
 import 'package:arzeka/ecrans/dettes.dart';
+import 'package:arzeka/ecrans/dictee.dart';
 import 'package:arzeka/ecrans/et_si.dart';
 import 'package:arzeka/ecrans/fiches.dart';
 import 'package:arzeka/ecrans/import.dart';
+import 'package:arzeka/ecrans/machine.dart';
+import 'package:arzeka/ecrans/mes_mois.dart';
 import 'package:arzeka/ecrans/objectifs.dart';
 import 'package:arzeka/ecrans/paie.dart';
 import 'package:arzeka/ecrans/rapports.dart';
@@ -138,6 +142,13 @@ void main() {
       'rapports': () => const EcranRapports(),
       'sauvegarde': () => const EcranSauvegarde(),
       'réglages': () => const EcranReglages(),
+      'mes mois': () => const EcranMesMois(),
+      'un mois': () => EcranUnMois(mois: DateTime(2026, 11)),
+      'machine, rejouer': () => const EcranMachine(),
+      'machine, coup dur': () => const EcranMachine(coupDur: true),
+      'année en images': () => const EcranAnneeEnImages(annee: 2026),
+      'dictée': () => const FeuilleDictee(),
+      'changer de téléphone': () => const EcranChangerDeTelephone(),
     };
     for (final (nom, taille, texte, theme) in [
       ('téléphone courant', const Size(390, 844), 1.0, ChoixTheme.clair),

@@ -132,7 +132,7 @@ final _petitsMots = RegExp(
 List<LigneDictee> lireDictee(String dit, Donnees d, DateTime maintenant) {
   // « 2000 » dit à voix haute est une somme, pas une année : on l'écrit « 2 000 » avant de lire.
   final texte = chiffresDesMots(dit.toLowerCase().replaceAll('’', "'"))
-      .replaceAllMapped(RegExp(r'(?<![\d.,])\d{4,9}(?![\d.,])'), (m) => m[0]!.replaceAllMapped(RegExp(r'\B(?=(\d{3})+$)'), (_) => ' ')).replaceAll(' ', ' ');
+      .replaceAllMapped(RegExp(r'(?<![\d.,])\d{4,9}(?![\d.,])'), (m) => m[0]!.replaceAllMapped(RegExp(r'\B(?=(\d{3})+$)'), (_) => ' ')).replaceAll('\u00A0', ' ');
   final morceaux = texte.split(RegExp(r'\s*(?:[,;.!?]|\bet\b|\bpuis\b|\bensuite\b)\s*')).map((m) => m.trim()).where((m) => m.isNotEmpty).toList();
   // Les morceaux sans somme se collent à celui qui suit (ou au dernier, s'ils sont à la fin).
   final groupes = <String>[];

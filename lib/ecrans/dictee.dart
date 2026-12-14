@@ -110,7 +110,7 @@ class _FeuilleDicteeState extends State<FeuilleDictee> {
     if (r.voixDuTelephone) return true;
     final oui = await confirmer(
       context,
-      titre: 'Écouter avec le service du téléphone ?',
+      titre: 'Écouter avec le service du téléphone\u00A0?',
       texte: 'Ce téléphone ne sait pas reconnaître la voix sans Internet. Son service vocal (souvent celui de Google) '
           'peut envoyer ce que tu dis sur ses serveurs pour l’écrire. Arzèka, elle, ne reçoit que le texte et n’a pas accès à Internet.\n\n'
           'Tu peux aussi écrire, ou dicter avec le micro du clavier.',
@@ -180,7 +180,7 @@ class _FeuilleDicteeState extends State<FeuilleDictee> {
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(
         persist: false,
-        content: Text('Noté : ${notees.length} ${pluriel(notees.length, 'ligne')}${discret ? '' : ', ${fcfa(total)}'}'),
+        content: Text('Noté\u00A0: ${notees.length} ${pluriel(notees.length, 'ligne')}${discret ? '' : ', ${fcfa(total)}'}'),
         action: SnackBarAction(label: 'Annuler', onPressed: () async {
           for (final o in notees) {
             await _etat.supprimerOperation(o.id);
@@ -210,7 +210,7 @@ class _FeuilleDicteeState extends State<FeuilleDictee> {
               children: [
                 Semantics(header: true, child: Text('Dis-le, Arzèka l’écrit', style: manrope(21, graisse: 780, couleur: p.texte, espacement: -0.3))),
                 const SizedBox(height: 4),
-                Text('« Deux mille cinq cents au marché et trois mille d’essence ». Plusieurs dépenses d’un coup, un jour (« hier »), un compte (« Orange Money »).',
+                Text('«\u00A0Deux mille cinq cents au marché et trois mille d’essence\u00A0». Plusieurs dépenses d’un coup, un jour («\u00A0hier\u00A0»), un compte («\u00A0Orange Money\u00A0»).',
                     style: manrope(13.5, couleur: p.texteDoux, hauteur: 1.4)),
                 if (micro && !clavier)
                   Padding(
@@ -277,10 +277,10 @@ class _CarteLigne extends StatelessWidget {
     final l = ligne;
     final points = l.revenu ? const <SousPoint>[] : etat.sousPointsDe(l.calebasseId);
     final souci = switch (l.etat) {
-      EtatLigne.futur => 'Ce jour n’est pas encore arrivé : note-le plutôt dans le carnet.',
+      EtatLigne.futur => 'Ce jour n’est pas encore arrivé\u00A0: note-le plutôt dans le carnet.',
       EtatLigne.tropTot => 'Ce jour est avant le début d’Arzèka.',
-      EtatLigne.sansMontant => 'Quelle somme ? Touche le montant.',
-      EtatLigne.prete when !l.revenu && l.calebasseId == null => 'Dans quelle calebasse ?',
+      EtatLigne.sansMontant => 'Quelle somme\u00A0? Touche le montant.',
+      EtatLigne.prete when !l.revenu && l.calebasseId == null => 'Dans quelle calebasse\u00A0?',
       _ => null,
     };
     Widget puce(IconData icone, String texte, VoidCallback? surAppui) => ActionChip(avatar: Icon(icone, size: 18, color: p.texteDoux), label: Text(texte), onPressed: surAppui);
@@ -310,7 +310,7 @@ class _CarteLigne extends StatelessWidget {
                 InkWell(
                   borderRadius: BorderRadius.circular(10),
                   onTap: () async {
-                    final v = await demanderMontant(context, titre: l.libelle.isEmpty ? 'Combien ?' : l.libelle, initial: l.montant ?? 0);
+                    final v = await demanderMontant(context, titre: l.libelle.isEmpty ? 'Combien\u00A0?' : l.libelle, initial: l.montant ?? 0);
                     if (v != null) surChange(l.copyWith(montant: v));
                   },
                   child: Padding(
@@ -329,12 +329,12 @@ class _CarteLigne extends StatelessWidget {
                   puce(l.revenu ? Icons.south_west_rounded : Icons.north_east_rounded, l.revenu ? 'Reçu' : 'Dépensé', () => surChange(l.copyWith(revenu: !l.revenu, calebasseId: () => null, sousPointId: () => null))),
                   if (!l.revenu)
                     puce(l.calebasseId == null ? Icons.water_drop_outlined : iconeDe(etat.calebasse(l.calebasseId)?.icone ?? 'autre'), etat.calebasse(l.calebasseId)?.nom ?? 'Calebasse', () async {
-                      final c = await choisirCalebasse(context, titre: 'Dans quelle calebasse ?');
+                      final c = await choisirCalebasse(context, titre: 'Dans quelle calebasse\u00A0?');
                       if (c != null) surChange(l.copyWith(calebasseId: () => c.id, sousPointId: () => null));
                     }),
                   if (etat.comptesCourants.length > 1)
                     puce(Icons.account_balance_wallet_rounded, etat.compte(l.compteId)?.nom ?? etat.compte(etat.compteHabituel)!.nom, () async {
-                      final c = await choisirDans<Compte>(context, titre: 'Avec quel compte ?', valeurs: etat.comptesCourants, libelle: (c) => c.nom, icone: (c) => c.type.icone);
+                      final c = await choisirDans<Compte>(context, titre: 'Avec quel compte\u00A0?', valeurs: etat.comptesCourants, libelle: (c) => c.nom, icone: (c) => c.type.icone);
                       if (c != null) surChange(l.copyWith(compteId: () => c.id));
                     }),
                 ]),
@@ -354,7 +354,7 @@ class _CarteLigne extends StatelessWidget {
                 Padding(padding: const EdgeInsets.fromLTRB(12, 6, 0, 0), child: Text(souci, style: manrope(13, graisse: 620, couleur: p.piment))),
               Padding(
                 padding: const EdgeInsets.fromLTRB(12, 4, 0, 0),
-                child: Text('Entendu : « ${l.texte} »', style: manrope(12, couleur: p.texteDoux), maxLines: 2, overflow: TextOverflow.ellipsis),
+                child: Text('Entendu\u00A0: «\u00A0${l.texte}\u00A0»', style: manrope(12, couleur: p.texteDoux), maxLines: 2, overflow: TextOverflow.ellipsis),
               ),
             ],
           ),

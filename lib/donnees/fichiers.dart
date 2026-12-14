@@ -8,6 +8,7 @@ import 'package:flutter/widgets.dart';
 
 import '../etat/etat_app.dart';
 import '../securite/verrou.dart';
+import 'nuage.dart';
 
 const typesMime = {
   'jpg': 'image/jpeg',
@@ -52,12 +53,15 @@ class FichiersTelephone implements Fichiers {
       await _verrou.enChoisissant(() => FilePicker.saveFile(fileName: nom, bytes: octets, mimeType: typesMime[nom.split('.').last] ?? 'application/octet-stream')) != null;
 }
 
-/// Ce que l'application demande au téléphone : son verrou et ses fichiers.
+/// Ce que l'application demande au téléphone : son verrou, ses fichiers et, sur Android, la copie chiffrée.
 class Services extends InheritedWidget {
-  const Services({super.key, required this.verrou, required this.fichiers, required super.child});
+  const Services({super.key, required this.verrou, required this.fichiers, this.copie, required super.child});
 
   final Verrou verrou;
   final Fichiers fichiers;
+
+  /// Null là où la copie automatique n'existe pas (iPhone, web).
+  final CopieChiffree? copie;
 
   static Services de(BuildContext context) => context.getInheritedWidgetOfExactType<Services>()!;
 

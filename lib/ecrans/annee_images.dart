@@ -113,7 +113,7 @@ class _EcranAnneeEnImagesState extends State<EcranAnneeEnImages> with SingleTick
               visuel: Icon(iconeDe(c.icone), size: 96, color: _miel),
             ),
       if (r.motDeLAnnee case (final mot, final fois)?)
-        (context) => _Page(sur: 'Le mot de l’année', grand: '« $mot »', detail: 'Noté $fois fois.', visuel: const Icon(Icons.format_quote_rounded, size: 88, color: _miel)),
+        (context) => _Page(sur: 'Le mot de l’année', grand: '«\u00A0$mot\u00A0»', detail: 'Noté $fois fois.', visuel: const Icon(Icons.format_quote_rounded, size: 88, color: _miel)),
       if (r.jours case (cher: final cher, calme: final calme)?)
         (context) => _Page(
               sur: 'Tes jours',
@@ -132,7 +132,7 @@ class _EcranAnneeEnImagesState extends State<EcranAnneeEnImages> with SingleTick
       (context) => _Page(
             sur: 'Ton année, tissée',
             grand: 'Le pagne de ${r.annee}',
-            detail: 'Une bande par mois, une case par jour. Plus la couleur est profonde, plus la journée a coûté. Indigo : rien dépensé.',
+            detail: 'Une bande par mois, une case par jour. Plus la couleur est profonde, plus la journée a coûté. Indigo\u00A0: rien dépensé.',
             visuel: RepaintBoundary(
               key: _affiche,
               child: Container(

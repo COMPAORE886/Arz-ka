@@ -77,7 +77,7 @@ class SansLibelle extends Levier {
   @override
   bool enleve(Operation o, String? calebasseId, Livre livre) => plat(o.note).contains(plat(mot));
   @override
-  String nom(Livre livre) => 'sans « $mot »';
+  String nom(Livre livre) => 'sans «\u00A0$mot\u00A0»';
   @override
   bool operator ==(Object other) => other is SansLibelle && plat(other.mot) == plat(mot);
   @override
@@ -104,7 +104,7 @@ class SansOperation extends Levier {
   @override
   String nom(Livre livre) {
     final o = livre.donnees.operations.where((x) => x.id == id).firstOrNull;
-    return o == null ? 'sans cette dépense' : 'sans « ${o.note.isEmpty ? livre.calebasses[o.calebasseId]?.nom ?? 'cette dépense' : o.note} »';
+    return o == null ? 'sans cette dépense' : 'sans «\u00A0${o.note.isEmpty ? livre.calebasses[o.calebasseId]?.nom ?? 'cette dépense' : o.note}\u00A0»';
   }
 
   @override
@@ -329,7 +329,7 @@ Simulation? simulerCoupDur(Donnees d, DateTime maintenant, CoupDur c) {
     vecus <= 0
         ? 'Sans dépense notée ces derniers jours, le calcul ne compte que ce qui est prévu.'
         : 'Au rythme de ${fcfa(rythme)} par jour, ta moyenne des $vecus derniers jours sans loyer ni factures.',
-    'Avec ce qui est prévu dans « Ce qui arrive »${charges > 0 ? ' et ${fcfa(charges)} de charges pas encore payées' : ''}.',
+    'Avec ce qui est prévu dans «\u00A0Ce qui arrive\u00A0»${charges > 0 ? ' et ${fcfa(charges)} de charges pas encore payées' : ''}.',
     if (c.avecEpargne) 'Ton épargne compte aussi.',
   ].join(' ');
   return Simulation(jours: jours, argent: valeurs, paie: paie, rythme: rythme, base: base, depart: depart);

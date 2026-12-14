@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'app.dart';
 import 'donnees/fichiers.dart';
+import 'donnees/nuage.dart';
 import 'donnees/ouverture.dart';
 import 'etat/etat_app.dart';
 import 'securite/verrou.dart';
@@ -27,6 +28,8 @@ Future<void> main() async {
     // et l'écran de secours l'expliquera.
   }
   final etat = EtatApp(() => ouvrirDepot(coffre));
-  runApp(Application(etat: etat, verrou: verrou, fichiers: FichiersTelephone(verrou)));
+  final copie = !kIsWeb && defaultTargetPlatform == TargetPlatform.android ? CopieChiffree(coffre, NuageAndroid()) : null;
+  runApp(Application(etat: etat, verrou: verrou, fichiers: FichiersTelephone(verrou), copie: copie));
   await etat.demarrer();
+  await copie?.charger();
 }

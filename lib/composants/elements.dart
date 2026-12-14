@@ -26,7 +26,7 @@ class TitreSection extends StatelessWidget {
       child: Row(
         children: [
           Expanded(child: Semantics(header: true, child: Text(texte, style: manrope(18, graisse: 750, couleur: p.texte, espacement: -0.2)))),
-          if (action != null) TextButton(onPressed: surAction, child: Text(action!)),
+          if (action != null) Flexible(child: TextButton(onPressed: surAction, child: Text(action!, maxLines: 1, overflow: TextOverflow.ellipsis))),
         ],
       ),
     );
@@ -239,7 +239,7 @@ class Bandeau extends StatelessWidget {
           Icon(icone, color: alerte ? p.piment : (p.sombre ? p.miel : p.mielProfond)),
           const SizedBox(width: 12),
           Expanded(child: Text(texte, style: manrope(14, graisse: 600, couleur: p.texte, hauteur: 1.35))),
-          if (action != null) TextButton(onPressed: surAction, child: Text(action!)),
+          if (action != null) Flexible(child: TextButton(onPressed: surAction, child: Text(action!, maxLines: 1, overflow: TextOverflow.ellipsis))),
         ],
       ),
     );

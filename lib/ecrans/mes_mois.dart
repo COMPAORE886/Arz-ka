@@ -138,7 +138,7 @@ class _EcranMesMoisState extends State<EcranMesMois> {
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
               child: Text(
-                'Le plus cher : ${moisEtAnnee(cher.mois)}, ${context.f(cher.depenses)}. Le plus léger : ${moisEtAnnee(leger.mois)}, ${context.f(leger.depenses)}. '
+                'Le plus cher\u00A0: ${moisEtAnnee(cher.mois)}, ${context.f(cher.depenses)}. Le plus léger\u00A0: ${moisEtAnnee(leger.mois)}, ${context.f(leger.depenses)}. '
                 'Sur ${v.complets.length} mois complets.',
                 style: manrope(13.5, couleur: p.texteDoux, hauteur: 1.45),
               ),
@@ -187,7 +187,7 @@ class _EcranMesMoisState extends State<EcranMesMois> {
         Semantics(
           button: true,
           selected: a == _annee,
-          label: '$a${a == cetteAnnee ? ', en cours' : ''} : ${context.dit(total)}',
+          label: '$a${a == cetteAnnee ? ', en cours' : ''}\u00A0: ${context.dit(total)}',
           excludeSemantics: true,
           child: InkWell(
             onTap: () => setState(() => _annee = a),
@@ -274,7 +274,7 @@ class _Case extends StatelessWidget {
     final nom = majuscule(moisCourt(mois));
     return Semantics(
       button: m != null,
-      label: '${majuscule(moisEtAnnee(mois))} : ${m == null ? 'pas de données' : context.dit(m.depenses)}${actuel ? ', en cours' : ''}',
+      label: '${majuscule(moisEtAnnee(mois))}\u00A0: ${m == null ? 'pas de données' : context.dit(m.depenses)}${actuel ? ', en cours' : ''}',
       excludeSemantics: true,
       child: Material(
         color: m == null ? Colors.transparent : Color.lerp(p.surface, p.miel, 0.08 + part * (p.sombre ? 0.32 : 0.42)),
@@ -433,7 +433,7 @@ class _EcranUnMoisState extends State<EcranUnMois> {
       Center(
         child: Anneau(
           parts: [for (final (i, e) in liste.indexed) PartAnneau(etat.calebasse(e.key)?.nom ?? 'Sans calebasse', e.value, couleur(i, e.key))],
-          description: 'Dépenses du mois : ${[for (final e in liste) '${etat.calebasse(e.key)?.nom ?? 'Sans calebasse'} ${part(e.value)}'].join(', ')}.',
+          description: 'Dépenses du mois\u00A0: ${[for (final e in liste) '${etat.calebasse(e.key)?.nom ?? 'Sans calebasse'} ${part(e.value)}'].join(', ')}.',
           taille: 208,
           epaisseur: 26,
           centre: Column(mainAxisSize: MainAxisSize.min, children: [
@@ -520,7 +520,7 @@ class _EcranUnMoisState extends State<EcranUnMois> {
             if (choisi != null)
               Row(children: [
                 Expanded(
-                  child: Text('${majuscule(dateLongue(choisi))} : ${(v.ici.parJour[choisi] ?? 0) <= 0 ? 'rien dépensé' : context.f(v.ici.parJour[choisi]!)}.',
+                  child: Text('${majuscule(dateLongue(choisi))}\u00A0: ${(v.ici.parJour[choisi] ?? 0) <= 0 ? 'rien dépensé' : context.f(v.ici.parJour[choisi]!)}.',
                       style: manrope(13.5, graisse: 620, couleur: p.texte)),
                 ),
                 if ((v.ici.parJour[choisi] ?? 0) > 0)

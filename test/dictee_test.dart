@@ -89,7 +89,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(etat.donnees.operations.length, avant + 2);
     expect(etat.donnees.operations.where((o) => o.sousPointId == 'unites' && o.montant == 3000), isNotEmpty);
-    expect(find.textContaining('Noté : 2 lignes'), findsOneWidget);
+    expect(find.textContaining('Noté\u00A0: 2 lignes'), findsOneWidget);
   });
 
   testWidgets('avec le micro du téléphone : il écoute, montre ce qu’il entend, puis s’arrête', (tester) async {

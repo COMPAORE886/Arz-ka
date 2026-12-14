@@ -8,6 +8,7 @@ import 'composants/ouverture.dart';
 import 'domaine/modeles.dart';
 import 'domaine/nom.dart';
 import 'donnees/fichiers.dart';
+import 'donnees/nuage.dart';
 import 'ecrans/bienvenue.dart';
 import 'ecrans/coquille.dart';
 import 'ecrans/secours.dart';
@@ -17,11 +18,12 @@ import 'securite/verrou.dart';
 import 'theme/theme.dart';
 
 class Application extends StatefulWidget {
-  const Application({super.key, required this.etat, required this.verrou, required this.fichiers});
+  const Application({super.key, required this.etat, required this.verrou, required this.fichiers, this.copie});
 
   final EtatApp etat;
   final Verrou verrou;
   final Fichiers fichiers;
+  final CopieChiffree? copie;
 
   @override
   State<Application> createState() => _ApplicationState();
@@ -66,6 +68,8 @@ class _ApplicationState extends State<Application> with WidgetsBindingObserver {
       case AppLifecycleState.hidden || AppLifecycleState.paused:
         widget.verrou.sortir();
         widget.etat.montrer(false);
+        // En quittant l'application, la copie chiffrée se met à jour si quelque chose a changé.
+        if (state == AppLifecycleState.paused) unawaited(widget.copie?.copier(widget.etat));
       case AppLifecycleState.resumed:
         widget.verrou.revenir();
         widget.etat.reveiller();
@@ -93,6 +97,7 @@ class _ApplicationState extends State<Application> with WidgetsBindingObserver {
       child: Services(
         verrou: widget.verrou,
         fichiers: widget.fichiers,
+        copie: widget.copie,
         child: ListenableBuilder(
           listenable: etat,
           builder: (context, _) {
