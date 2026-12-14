@@ -1,6 +1,6 @@
 # État du projet
 
-Version **1.2.0**, mise à jour le 11 décembre 2026. Ce fichier fait foi : ce qui n’y est pas marqué « fait » ne l’est pas.
+Version **1.3.0**, mise à jour le 14 décembre 2026. Ce fichier fait foi : ce qui n’y est pas marqué « fait » ne l’est pas.
 
 ## Fait et vérifié par des tests
 
@@ -17,7 +17,7 @@ Version **1.2.0**, mise à jour le 11 décembre 2026. Ce fichier fait foi : ce q
 | Fiches de paie | Gains et retenues en montant ou en pourcentage, modèle par employeur, écart avec le bulletin |
 | Échéances | Rythmes de la semaine à l’année, confirmation, retard, saut d’une date |
 | Dettes et prêts | Échéancier avec intérêts, mensualité calculée, remboursement partiel |
-| Tontines | Tours, cagnotte, position, cercle commencé avant Boucle |
+| Tontines | Tours, cagnotte, position, cercle commencé avant Arzèka |
 | Objectifs | Argent réservé, effort mensuel, date estimée |
 | Simulations | Six exemples de départ, jusqu’à trois ans |
 | Analyses | Neuf durées et le mois de paie, comparaison à durée égale, observations avec leur base |
@@ -26,12 +26,17 @@ Version **1.2.0**, mise à jour le 11 décembre 2026. Ce fichier fait foi : ce q
 | Sécurité | Base chiffrée, code, biométrie, attente après cinq erreurs, écran masqué, mode discret |
 | Sauvegarde | Fichier chiffré, restauration complète ou sans effet, rappel mensuel dans l’application |
 | Sous-points de calebasse (1.3) | Répartition par tranches de 500 F avec reliquat au plus gros, dépense précisée ou laissée « sans précision », sous-point deviné d'une note ou d'une habitude, anneau des dépenses à trois niveaux, filtre et rapports, sous-point archivé quand il a servi |
-| Reprise des versions 1.0 et 1.1 | Automatique au premier lancement |
+| Mes mois (1.3) | Une année en douze cases, comparée à la précédente au même jour quand celle-ci est connue depuis le 1er janvier ; un mois en détail, ses calebasses, sous-points, jours et plus grosses dépenses |
+| À la voix (1.3) | Nombres dits en lettres, plusieurs dépenses par phrase, jour, compte, calebasse et sous-point devinés ; reconnaissance du téléphone sur Android, micro du clavier ailleurs |
+| Machine à remonter le mois (1.3) | Mois passé rejoué sans une calebasse, un sous-point, un jour, un libellé, les petites dépenses ou la plus grosse ; coup dur jour par jour jusqu'à la paie |
+| Ton année en images (1.3) | Mois tenus, calebasse et mot de l'année, jours, épargne, pagne tissé gardé en image sans montant |
+| Changer de téléphone et copie chiffrée (1.3) | Guide pas à pas ; copie chiffrée automatique chez l'hébergeur choisi (Android), clé de 64 chiffres ou mot de passe, relue après chaque écriture |
+| Reprise des versions 1.0, 1.1 et 1.2 | Automatique au premier lancement |
 | Affichage | Ouverture animée, trois thèmes, petits écrans, texte jusqu’à 200 % |
 
 ## Jamais essayé sur un vrai téléphone
 
-L’APK est construit et contrôlé, mais aucun appareil n’était branché. Restent à vérifier en main : l’empreinte ou le visage, l’enregistrement d’un fichier, le masquage dans les applications récentes, la fluidité, la reprise des données de la 1.0, TalkBack.
+L’APK est construit et contrôlé, mais aucun appareil n’était branché. Restent à vérifier en main : l’empreinte ou le visage, l’enregistrement d’un fichier, le masquage dans les applications récentes, la fluidité, la reprise des données de la 1.0, TalkBack. Pour la 1.3 : le micro (reconnaissance dans le téléphone, puis service du système), la fenêtre « Enregistrer sous » vers Google Drive et la réécriture du même document à chaque copie, qui dépend de l’application de l’hébergeur.
 
 ## Corrigé en 1.2
 
@@ -52,6 +57,8 @@ L’APK est construit et contrôlé, mais aucun appareil n’était branché. Re
 
 ## Avant une publication
 
+- [ ] **Le nom.** Faso Arzeka est la plateforme nationale de paiement de l’État burkinabè (lancée le 30 janvier 2025, avec un porte-monnaie « Arzeka Money »). Publier une application d’argent sous un nom si proche risque la confusion, un refus du Play Store ou une plainte. Le nom tient à un seul endroit (`lib/domaine/nom.dart`) : il se change en quelques minutes avant publication.
+- [ ] **L’identifiant Android** est encore `bf.boucle.boucle`, gardé pour que la 1.3 s’installe par-dessus la 1.2 sans perdre les données. Le choisir pour de bon avant la première publication : il ne pourra plus changer ensuite.
 - [ ] Essai sur au moins deux téléphones, dont un ancien.
 - [ ] Clé de signature créée et gardée par le propriétaire, **hors du dépôt**. Aujourd’hui, l’APK est signé avec la clé de développement : le Play Store le refuserait, et une application déjà installée ne pourrait pas être mise à jour avec une autre clé.
 - [ ] Compte Google Play (25 USD, une fois), politique de confidentialité, captures.
@@ -59,4 +66,4 @@ L’APK est construit et contrôlé, mais aucun appareil n’était branché. Re
 
 ## Reprendre le travail
 
-Lire `.claude/skills/boucle-finance/SKILL.md`, puis les documents cités par le `README.md`. Le travail avance par tranches qui se vérifient seules : une règle, sa table, son écran, ses tests.
+Lire `.claude/skills/arzeka-finance/SKILL.md`, puis les documents cités par le `README.md`. Le travail avance par tranches qui se vérifient seules : une règle, sa table, son écran, ses tests.

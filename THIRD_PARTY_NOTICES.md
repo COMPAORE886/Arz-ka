@@ -1,4 +1,4 @@
-# Ce que Boucle doit aux autres
+# Ce qu’Arzèka doit aux autres
 
 ## Polices
 
@@ -16,6 +16,12 @@ Aucun fichier de React Bits n'est repris ; la géométrie et les réglages des r
 - Folder : le dossier des fiches de paie.
 
 L'ouverture de l'application reprend un principe du site Loopsii, de Stas Bondar et Oleksandr Burdin, raconté sur Codrops : le cercle du logo sert de décor d'entrée. La barre du bas reprend le principe du paquet clean_pill_navbar (licence MIT) : l'onglet ouvert montre son nom. Dans les deux cas, aucun code ni dessin n'est repris.
+
+Effets de la version 1.3, réécrits sans reprendre de code :
+
+- Les ondes gravées de la dictée : idée de raVe (github.com/ajm13/raVe), où les anneaux d'avant s'éloignent du centre.
+- La courbe qui se trace dans la machine à remonter le mois : la technique du « line drawing » décrite par Jake Archibald (« Animated line drawing in SVG », 2013).
+- Le pagne de l'année tissé sous les yeux : d'après le métier simulé de « Perpetua » (Davison, Pernin et Andrus, ACM SIGGRAPH) et « Infinite Loom » (Codrops). Les bandes cousues reprennent la construction du Faso Dan Fani.
 
 ## Méthodes
 

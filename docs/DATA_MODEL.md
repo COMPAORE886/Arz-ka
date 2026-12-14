@@ -39,6 +39,7 @@ notes ┄┄ liens vers tout le reste
 | `scenarios` | Les essais « Et si… » gardés |
 | `pieces`, `contenus` | Les reçus : leur fiche, puis leur contenu, lu seulement quand on l'ouvre |
 | `notes` (1.2) | Le carnet : jour, genre, texte, montant éventuel, liens en JSON, et l'opération née de la note |
+| `sous_points` (1.3) | Les parties d'une calebasse : nom, montant prévu, ordre, rangé ou non. `operations.sous_point` dit celui d'une dépense |
 
 Les liens d'une note ne sont **pas** des clés étrangères, exprès. Si la dette citée est supprimée puis ramenée par « Annuler », le lien revient avec elle ; en attendant, un lien sans cible ne s'affiche pas.
 
@@ -55,7 +56,8 @@ Chaque action s'écrit en **une seule transaction**. Si l'écriture échoue, l'�
 - **Une migration livrée ne se modifie plus.** On en ajoute une à la suite, et son test.
 - Une base venue d'une version plus récente n'est pas ouverte : elle serait abîmée.
 - **1 → 2** (version 1.2) : la table `notes`. Un test ouvre une base telle que la 1.1 l'écrivait et vérifie que rien n'est perdu. Les blocs de l'accueil nés avec la 1.2 se montrent une première fois, sans déplacer ceux que la personne avait rangés.
-- Les données de Boucle 1.0 (JSON dans les préférences) sont traduites au premier lancement de la 1.1, relues, et seulement ensuite effacées.
+- **2 → 3** (version 1.3) : la table `sous_points` et la colonne `operations.sous_point`, ajoutée en dernière position. Le format des données passe à 3 : une application plus ancienne refuse une sauvegarde de la 1.3 au lieu d'en perdre les sous-points sans rien dire.
+- Les données d’Arzèka 1.0 (JSON dans les préférences) sont traduites au premier lancement de la 1.1, relues, et seulement ensuite effacées.
 
 ## Le fichier de sauvegarde, format 1
 
@@ -64,3 +66,9 @@ Chaque action s'écrit en **une seule transaction**. Si l'écriture échoue, l'�
 ```
 
 L'en-tête ne contient rien de personnel (date, sel, coût, nonce) et il est authentifié : le modifier rend le fichier illisible. Le contenu est le JSON complet et les reçus, compressés puis chiffrés. `test/fixtures/sauvegarde_format1.boucle` garde un vrai fichier de ce format : les versions futures devront toujours savoir l'ouvrir.
+
+Le mot de passe peut être une **clé de 64 chiffres**, tapée avec ou sans espaces.
+
+## La copie chiffrée (1.3, Android)
+
+Même format de fichier. La clé est tirée une fois du secret (Argon2id) et gardée, avec son sel, l'adresse du document et la date de la dernière copie, dans le coffre du téléphone sous `copie-nuage` : **jamais dans les données**, donc jamais dans une sauvegarde. Le document est choisi par la personne dans la fenêtre « Enregistrer sous » d'Android ; il est récrit puis relu à chaque copie. Arzèka ne demande pas la permission Internet : c'est l'application de l'hébergeur qui envoie le fichier.

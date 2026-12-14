@@ -4,7 +4,7 @@ Ce qui a été vérifié pour la version 1.2.0, comment le refaire, et ce qui ne
 
 ## Tests automatiques
 
-`flutter analyze` ne signale rien. `flutter test` passe en entier (177 tests) :
+`flutter analyze` ne signale rien. `flutter test` passe en entier (221 tests) :
 
 | Fichier | Ce qu'il protège |
 |---|---|
@@ -21,7 +21,12 @@ Ce qui a été vérifié pour la version 1.2.0, comment le refaire, et ce qui ne
 | `contraste_test.dart` | Chaque couple de couleurs dans les trois thèmes |
 | `charge_test.dart` | 100 000 opérations |
 | `app_test.dart` | Les parcours à l'écran, sur petit écran et en texte à 200 % |
-| `parcours_test.dart` | Les parcours de la 1.2 : carnet, calendrier, anneau, conseiller, ouverture, et aucun montant visible ou lu en mode discret |
+| `parcours_test.dart` | Les parcours de la 1.2 et de la 1.3 : carnet, calendrier, anneau, conseiller, ouverture, sous-points de 70 000 F, « Mes mois », la machine, et aucun montant visible ou lu en mode discret |
+| `sous_points_test.dart` | Parts des sous-points, bilan, devinette, filtre, refus |
+| `annees_test.dart` | Une année en douze cases, comparaison d'années, un mois et le mois d'avant |
+| `dictee_test.dart` | Nombres en lettres, plusieurs lignes par phrase, la feuille au clavier et avec le micro simulé |
+| `annee_images_test.dart` | Le récit de l'année, le pagne, l'image gardée (un vrai PNG) |
+| `copie_test.dart` | Clé de 64 chiffres, copie relue, récrite seulement après un changement, refus de l'hébergeur, activation à l'écran |
 
 ## 100 000 opérations
 
@@ -52,7 +57,7 @@ Règle WCAG 2.2 : 4,5 pour un texte, 3 pour un repère. Le premier passage a tro
 
 ## Rapports
 
-`python outils/verifier_rapports.py DOSSIER` ouvre les fichiers produits avec d'autres logiciels que Boucle (openpyxl et PyMuPDF) et rend chaque page de PDF en image. Classeur de l'exemple : 5 feuilles, 832 opérations, aucune formule cachée (un libellé qui commence par `=` reste du texte).
+`python outils/verifier_rapports.py DOSSIER` ouvre les fichiers produits avec d'autres logiciels qu’Arzèka (openpyxl et PyMuPDF) et rend chaque page de PDF en image. Classeur de l'exemple : 5 feuilles, 832 opérations, aucune formule cachée (un libellé qui commence par `=` reste du texte).
 
 ## APK
 
@@ -68,6 +73,7 @@ Ce passage a fait corriger la barre du bas (icône collée au bord de sa pastill
 
 - **Aucun essai sur un vrai téléphone**, ni sur émulateur : empreinte et visage, choix d'un fichier, masquage dans les applications récentes, fluidité, batterie, TalkBack.
 - **iPhone** : jamais compilé.
+- **La dictée** et **la copie chiffrée** : le micro et la fenêtre de documents d'Android sont simulés dans les tests ; leur code Android est compilé dans l'APK mais n'a jamais tourné. La réécriture d'un document dépend de l'application de l'hébergeur : Google Drive l'accepte d'ordinaire, d'autres peuvent refuser (Arzèka le dit alors).
 - **Relevés réels** : l'import a été essayé sur des fichiers fabriqués, pas sur un vrai relevé d'une banque ou d'un opérateur du Burkina Faso.
 - **Audit de sécurité indépendant** : aucun.
 - **Compréhension par de vrais utilisateurs** : personne d'autre n'a encore essayé l'application.

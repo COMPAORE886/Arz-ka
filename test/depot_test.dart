@@ -74,8 +74,10 @@ void main() {
     final octets = fichier().readAsBytesSync();
     final texte = latin1.decode(octets);
     expect(texte.startsWith('SQLite format 3'), isFalse);
-    expect(texte.contains('Awa'), isFalse);
-    expect(texte.contains('Loyer'), isFalse);
+    // Des mots assez longs pour ne pas surgir par hasard des octets chiffrés : trois lettres y tombent une fois sur cinquante.
+    for (final mot in ['Loyer', 'Salaire', 'Gounghin', 'Cabinet Faso Comptes', 'Repas de midi']) {
+      expect(texte.contains(mot), isFalse, reason: mot);
+    }
     expect(texte.contains('CREATE TABLE'), isFalse);
   });
 

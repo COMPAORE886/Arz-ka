@@ -1,27 +1,27 @@
 ---
-name: boucle-finance
-description: Conçoit, développe, améliore, teste et livre Boucle, l'application mobile Flutter qui aide un salarié d'Afrique de l'Ouest à faire durer son salaire jusqu'au suivant (salaire, comptes, calebasses, objectifs, dettes, tontines, analyses, rapports, sauvegarde chiffrée, hors connexion). À utiliser pour toute demande de création, de modification, d'audit ou de livraison de cette application.
+name: arzeka-finance
+description: Conçoit, développe, améliore, teste et livre Arzèka, l'application mobile Flutter qui aide un salarié d'Afrique de l'Ouest à faire durer son salaire jusqu'au suivant (salaire, comptes, calebasses, objectifs, dettes, tontines, analyses, rapports, sauvegarde chiffrée, hors connexion). À utiliser pour toute demande de création, de modification, d'audit ou de livraison de cette application.
 ---
 
-# Boucle : construire et faire évoluer l'application
+# Arzèka : construire et faire évoluer l'application
 
-Adapté du skill « SALARY ONE — Android Finance Engineering ». Les exigences de fiabilité, de confidentialité et de preuve sont reprises telles quelles ; le produit, la technique et l'univers visuel sont ceux de Boucle.
+Adapté du skill « SALARY ONE — Android Finance Engineering ». Les exigences de fiabilité, de confidentialité et de preuve sont reprises telles quelles ; le produit, la technique et l'univers visuel sont ceux d’Arzèka.
 
 ## Ce qui ne se discute pas
 
-1. **Une question d'abord.** À l'ouverture, Boucle répond à « combien je peux dépenser aujourd'hui pour arriver à la paie ? ». Toute nouvelle fonction se range derrière ce chiffre, jamais devant.
+1. **Une question d'abord.** À l'ouverture, Arzèka répond à « combien je peux dépenser aujourd'hui pour arriver à la paie ? ». Toute nouvelle fonction se range derrière ce chiffre, jamais devant.
 2. **L'argent en francs entiers.** Aucun `double` dans un montant. Les taux sont en points de base (1 % = 100). Un arrondi a une règle écrite dans `docs/FINANCIAL_RULES.md`.
 3. **Une opération, un effet connu.** `lib/domaine/regles.dart` dit seul ce qu'une opération fait à la trésorerie, au revenu, à la dépense et aux calebasses. Aucun écran ne refait ce calcul.
 4. **Le passé ne bouge pas.** On archive, on ne supprime pas ce qui a servi. Changer un modèle de paie ne touche aucune fiche passée.
-5. **Le téléphone, et lui seul.** Pas de compte, de serveur, de publicité, de mesure d'audience, ni de permission INTERNET dans l'application livrée.
+5. **Le téléphone, et lui seul.** Pas de compte, de serveur, de publicité, de mesure d'audience, ni de permission INTERNET dans l'application livrée. Une copie peut quitter le téléphone seulement si la personne la choisit, chiffrée avant de partir avec une clé qu'elle seule connaît, et par l'application de son hébergeur. Le micro ne sert qu'à dicter, avec la reconnaissance du téléphone ; le service vocal du système seulement après un avertissement accepté.
 6. **Rien ne se perd en silence.** Des données illisibles se signalent et se conservent ; une restauration réussit en entier ou ne change rien.
 7. **Dire vrai.** Un test non lancé, un APK non essayé, une fonction absente se disent. `DEVELOPMENT_STATUS.md` fait foi.
 
 ## Choix adaptés au projet
 
-| Skill d'origine | Dans Boucle | Pourquoi |
+| Skill d'origine | Dans Arzèka | Pourquoi |
 |---|---|---|
-| SALARY ONE, émeraude et or | Boucle, « la calebasse et le cauri » (`DESIGN.md`) | L'univers plaît à l'utilisateur ; pas de vert dominant |
+| SALARY ONE, émeraude et or | Arzèka, « la calebasse et le cauri » (`DESIGN.md`) | L'univers plaît à l'utilisateur ; pas de vert dominant |
 | Kotlin, Compose, Room, Hilt | Flutter, SQLite chiffré, `ChangeNotifier` | Un seul code Android et iPhone, base déjà écrite |
 | Variantes Offline Strict et Connected | Une seule : hors connexion stricte | Rien dans le produit n'a besoin du réseau |
 | Android 13 minimum | Android 7 (API 24), cible API 36 | Les téléphones anciens restent courants au Burkina |

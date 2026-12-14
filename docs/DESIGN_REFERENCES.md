@@ -6,7 +6,7 @@ Rien n'a été copié ni téléchargé : on retient des principes. Les licences 
 
 ## Applications réelles
 
-| # | Source | Ce qu'on y voit | Licence | Ce que Boucle en retient |
+| # | Source | Ce qu'on y voit | Licence | Ce qu’Arzèka en retient |
 |---|---|---|---|---|
 | 1 | [YNAB, les espaces de l'appli](https://support.ynab.com/en_us/spaces-in-the-mobile-app-S1iIZQoqgg.md) (màj 03/12/2026) | Cinq onglets. En haut de l'accueil, une alerte seulement s'il y a de l'argent à affecter ou un dépassement ; bouton d'ajout toujours en bas | Propriétaire | L'accueil parle d'abord de ce qui demande un geste ; le « + » ne bouge pas |
 | 2 | [YNAB, ajouter depuis le plan](https://www.ynab.com/whats-new/add-transactions-from-your-plan) (24/09/2025) | L'ajout est à un toucher depuis trois onglets ; l'appui long sur une catégorie la présélectionne | Propriétaire | Depuis une calebasse, la dépense s'ouvre avec elle déjà choisie |

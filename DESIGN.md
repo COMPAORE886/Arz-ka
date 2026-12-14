@@ -1,4 +1,4 @@
-# Boucle : univers visuel
+# Arzèka : univers visuel
 
 **La calebasse et le cauri.** Deux objets qui ont toujours gardé et compté la richesse en Afrique de l'Ouest :
 
@@ -79,6 +79,12 @@ L'application avait des objets trop chargés pour leur taille. Trois règles dep
 | La calebasse qui se remplit : une surface de liquide qui ondule et suit le montant | Calebasses, chiffre du jour | Création |
 | La pluie de cauris : des cauris qui tombent dans la grande calebasse | Jour de paie | Création, moteur physique |
 | L'arc de lune : le mois comme une lune qui décroît jusqu'à la paie | Mon mois | Création |
+
+| Les sous-points : une petite calebasse par sous-point, qui se vide avec lui | Détail d'une calebasse | Création |
+| Les ondes gravées : à chaque élan de la voix, un cercle en zigzag ou en points, comme une frise pyrogravée, quitte le micro | Dictée | D'après raVe (ajm13) |
+| La calebasse qui se remplit quand on remonte le temps, et la courbe rejouée qui se trace comme une plume | Machine à remonter le mois | Line drawing de Jake Archibald |
+| Le pagne de l'année : douze bandes étroites tissées l'une après l'autre, la navette d'un bord à l'autre, puis cousues | Ton année en images | D'après Perpetua et Infinite Loom (Codrops) ; construction du Faso Dan Fani |
+| Les mots qui montent l'un après l'autre | Ton année en images | Création |
 
 Deux effets de la version 1.1 ont été retirés avec l'ancienne barre : Gooey Nav et Glass Surface.
 

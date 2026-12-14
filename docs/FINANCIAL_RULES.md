@@ -1,6 +1,6 @@
 # Règles de calcul
 
-Ce document dit ce que Boucle calcule et comment. Le code correspondant est dans `lib/domaine/` ; les cas chiffrés sont dans `test/acceptation_test.dart` et `test/calculs_test.dart`. Une règle qui change ici change aussi là-bas.
+Ce document dit ce qu’Arzèka calcule et comment. Le code correspondant est dans `lib/domaine/` ; les cas chiffrés sont dans `test/acceptation_test.dart` et `test/calculs_test.dart`. Une règle qui change ici change aussi là-bas.
 
 ## L'argent
 
@@ -56,7 +56,7 @@ Exemple : il reste 48 560 F au quotidien ce matin et 17 jours avant la paie. La 
 
 Les charges fixes, les engagements, les imprévus et l'épargne n'entrent jamais dans ce chiffre.
 
-Un **mois** va d'une paie à la suivante. Une paie tombée jusqu'à dix jours en avance ouvre bien le mois suivant. Si la paie est en retard, Boucle compte comme si elle tombait demain. Ce qui reste d'un mois passe au suivant ; un dépassement aussi.
+Un **mois** va d'une paie à la suivante. Une paie tombée jusqu'à dix jours en avance ouvre bien le mois suivant. Si la paie est en retard, Arzèka compte comme si elle tombait demain. Ce qui reste d'un mois passe au suivant ; un dépassement aussi.
 
 **Vérification permanente** : le reste du mois est toujours égal à l'argent des comptes hors épargne. Un test le contrôle à 45 dates différentes de l'exemple, un autre après chaque action.
 
@@ -82,7 +82,7 @@ brut = somme des gains          net = brut − retenues
 
 - Un gain en pourcentage porte sur le salaire de base ; une retenue, sur la base ou sur le brut.
 - Le net du bulletin, s'il est saisi, l'emporte sur le net calculé ; l'écart est signalé.
-- **Boucle n'applique aucun barème d'impôt ni de cotisation.** Les retenues sont recopiées du bulletin.
+- **Arzèka n'applique aucun barème d'impôt ni de cotisation.** Les retenues sont recopiées du bulletin.
 - Modifier le modèle d'un employeur ne change aucune fiche passée.
 
 ## Dettes
@@ -95,7 +95,7 @@ brut = somme des gains          net = brut − retenues
 ## Tontines
 
 - Position = cotisé − reçu. Positive, le groupe me doit ; négative, j'ai eu mon tour et je dois encore cotiser.
-- Les tours d'avant Boucle se déclarent en deux montants (déjà mis, déjà reçu), sans créer d'opérations.
+- Les tours d'avant Arzèka se déclarent en deux montants (déjà mis, déjà reçu), sans créer d'opérations.
 
 ## Objectifs
 
@@ -116,16 +116,16 @@ solde prévu ce soir = solde prévu la veille − rythme du quotidien − éché
 - Une échéance en retard compte pour demain.
 - L'argent attendu (une créance, un tour de tontine) **n'est pas compté** tant qu'il n'est pas là.
 - Une charge fixe ni payée ni datée ne peut pas être placée : le calendrier l'écrit sous la courbe au lieu de l'ignorer.
-- **Jour de travail** = salaire habituel ÷ jours ouvrés du mois de paie. Du lundi au vendredi au départ, réglable. Les jours fériés ne sont pas retirés : la liste officielle change chaque année, et Boucle n'affirme pas ce qu'il n'a pas vérifié.
+- **Jour de travail** = salaire habituel ÷ jours ouvrés du mois de paie. Du lundi au vendredi au départ, réglable. Les jours fériés ne sont pas retirés : la liste officielle change chaque année, et Arzèka n'affirme pas ce qu'il n'a pas vérifié.
 
 ## Le carnet
 
 Une note a un jour, un genre (note, à faire, dépense prévue, argent attendu, au travail) et, si on veut, un montant et des liens vers une calebasse, un compte, un objectif, une dette, une tontine, une échéance ou une fiche.
 
-- Boucle **lit** la date, la somme et les noms connus dans la phrase, puis les montre avant d'enregistrer. Il propose, la personne décide.
+- Arzèka **lit** la date, la somme et les noms connus dans la phrase, puis les montre avant d'enregistrer. Il propose, la personne décide.
 - Une « dépense prévue » ou un « argent attendu » avec un montant rejoint ce qui arrive et le calendrier. La confirmer crée l'opération ; aucune note ne touche à l'argent toute seule.
 - Une note « Au travail » se retrouve sur la fiche de paie du mois concerné.
-- **Rapprocher** : quand on note une opération, Boucle demande si c'est celle qu'on attendait. Il faut le même sens, dix jours d'écart au plus, un montant à 20 % près, et la même calebasse ou un mot commun.
+- **Rapprocher** : quand on note une opération, Arzèka demande si c'est celle qu'on attendait. Il faut le même sens, dix jours d'écart au plus, un montant à 20 % près, et la même calebasse ou un mot commun.
 
 ## Les dépenses
 
@@ -135,9 +135,36 @@ Une note a un jour, un genre (note, à faire, dépense prévue, argent attendu, 
 - **Tableau des mois** : chaque case se compare à la moyenne de sa propre ligne, sans le dernier mois, souvent en cours. Cinq tons : moins de 60 %, 90 %, 111 %, 141 % de l'habitude, et au-delà.
 - **Les heures** : une opération notée à minuit pile vient d'un relevé sans heure ; elle est laissée de côté.
 
+## Les sous-points (1.3)
+
+- Un **sous-point** est une partie d'une calebasse : « Essence » et « Nourriture » dans « Argent de poche ». Sa part est son montant prévu.
+- Si la calebasse a reçu au moins la somme de ses sous-points, chacun reçoit sa part, et le reste est « pas précisé ». Si elle a reçu moins, chaque part baisse en proportion, **par tranches de 500 F vers le bas** ; ce que l'arrondi laisse va au plus gros sous-point. La somme des parts égale toujours ce que la calebasse a reçu, au franc près.
+- Exemple chiffré : 70 000 F dont 20 000 d'essence et 50 000 de nourriture. Reçu 50 000 F : 14 000 et 36 000 (14 285 et 35 714 avant arrondi, 500 F d'arrondi au plus gros).
+- Une dépense précise un sous-point **de sa calebasse** seulement, et jamais une dépense partagée. Un remboursement revient dans le sous-point de la dépense.
+- Un sous-point retiré qui a servi se range : ses dépenses gardent son nom, et sa part redevient « pas précisé ».
+
+## La machine à remonter le mois (1.3)
+
+- **Rejouer** un mois part de l'argent de tous les jours (hors épargne) au matin du premier jour, recalculé depuis les soldes d'aujourd'hui, puis applique chaque opération vraie. Le mois rejoué y ajoute, chaque soir, ce que les dépenses retirées avaient coûté. Seules des dépenses payées avec l'argent de tous les jours se retirent ; d'une dépense partagée, seule la part de la calebasse retirée. « Sans les dépenses du vendredi » laisse loyer et factures.
+- **Un coup dur** part de l'argent de tous les jours d'aujourd'hui (et de l'épargne si on le demande). Chaque jour jusqu'à la paie, retard compris, il retire le rythme : la moyenne par jour des 30 derniers jours vécus, sans loyer, factures ni épargne. Il ajoute ce qui est prévu dans « Ce qui arrive » à sa date (une attente en retard compte pour aujourd'hui), retire aujourd'hui les charges fixes pas encore payées qui ne sont pas des échéances connues, et la dépense imprévue. Le salaire attendu n'arrive qu'à la paie.
+- « Tu tiens jusqu'au… » est le dernier soir encore au-dessus de zéro. La phrase dit toujours sa base.
+- Exemple chiffré : 76 000 F, 40 000 F de loyer à payer, 2 000 F par jour, paie le 28 : 34 000 F ce soir, zéro le 27, on tient. Cinq jours de retard : on tient jusqu'au 27 décembre. 10 000 F d'imprévu : jusqu'au 22.
+
+## « Mes mois » et l'année en images (1.3)
+
+- Une année se compare à la précédente **au même jour de l'année**, et seulement si Arzèka connaît la précédente depuis son 1er janvier.
+- Un mois se compare au mois d'avant coupé au même nombre de jours vécus. Le plus cher, le plus léger et la moyenne ne prennent que les mois complets connus depuis leur premier jour.
+- **Un mois de paie tenu** finit sans que l'argent de tous les jours passe sous zéro (reste du mois positif ou nul le matin de la paie suivante).
+- Dans le pagne, chaque jour prend une teinte selon le quart de l'année où tombe sa dépense ; l'indigo dit « rien dépensé », l'écru « pas encore connu ». L'image gardée ne porte aucun montant.
+
+## La dictée (1.3)
+
+- Les nombres dits en lettres deviennent des chiffres (« deux mille cinq cents » vaut 2 500, « quatre-vingt-dix mille » 90 000). « Et » ne lie que « vingt et un » et ses pareils : « trois mille et deux mille » restent deux sommes. Un nombre de quatre chiffres dicté est une somme, pas une année.
+- Une phrase se coupe en lignes aux « et », « puis », virgules et points ; un morceau sans somme rejoint le suivant. Chaque ligne passe par la même lecture que le carnet (jour, calebasse, sous-point, compte), puis se montre avant d'être notée. Un jour à venir est refusé.
+
 ## La note du conseiller
 
-Cinq appuis de vingt points. Un appui pas encore mesurable n'est pas compté : la note se ramène à cent avec les autres. Il en faut trois au moins ; sinon, Boucle attend.
+Cinq appuis de vingt points. Un appui pas encore mesurable n'est pas compté : la note se ramène à cent avec les autres. Il en faut trois au moins ; sinon, Arzèka attend.
 
 | Appui | Ce qui est mesuré | 20 points | 0 point |
 |---|---|---|---|
@@ -147,7 +174,7 @@ Cinq appuis de vingt points. Un appui pas encore mesurable n'est pas compté : l
 | Des calebasses qui tiennent | Part des calebasses suivies qui ont suffi, trois derniers mois de paie | Toutes | Aucune |
 | Voir venir | Rien en retard (8), tout réparti (4), de l'argent mis de côté depuis deux mois (4), un quotidien qui tient (4) | Les quatre | Aucun |
 
-Le chemin de la note, paie après paie, **refait le calcul** avec ce que Boucle savait à ce moment-là.
+Le chemin de la note, paie après paie, **refait le calcul** avec ce qu’Arzèka savait à ce moment-là.
 
 Cette note est la nôtre. Elle ne mesure pas la solvabilité, aucune banque ne l'utilise, et elle ne quitte pas le téléphone. « Trois mois d'avance » et « un tiers des revenus en dettes » sont des repères courants, cités comme tels, pas des règles officielles.
 
@@ -184,10 +211,10 @@ Des règles écrites, pas une intelligence artificielle. Chaque conseil dit ce q
 - **« Par quelle dette commencer ? »** Le taux le plus élevé d'abord ; à taux égal, la plus petite.
 - **« Combien me coûte cette habitude ? »** Prix × fois par semaine × 52, et le douzième pour un mois.
 
-Boucle ne conseille aucun placement et ne calcule aucun impôt.
+Arzèka ne conseille aucun placement et ne calcule aucun impôt.
 
 ## Import d'un relevé
 
 - Une ligne « déjà notée » a le même montant, sur le même compte, à deux jours près. Deux dépenses identiques le même jour comptent pour deux.
-- Les lignes d'avant l'ouverture du compte dans Boucle sont écartées : le solde de départ les compte déjà.
+- Les lignes d'avant l'ouverture du compte dans Arzèka sont écartées : le solde de départ les compte déjà.
 - Un montant avec des centimes non nuls est refusé, pas arrondi.

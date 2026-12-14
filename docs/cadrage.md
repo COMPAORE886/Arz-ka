@@ -1,8 +1,8 @@
-# Boucle : cadrage
+# Arzèka : cadrage
 
 > Document de départ, écrit avant la version 1.0. L'état réel du projet est dans [DEVELOPMENT_STATUS.md](../DEVELOPMENT_STATUS.md), les règles de calcul en vigueur dans [FINANCIAL_RULES.md](FINANCIAL_RULES.md).
 
-**Boucle** est une application mobile qui aide un salarié à faire durer son salaire jusqu'au suivant. Son nom vient de l'expression « boucler le mois ».
+**Arzèka** est une application mobile qui aide un salarié à faire durer son salaire jusqu'au suivant. Son nom vient du mooré : *arzèka*, la prospérité, la richesse. Elle s'est d'abord appelée Boucle (« boucler le mois »).
 
 Elle répond d'abord à une seule question, en un chiffre, dès l'ouverture : **« Combien je peux dépenser aujourd'hui pour arriver au prochain salaire ? »**
 
@@ -30,7 +30,7 @@ Règles de calcul :
 - **Reste du mois** = salaire + autres revenus − dépenses du mois.
 - **Charges réservées** : les dépenses fixes pas encore payées (loyer, électricité, tontine) sont mises de côté et ne comptent pas dans le chiffre du jour.
 - **À dépenser aujourd'hui** = (reste des calebasses du quotidien) ÷ (jours restants jusqu'à la paie, aujourd'hui compris). Il se recalcule après chaque dépense.
-- **Projection** : au rythme des sept derniers jours, Boucle annonce le jour où l'argent manquerait, ou ce qui restera le jour de paie.
+- **Projection** : au rythme des sept derniers jours, Arzèka annonce le jour où l'argent manquerait, ou ce qui restera le jour de paie.
 
 ## Les calebasses proposées
 

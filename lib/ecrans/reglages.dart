@@ -20,7 +20,7 @@ import 'rapports.dart';
 import 'sauvegarde.dart';
 import 'securite.dart';
 
-const versionApp = '1.2.0';
+const versionApp = '1.3.0';
 
 class EcranReglages extends StatelessWidget {
   const EcranReglages({super.key});
@@ -110,7 +110,8 @@ class EcranReglages extends StatelessWidget {
             child: Text(
               '$nomApp $versionApp. Ton salaire, jusqu’au bout du mois.\n\n'
               '$nomApp t’aide à compter. Elle ne calcule pas ton impôt et ne remplace pas ton bulletin de paie.\n\n'
-              'Motifs inspirés des calebasses pyrogravées et du cauri.',
+              'Motifs inspirés des calebasses pyrogravées, du cauri et du Faso Dan Fani.\n\n'
+              '$nomApp n’est liée ni à la plateforme de paiement Faso Arzeka, ni à l’État burkinabè.',
               style: manrope(13.5, couleur: p.texteDoux, hauteur: 1.5),
             ),
           ),
