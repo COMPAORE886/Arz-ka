@@ -28,6 +28,10 @@ Ce qui a été vérifié pour la version 1.2.0, comment le refaire, et ce qui ne
 | `annee_images_test.dart` | Le récit de l'année, le pagne, l'image gardée (un vrai PNG) |
 | `copie_test.dart` | Clé de 64 chiffres, copie relue, récrite seulement après un changement, refus de l'hébergeur, activation à l'écran |
 
+## Sur GitHub
+
+`.github/workflows/verifications.yml` rejoue tout à chaque envoi sur `main` : `flutter analyze`, la suite de tests, puis un APK arm64 construit sous Linux et contrôlé par `outils/verifier_apk.py` (pas d'Internet, permissions attendues, signature, alignement 16 Ko). La clé utilisée là-bas est une clé de développement créée sur place : aucune clé n'est dans le dépôt.
+
 ## 100 000 opérations
 
 Cela représente plus de 50 opérations par jour pendant cinq ans. La base pèse 14,9 Mo. Fourchettes sur plusieurs passages :

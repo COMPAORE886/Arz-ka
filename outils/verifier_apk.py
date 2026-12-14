@@ -15,8 +15,15 @@ ATTENDUES = {"android.permission.USE_FINGERPRINT", "android.permission.USE_BIOME
 
 
 def outils() -> Path:
-    sdk = Path(os.environ.get("ANDROID_HOME") or Path(os.environ["LOCALAPPDATA"]) / "Android/Sdk")
+    sdk = Path(os.environ.get("ANDROID_HOME") or os.environ.get("ANDROID_SDK_ROOT") or Path(os.environ.get("LOCALAPPDATA", "")) / "Android/Sdk")
     return max((sdk / "build-tools").iterdir(), key=lambda d: [int(n) for n in d.name.split(".") if n.isdigit()])
+
+
+def outil(nom: str) -> Path:
+    """aapt2, zipalign et apksigner, avec l'extension que Windows leur donne (les vérifications GitHub tournent sous Linux)."""
+    if os.name != "nt":
+        return dossier / nom
+    return dossier / (nom + (".bat" if nom == "apksigner" else ".exe"))
 
 
 def lancer(*commande: object) -> tuple[int, str]:
@@ -26,7 +33,7 @@ def lancer(*commande: object) -> tuple[int, str]:
 
 apk = Path(sys.argv[1])
 dossier = outils()
-_, badging = lancer(dossier / "aapt2.exe", "dump", "badging", apk)
+_, badging = lancer(outil("aapt2"), "dump", "badging", apk)
 paquet = re.search(r"package: name='([^']+)' versionCode='(\d+)' versionName='([^']+)'", badging)
 if not paquet:
     sys.exit(f"APK illisible : {badging[:300]}")
@@ -45,16 +52,16 @@ if imprevues := permissions - ATTENDUES - internes - {"android.permission.INTERN
     fautes.append(f"permissions imprévues : {', '.join(sorted(imprevues))}")
 if "application-debuggable" in badging:
     fautes.append("l'application est débogable")
-_, manifeste = lancer(dossier / "aapt2.exe", "dump", "xmltree", apk, "--file", "AndroidManifest.xml")
+_, manifeste = lancer(outil("aapt2"), "dump", "xmltree", apk, "--file", "AndroidManifest.xml")
 if not re.search(r":allowBackup\([^)]*\)=false", manifeste):
     fautes.append("Android peut sauvegarder les données dans le nuage")
 if ":dataExtractionRules(" not in manifeste:
     fautes.append("un transfert de téléphone à téléphone copierait la base sans sa clé")
-erreur, _ = lancer(dossier / "zipalign.exe", "-c", "-P", "16", "4", apk)
+erreur, _ = lancer(outil("zipalign"), "-c", "-P", "16", "4", apk)
 print("Bibliothèques alignées sur 16 Ko :", "non" if erreur else "oui")
 if erreur:
     fautes.append("alignement 16 Ko refusé (exigé par les téléphones récents)")
-erreur, signature = lancer(dossier / "apksigner.bat", "verify", "--print-certs", apk)
+erreur, signature = lancer(outil("apksigner"), "verify", "--print-certs", apk)
 if erreur:
     fautes.append(f"signature refusée : {signature.strip()[:200]}")
 elif "Android Debug" in signature:
