@@ -6,6 +6,15 @@ Arzèka est une application mobile pour le salarié qui gère son propre salaire
 
 Ce n’est ni un logiciel de paie d’entreprise, ni une banque : l’application ne touche jamais à l’argent, elle aide à le compter.
 
+## Télécharger
+
+La version **1.3.2** pour Android 7 et plus : [page de la version](https://github.com/COMPAORE886/Arz-ka/releases/tag/v1.3.2).
+
+- `arzeka-1.3.2-arm64-v8a.apk` pour la plupart des téléphones, `arzeka-1.3.2-armeabi-v7a.apk` pour les plus anciens.
+- Android demande d’autoriser l’installation depuis le navigateur : accepte pour ce fichier.
+- C’est une préversion : elle n’a pas encore été essayée sur un grand nombre de téléphones.
+- Si une version d’avant la 1.3.2 est installée : fais une sauvegarde dedans, désinstalle-la, installe la 1.3.2, puis touche « J’ai une sauvegarde ». L’identifiant et la signature de l’application ont changé pour la première publication.
+
 ## Principes
 
 - **Tout reste sur le téléphone**, dans une base chiffrée. Pas de compte, pas de serveur, pas de publicité, et pas de permission Internet. La copie dans le nuage n’existe que si on la choisit ; elle part chiffrée par l’application de l’hébergeur, jamais par Arzèka.

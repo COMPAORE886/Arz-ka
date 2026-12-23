@@ -20,7 +20,7 @@ import 'rapports.dart';
 import 'sauvegarde.dart';
 import 'securite.dart';
 
-const versionApp = '1.3.1';
+const versionApp = '1.3.2';
 
 class EcranReglages extends StatelessWidget {
   const EcranReglages({super.key});

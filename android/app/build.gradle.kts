@@ -1,7 +1,17 @@
+import java.io.FileInputStream
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
+}
+
+// La clé de signature vit hors du dépôt (Documents\Cles-Arzeka) ; android/key.properties, ignoré par git, dit où.
+// Sans ce fichier (sur GitHub, par exemple), la version finale est signée avec la clé de développement.
+val signature = Properties().apply {
+    val fichier = rootProject.file("key.properties")
+    if (fichier.exists()) FileInputStream(fichier).use { load(it) }
 }
 
 android {
@@ -15,8 +25,8 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "bf.boucle.boucle"
+        // L'identifiant définitif, fixé pour la première publication : il ne change plus.
+        applicationId = "bf.arzeka.app"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
@@ -29,11 +39,20 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        create("release") {
+            if (!signature.isEmpty) {
+                keyAlias = signature.getProperty("keyAlias")
+                keyPassword = signature.getProperty("keyPassword")
+                storeFile = file(signature.getProperty("storeFile"))
+                storePassword = signature.getProperty("storePassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName(if (signature.isEmpty) "debug" else "release")
         }
     }
 }

@@ -1,6 +1,6 @@
 # État du projet
 
-Version **1.3.0**, mise à jour le 14 décembre 2026. Ce fichier fait foi : ce qui n’y est pas marqué « fait » ne l’est pas.
+Version **1.3.2**, mise à jour le 23 décembre 2026. Code source et APK publics depuis ce jour. Ce fichier fait foi : ce qui n’y est pas marqué « fait » ne l’est pas.
 
 ## Fait et vérifié par des tests
 
@@ -58,9 +58,9 @@ L’APK est construit et contrôlé, mais aucun appareil n’était branché. Re
 ## Avant une publication
 
 - [ ] **Le nom.** Faso Arzeka est la plateforme nationale de paiement de l’État burkinabè (lancée le 30 janvier 2025, avec un porte-monnaie « Arzeka Money »). Publier une application d’argent sous un nom si proche risque la confusion, un refus du Play Store ou une plainte. Le nom tient à un seul endroit (`lib/domaine/nom.dart`) : il se change en quelques minutes avant publication.
-- [ ] **L’identifiant Android** est encore `bf.boucle.boucle`, gardé pour que la 1.3 s’installe par-dessus la 1.2 sans perdre les données. Le choisir pour de bon avant la première publication : il ne pourra plus changer ensuite.
+- [x] **L’identifiant Android** est `bf.arzeka.app` depuis la 1.3.2, la première version publique. Il ne change plus.
 - [ ] Essai sur au moins deux téléphones, dont un ancien.
-- [ ] Clé de signature créée et gardée par le propriétaire, **hors du dépôt**. Aujourd’hui, l’APK est signé avec la clé de développement : le Play Store le refuserait, et une application déjà installée ne pourrait pas être mise à jour avec une autre clé.
+- [x] Clé de signature créée le 23 décembre 2026, gardée par le propriétaire **hors du dépôt** (`android/key.properties`, ignoré par git, dit où elle est). Les APK publiés sont signés avec elle ; ceux construits sur GitHub gardent la clé de développement. Perdre cette clé empêcherait toute mise à jour.
 - [ ] Compte Google Play (25 USD, une fois), politique de confidentialité, captures.
 - [ ] Pour iPhone : un Mac et un compte Apple Developer.
 
