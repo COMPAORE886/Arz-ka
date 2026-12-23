@@ -7,6 +7,7 @@ import '../composants/argent.dart';
 import '../composants/elements.dart';
 import '../composants/formulaire.dart';
 import '../composants/montant.dart';
+import '../composants/rebord.dart';
 import '../domaine/calculs.dart';
 import '../domaine/format.dart';
 import '../domaine/modeles.dart';
@@ -84,24 +85,34 @@ class _EcranOperationsState extends State<EcranOperations> {
 
     return CustomScrollView(
       slivers: [
-        SliverSafeArea(
-          bottom: false,
-          sliver: SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(20, 14, 8, 0),
-              child: Row(
-                children: [
-                  Expanded(child: Semantics(header: true, child: Text('Opérations', style: manrope(28, graisse: 800, couleur: p.texte, espacement: -0.6)))),
-                  IconButton(
-                    tooltip: 'Exporter cette liste',
-                    icon: const Icon(Icons.ios_share_rounded),
-                    onPressed: nombre == 0 ? null : () => exporterOperations(context, [for (final l in lignes) if (l is Operation) l]),
-                  ),
-                ],
+        if (widget.selecteur != null)
+          SliverToBoxAdapter(
+            child: EnTeteBande(
+              titre: 'Opérations',
+              sousTitre: 'Tout ce qui a bougé',
+              actions: [
+                IconButton(
+                  tooltip: 'Exporter cette liste',
+                  icon: const Icon(Icons.ios_share_rounded),
+                  onPressed: nombre == 0 ? null : () => exporterOperations(context, [for (final l in lignes) if (l is Operation) l]),
+                ),
+              ],
+            ),
+          )
+        else
+          SliverToBoxAdapter(
+            child: Align(
+              alignment: Alignment.centerRight,
+              child: Padding(
+                padding: const EdgeInsets.only(right: 8),
+                child: IconButton(
+                  tooltip: 'Exporter cette liste',
+                  icon: const Icon(Icons.ios_share_rounded),
+                  onPressed: nombre == 0 ? null : () => exporterOperations(context, [for (final l in lignes) if (l is Operation) l]),
+                ),
               ),
             ),
           ),
-        ),
         if (widget.selecteur != null) SliverToBoxAdapter(child: widget.selecteur),
         SliverToBoxAdapter(
           child: Padding(

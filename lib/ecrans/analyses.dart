@@ -11,6 +11,7 @@ import '../composants/formulaire.dart';
 import '../composants/graphiques.dart';
 import '../composants/icones.dart';
 import '../composants/montant.dart';
+import '../composants/rebord.dart';
 import '../domaine/analyses.dart';
 import '../domaine/calculs.dart';
 import '../domaine/engagements.dart';
@@ -110,21 +111,15 @@ class _EcranAnalysesState extends State<EcranAnalyses> {
   @override
   Widget build(BuildContext context) {
     final etat = PorteeEtat.de(context);
-    final p = context.palette;
     final v = _calculer(etat);
     final s = v.ici;
     return CustomScrollView(
       slivers: [
-        SliverSafeArea(
-          bottom: false,
-          sliver: SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(20, 14, 8, 0),
-              child: Row(children: [
-                Expanded(child: Semantics(header: true, child: Text('Bilan', style: manrope(28, graisse: 800, couleur: p.texte, espacement: -0.6)))),
-                IconButton(tooltip: 'Rapports et exports', icon: Icon(Icons.ios_share_rounded, color: p.texteDoux), onPressed: () => ouvrirRapports(context)),
-              ]),
-            ),
+        SliverToBoxAdapter(
+          child: EnTeteBande(
+            titre: 'Bilan',
+            sousTitre: 'Ce qui entre, ce qui sort, ce qui reste',
+            actions: [IconButton(tooltip: 'Rapports et exports', icon: const Icon(Icons.ios_share_rounded), onPressed: () => ouvrirRapports(context))],
           ),
         ),
         if (widget.selecteur != null) SliverToBoxAdapter(child: widget.selecteur),

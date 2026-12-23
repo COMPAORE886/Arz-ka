@@ -7,6 +7,18 @@
 
 Aucune de ces deux sources n'a servi dans mes autres projets (Tiébélé, Faso Dan Fani, bronze et masques bwa).
 
+## La bande et le rebord (1.3.1)
+
+L'intérieur de l'application ne doit pas ressembler à un modèle de tableau de bord : plus de cartes blanches bordées d'un filet, empilées l'une sous l'autre.
+
+- **La bande.** Chaque onglet s'ouvre sur une bande teinte en bissap profond (`Palette.bande`), comme l'intérieur d'une calebasse trempée dans l'hibiscus. Le titre y est en Fraunces, les actions en écru. Sur « Mon mois », le chiffre du jour s'y lit en grand, couleur écru, avec l'arc de la paie en miel. Ce qui est posé sur la bande prend ses couleurs (`Palette.pourBande`) sans rien avoir à savoir.
+- **Le rebord gravé.** Sous la bande, une coque claire où le pyrograveur a brûlé des losanges et des points, entre deux traits. Le même rebord, en petit, sert d'étiquette au-dessus de chaque titre de section, de bord gauche aux bandeaux et de trait sous l'onglet choisi d'un sélecteur. Immobile.
+- **Moins de boîtes.** Les cartes n'ont plus de filet : une ombre chaude et douce le jour, un bord discret la nuit. Deux chiffres côte à côte se séparent par une ligne de points brûlés, pas par deux cases.
+- **La barre du bas** prend la couleur de la bande ; l'onglet ouvert et le bouton « + » sont en miel.
+- **Boutons en pilule**, puces bordées d'un trait de pyrogravure, titres des pages en Fraunces.
+
+Un liseré tissé avait d'abord été essayé : trop proche de la reliure en Faso Dan Fani de SGS, il a été remplacé par le rebord gravé avant d'être livré.
+
 ## Couleurs
 
 | Rôle | Clair | Sombre | Usage |

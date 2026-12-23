@@ -10,6 +10,7 @@ import '../etat/etat_app.dart';
 import '../theme/theme.dart';
 import 'argent.dart';
 import 'icones.dart';
+import 'rebord.dart';
 
 class TitreSection extends StatelessWidget {
   const TitreSection(this.texte, {super.key, this.action, this.surAction});
@@ -22,10 +23,20 @@ class TitreSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = context.palette;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 26, 12, 10),
+      padding: const EdgeInsets.fromLTRB(20, 30, 12, 10),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.end,
         children: [
-          Expanded(child: Semantics(header: true, child: Text(texte, style: manrope(18, graisse: 750, couleur: p.texte, espacement: -0.2)))),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Etiquette(),
+                const SizedBox(height: 9),
+                Semantics(header: true, child: Text(texte, style: fraunces(21, graisse: 600, couleur: p.texte, hauteur: 1.15))),
+              ],
+            ),
+          ),
           if (action != null) Flexible(child: TextButton(onPressed: surAction, child: Text(action!, maxLines: 1, overflow: TextOverflow.ellipsis))),
         ],
       ),
@@ -58,16 +69,23 @@ class Carte extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
-    return Material(
-      color: couleur ?? p.surface,
-      borderRadius: BorderRadius.circular(22),
-      child: InkWell(
-        onTap: surAppui,
-        borderRadius: BorderRadius.circular(22),
-        child: Container(
-          padding: padding,
-          decoration: BoxDecoration(borderRadius: BorderRadius.circular(22), border: Border.all(color: p.filet)),
-          child: child,
+    const rayon = BorderRadius.all(Radius.circular(24));
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: rayon,
+        boxShadow: [if (!p.sombre) BoxShadow(color: p.pyrogravure.withValues(alpha: 0.09), blurRadius: 24, offset: const Offset(0, 8))],
+      ),
+      child: Material(
+        color: couleur ?? p.surface,
+        borderRadius: rayon,
+        child: InkWell(
+          onTap: surAppui,
+          borderRadius: rayon,
+          child: Container(
+            padding: padding,
+            decoration: BoxDecoration(borderRadius: rayon, border: p.sombre ? Border.all(color: p.filet) : null),
+            child: child,
+          ),
         ),
       ),
     );
@@ -226,21 +244,37 @@ class Bandeau extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
-    final couleur = alerte ? p.piment : p.mielProfond;
-    return Container(
-      padding: const EdgeInsets.fromLTRB(16, 12, 8, 12),
+    const rayon = BorderRadius.all(Radius.circular(18));
+    return DecoratedBox(
       decoration: BoxDecoration(
-        color: couleur.withValues(alpha: p.sombre ? 0.16 : 0.12),
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: couleur.withValues(alpha: 0.35)),
+        color: alerte ? p.piment.withValues(alpha: p.sombre ? 0.16 : 0.08) : p.surface,
+        borderRadius: rayon,
+        border: p.sombre || alerte ? Border.all(color: (alerte ? p.piment : p.filet).withValues(alpha: alerte ? 0.35 : 1)) : null,
+        boxShadow: [if (!p.sombre && !alerte) BoxShadow(color: p.pyrogravure.withValues(alpha: 0.08), blurRadius: 18, offset: const Offset(0, 6))],
       ),
-      child: Row(
-        children: [
-          Icon(icone, color: alerte ? p.piment : (p.sombre ? p.miel : p.mielProfond)),
-          const SizedBox(width: 12),
-          Expanded(child: Text(texte, style: manrope(14, graisse: 600, couleur: p.texte, hauteur: 1.35))),
-          if (action != null) Flexible(child: TextButton(onPressed: surAction, child: Text(action!, maxLines: 1, overflow: TextOverflow.ellipsis))),
-        ],
+      child: ClipRRect(
+        borderRadius: rayon,
+        child: IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (alerte) Container(width: 5, color: p.piment) else const Rebord(epaisseur: 6, vertical: true),
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(14, 12, 8, 12),
+                  child: Row(
+                    children: [
+                      Icon(icone, color: alerte ? p.piment : (p.sombre ? p.miel : p.mielProfond)),
+                      const SizedBox(width: 12),
+                      Expanded(child: Text(texte, style: manrope(14, graisse: 600, couleur: p.texte, hauteur: 1.35))),
+                      if (action != null) Flexible(child: TextButton(onPressed: surAction, child: Text(action!, maxLines: 1, overflow: TextOverflow.ellipsis))),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

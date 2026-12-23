@@ -10,6 +10,7 @@ import '../composants/elements.dart';
 import '../composants/icones.dart';
 import '../composants/jauge.dart';
 import '../composants/montant.dart';
+import '../composants/rebord.dart';
 import '../domaine/analyses.dart' show Duree, Periode;
 import '../domaine/calculs.dart';
 import '../domaine/depenses.dart';
@@ -42,102 +43,27 @@ class Accueil extends StatelessWidget {
     final p = context.palette;
     if (bilan == null) return const SizedBox.shrink();
     final prenom = etat.reglages?.prenom ?? '';
-    final depasse = bilan.disponibleAujourdhui < 0;
 
     return CustomScrollView(
       slivers: [
-        SliverSafeArea(
-          bottom: false,
-          sliver: SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(20, 14, 8, 0),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(prenom.isEmpty ? 'Bonjour' : 'Bonjour $prenom', style: manrope(22, graisse: 780, couleur: p.texte, espacement: -0.4)),
-                        Text(majuscule(dateLongue(bilan.aujourdhui)), style: manrope(14, graisse: 550, couleur: p.texteDoux)),
-                      ],
-                    ),
-                  ),
-                  if (etat.reglages?.discret ?? false)
-                    IconButton(
-                      tooltip: etat.masque ? 'Montrer les montants' : 'Cacher les montants',
-                      icon: Icon(etat.masque ? Icons.visibility_off_rounded : Icons.visibility_rounded, color: p.texteDoux),
-                      onPressed: () => etat.montrer(etat.masque),
-                    ),
-                  IconButton(
-                    tooltip: 'Réglages',
-                    icon: Icon(Icons.tune_rounded, color: p.texteDoux),
-                    onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const EcranReglages())),
-                  ),
-                ],
+        SliverToBoxAdapter(
+          child: EnTeteBande(
+            surTitre: prenom.isEmpty ? 'Bonjour' : 'Bonjour $prenom',
+            sousTitre: majuscule(dateLongue(bilan.aujourdhui)),
+            actions: [
+              if (etat.reglages?.discret ?? false)
+                IconButton(
+                  tooltip: etat.masque ? 'Montrer les montants' : 'Cacher les montants',
+                  icon: Icon(etat.masque ? Icons.visibility_off_rounded : Icons.visibility_rounded),
+                  onPressed: () => etat.montrer(etat.masque),
+                ),
+              IconButton(
+                tooltip: 'Réglages',
+                icon: const Icon(Icons.tune_rounded),
+                onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const EcranReglages())),
               ),
-            ),
-          ),
-        ),
-        SliverToBoxAdapter(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 30, 20, 0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('À DÉPENSER AUJOURD’HUI', style: manrope(12.5, graisse: 750, couleur: p.texteDoux, espacement: 1.4)),
-                const SizedBox(height: 8),
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerLeft,
-                  child: Montant(bilan.disponibleAujourdhui, taille: 68, graisse: 640, couleur: depasse ? p.piment : p.texte),
-                ),
-                const SizedBox(height: 10),
-                Text(
-                  depasse
-                      ? 'Ta part du jour (${context.f(bilan.partDuJour)}) est dépassée. Demain, elle sera recalculée sur ce qui reste.'
-                      : 'Ta part du jour est de ${context.f(bilan.partDuJour)} pour tenir jusqu’à la paie du ${dateCourte(bilan.prochainePaie)}.',
-                  style: manrope(15, graisse: 500, couleur: p.texteDoux, hauteur: 1.45),
-                ),
-              ],
-            ),
-          ),
-        ),
-        SliverToBoxAdapter(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(14, 22, 14, 0),
-            child: Column(
-              children: [
-                ArcLune(joursDuCycle: bilan.joursDuCycle, joursEcoules: bilan.joursEcoules),
-                const SizedBox(height: 6),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 6),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Expanded(
-                        child: Text('${bilan.cycle.depart ? 'Départ le' : 'Paie du'} ${jourEtMois(bilan.cycle.debut)}', style: manrope(12, graisse: 600, couleur: p.texteDoux)),
-                      ),
-                      Expanded(
-                        child: Text(
-                          bilan.paieEnRetard
-                              ? 'Paie attendue'
-                              : 'Encore ${bilan.joursRestants} ${pluriel(bilan.joursRestants, 'jour')}',
-                          textAlign: TextAlign.center,
-                          style: manrope(13, graisse: 750, couleur: p.texte),
-                        ),
-                      ),
-                      Expanded(
-                        child: Text(
-                          'Paie le ${jourEtMois(bilan.prochainePaie)}',
-                          textAlign: TextAlign.end,
-                          style: manrope(12, graisse: 600, couleur: p.texteDoux),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
+            ],
+            enfant: _ChiffreDuJour(bilan: bilan),
           ),
         ),
         if (bilan.paieEnRetard)
@@ -166,18 +92,25 @@ class Accueil extends StatelessWidget {
         SliverToBoxAdapter(
           child: Padding(
             padding: const EdgeInsets.fromLTRB(20, 22, 20, 0),
-            child: Row(
-              children: [
-                Expanded(child: _Chiffre(titre: 'Reste du mois', valeur: bilan.resteDuMois, detail: 'sur ${context.f(bilan.entrees)}${bilan.cycle.depart ? ' au départ' : ''}')),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: _Chiffre(
-                    titre: 'Charges à payer',
-                    valeur: bilan.aPayer,
-                    detail: bilan.aPayer == 0 ? 'tout est réglé' : 'loyer, factures…',
+            child: IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(child: _Chiffre(titre: 'Reste du mois', valeur: bilan.resteDuMois, detail: 'sur ${context.f(bilan.entrees)}${bilan.cycle.depart ? ' au départ' : ''}')),
+                  // Entre deux chiffres, un fil pyrogravé plutôt qu'une boîte de plus.
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: CustomPaint(size: const Size(2, double.infinity), painter: _Pointilles(p.pyrogravure)),
                   ),
-                ),
-              ],
+                  Expanded(
+                    child: _Chiffre(
+                      titre: 'Charges à payer',
+                      valeur: bilan.aPayer,
+                      detail: bilan.aPayer == 0 ? 'tout est réglé' : 'loyer, factures…',
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
@@ -306,20 +239,84 @@ class _Chiffre extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
-    return Carte(
-      padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(titre, style: manrope(13, graisse: 650, couleur: p.texteDoux)),
-          const SizedBox(height: 6),
-          FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Montant(valeur, taille: 26, graisse: 600)),
-          const SizedBox(height: 4),
-          Text(detail, style: manrope(12, couleur: p.texteDoux), maxLines: 1, overflow: TextOverflow.ellipsis),
-        ],
-      ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(titre.toUpperCase(), style: manrope(11.5, graisse: 780, couleur: p.texteDoux, espacement: 1.2)),
+        const SizedBox(height: 6),
+        FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Montant(valeur, taille: 30, graisse: 600)),
+        const SizedBox(height: 4),
+        Text(detail, style: manrope(12.5, couleur: p.texteDoux), maxLines: 1, overflow: TextOverflow.ellipsis),
+      ],
     );
   }
+}
+
+/// Le chiffre du jour, posé sur la bande : en miel, sauf quand la part du jour est dépassée.
+class _ChiffreDuJour extends StatelessWidget {
+  const _ChiffreDuJour({required this.bilan});
+  final Bilan bilan;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    final depasse = bilan.disponibleAujourdhui < 0;
+    // Sur un écran court, le chiffre reste en tête sans pousser tout le reste hors de vue.
+    final court = MediaQuery.sizeOf(context).height < 700;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(height: court ? 10 : 18),
+        Text('À DÉPENSER AUJOURD’HUI', style: manrope(12.5, graisse: 800, couleur: p.miel, espacement: 1.6)),
+        const SizedBox(height: 6),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.centerLeft,
+          child: Montant(bilan.disponibleAujourdhui, taille: court ? 56 : 72, graisse: 620, couleur: depasse ? p.piment : p.texte),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          depasse
+              ? 'Ta part du jour (${context.f(bilan.partDuJour)}) est dépassée. Demain, elle sera recalculée sur ce qui reste.'
+              : 'Ta part du jour est de ${context.f(bilan.partDuJour)} pour tenir jusqu’à la paie du ${dateCourte(bilan.prochainePaie)}.',
+          style: manrope(15, graisse: 520, couleur: p.texteDoux, hauteur: 1.45),
+        ),
+        SizedBox(height: court ? 8 : 18),
+        ArcLune(joursDuCycle: bilan.joursDuCycle, joursEcoules: bilan.joursEcoules),
+        const SizedBox(height: 6),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(child: Text('${bilan.cycle.depart ? 'Départ le' : 'Paie du'} ${jourEtMois(bilan.cycle.debut)}', style: manrope(12, graisse: 600, couleur: p.texteDoux))),
+            Expanded(
+              child: Text(
+                bilan.paieEnRetard ? 'Paie attendue' : 'Encore ${bilan.joursRestants} ${pluriel(bilan.joursRestants, 'jour')}',
+                textAlign: TextAlign.center,
+                style: manrope(13, graisse: 780, couleur: p.miel),
+              ),
+            ),
+            Expanded(child: Text('Paie le ${jourEtMois(bilan.prochainePaie)}', textAlign: TextAlign.end, style: manrope(12, graisse: 600, couleur: p.texteDoux))),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+class _Pointilles extends CustomPainter {
+  _Pointilles(this.couleur);
+  final Color couleur;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final pinceau = Paint()..color = couleur.withValues(alpha: 0.35);
+    for (var y = 4.0; y < size.height - 2; y += 7) {
+      canvas.drawCircle(Offset(size.width / 2, y), 1.3, pinceau);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_Pointilles a) => a.couleur != couleur;
 }
 
 class _Projection extends StatelessWidget {
@@ -329,7 +326,6 @@ class _Projection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final p = context.palette;
     final moyenne = bilan.moyenne7Jours;
     final solde = bilan.soldeProjete;
     final manque = bilan.jourDeManque;
@@ -347,18 +343,7 @@ class _Projection extends StatelessWidget {
           'au quotidien le jour de paie.';
       alerte = false;
     }
-    return Carte(
-      couleur: alerte ? p.piment.withValues(alpha: p.sombre ? 0.14 : 0.08) : null,
-      padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(alerte ? Icons.trending_down_rounded : Icons.auto_graph_rounded, color: alerte ? p.piment : p.nere),
-          const SizedBox(width: 12),
-          Expanded(child: Text(texte, style: manrope(14, graisse: 550, couleur: p.texte, hauteur: 1.42))),
-        ],
-      ),
-    );
+    return Bandeau(icone: alerte ? Icons.trending_down_rounded : Icons.auto_graph_rounded, alerte: alerte, texte: texte);
   }
 }
 

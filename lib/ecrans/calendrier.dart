@@ -9,6 +9,7 @@ import '../composants/formulaire.dart';
 import '../composants/graphiques.dart';
 import '../composants/grille_mois.dart';
 import '../composants/selecteur.dart';
+import '../composants/rebord.dart';
 import '../domaine/analyses.dart';
 import '../domaine/calculs.dart';
 import '../domaine/calendrier.dart';
@@ -109,7 +110,6 @@ class _EcranCalendrierState extends State<EcranCalendrier> {
   @override
   Widget build(BuildContext context) {
     final etat = PorteeEtat.de(context);
-    final p = context.palette;
     final auj = jour(etat.maintenant);
     final periode = _civil ? moisCivil(etat.maintenant, _decalage) : moisDePaie(etat.donnees, etat.maintenant, _decalage);
     if (periode == null) return const SizedBox.shrink();
@@ -122,29 +122,27 @@ class _EcranCalendrierState extends State<EcranCalendrier> {
     final apres = _decalage < 24;
     return CustomScrollView(
       slivers: [
-        SliverSafeArea(
-          bottom: false,
-          sliver: SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(20, 14, 8, 0),
-              child: Row(children: [
-                Expanded(child: Semantics(header: true, child: Text('Calendrier', style: manrope(28, graisse: 800, couleur: p.texte, espacement: -0.6)))),
-                if (!periode.contient(auj) || choisi != auj)
-                  IconButton(
-                    tooltip: 'Revenir à aujourd’hui',
-                    icon: Icon(Icons.today_rounded, color: p.texteDoux),
-                    onPressed: () => setState(() {
-                      _versAvant = _decalage < 0;
-                      _decalage = 0;
-                      _choisi = auj;
-                    }),
-                  ),
-                IconButton(tooltip: 'Mes mois, année par année', icon: Icon(Icons.calendar_view_month_rounded, color: p.texteDoux), onPressed: () => ouvrirMesMois(context)),
-                IconButton(tooltip: 'Mon carnet', icon: Icon(Icons.menu_book_rounded, color: p.texteDoux), onPressed: () => ouvrirCarnet(context)),
-              ]),
-            ),
+        SliverToBoxAdapter(
+          child: EnTeteBande(
+            titre: 'Calendrier',
+            sousTitre: 'Ton mois, jour après jour',
+            actions: [
+              if (!periode.contient(auj) || choisi != auj)
+                IconButton(
+                  tooltip: 'Revenir à aujourd’hui',
+                  icon: const Icon(Icons.today_rounded),
+                  onPressed: () => setState(() {
+                    _versAvant = _decalage < 0;
+                    _decalage = 0;
+                    _choisi = auj;
+                  }),
+                ),
+              IconButton(tooltip: 'Mes mois, année par année', icon: const Icon(Icons.calendar_view_month_rounded), onPressed: () => ouvrirMesMois(context)),
+              IconButton(tooltip: 'Mon carnet', icon: const Icon(Icons.menu_book_rounded), onPressed: () => ouvrirCarnet(context)),
+            ],
           ),
         ),
+        const SliverToBoxAdapter(child: SizedBox(height: 14)),
         _marge(
           SelecteurDoux<bool>(
             valeurs: const [false, true],

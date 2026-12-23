@@ -10,6 +10,7 @@ import '../composants/dossier.dart';
 import '../composants/elements.dart';
 import '../composants/graphiques.dart' show FleurSante;
 import '../composants/jauge.dart';
+import '../composants/rebord.dart';
 import '../domaine/calculs.dart';
 import '../domaine/conseiller.dart';
 import '../domaine/engagements.dart';
@@ -46,15 +47,8 @@ class EcranPlan extends StatelessWidget {
     final tontine = [for (final t in d.tontines) if (!t.close) SuiviTontine(t, etat.livre)].firstOrNull;
     return CustomScrollView(
       slivers: [
-        SliverSafeArea(
-          bottom: false,
-          sliver: SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(20, 18, 20, 14),
-              child: Semantics(header: true, child: Text('Mon plan', style: manrope(28, graisse: 800, couleur: p.texte, espacement: -0.6))),
-            ),
-          ),
-        ),
+        const SliverToBoxAdapter(child: EnTeteBande(titre: 'Mon plan', sousTitre: 'Ce qui se prépare')),
+        const SliverToBoxAdapter(child: SizedBox(height: 16)),
         SliverPadding(
           padding: const EdgeInsets.symmetric(horizontal: 20),
           sliver: SliverList.list(children: [

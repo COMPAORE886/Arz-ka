@@ -12,6 +12,7 @@ import '../composants/graphiques.dart';
 import '../composants/icones.dart';
 import '../composants/montant.dart';
 import '../composants/selecteur.dart';
+import '../composants/rebord.dart';
 import '../domaine/analyses.dart';
 import '../domaine/calculs.dart';
 import '../domaine/depenses.dart';
@@ -186,21 +187,18 @@ class _EcranDepensesState extends State<EcranDepenses> {
     final rien = v.ici.nombre == 0 && v.ici.total == 0;
     return CustomScrollView(
       slivers: [
-        SliverSafeArea(
-          bottom: false,
-          sliver: SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(20, 14, 8, 0),
-              child: Row(children: [
-                Expanded(child: Semantics(header: true, child: Text('Dépenses', style: manrope(28, graisse: 800, couleur: p.texte, espacement: -0.6)))),
-                IconButton(tooltip: 'Mes mois, année par année', icon: Icon(Icons.calendar_view_month_rounded, color: p.texteDoux), onPressed: () => ouvrirMesMois(context)),
-                IconButton(
-                  tooltip: 'Exporter ces dépenses',
-                  icon: Icon(Icons.ios_share_rounded, color: p.texteDoux),
-                  onPressed: v.ici.grosses.isEmpty ? null : () => exporterOperations(context, [for (final (o, _) in v.ici.grosses) o]..sort((a, b) => b.date.compareTo(a.date))),
-                ),
-              ]),
-            ),
+        SliverToBoxAdapter(
+          child: EnTeteBande(
+            titre: 'Dépenses',
+            sousTitre: 'Où part l’argent',
+            actions: [
+              IconButton(tooltip: 'Mes mois, année par année', icon: const Icon(Icons.calendar_view_month_rounded), onPressed: () => ouvrirMesMois(context)),
+              IconButton(
+                tooltip: 'Exporter ces dépenses',
+                icon: const Icon(Icons.ios_share_rounded),
+                onPressed: v.ici.grosses.isEmpty ? null : () => exporterOperations(context, [for (final (o, _) in v.ici.grosses) o]..sort((a, b) => b.date.compareTo(a.date))),
+              ),
+            ],
           ),
         ),
         if (widget.selecteur != null) SliverToBoxAdapter(child: widget.selecteur),

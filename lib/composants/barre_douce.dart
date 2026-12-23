@@ -43,7 +43,7 @@ class BarreDouce extends StatelessWidget {
           child: Container(
             height: hauteur,
             decoration: BoxDecoration(
-              color: p.sombre ? p.surfaceRelevee : p.surface,
+              color: p.bande,
               borderRadius: BorderRadius.circular(hauteur / 2),
               boxShadow: [ombre],
             ),
@@ -58,7 +58,8 @@ class BarreDouce extends StatelessWidget {
 
   Widget _rang(BuildContext context, double largeur) {
     final p = context.palette;
-    final style = manrope(13, graisse: 760, couleur: p.bissap);
+    final b = p.pourBande;
+    final style = manrope(13, graisse: 780, couleur: b.miel);
     final echelle = MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.4);
     final nom = TextPainter(text: TextSpan(text: onglets[indice].libelle, style: style), textDirection: TextDirection.ltr, textScaler: echelle)..layout();
     final n = onglets.length;
@@ -81,7 +82,7 @@ class BarreDouce extends StatelessWidget {
           top: _marge,
           bottom: _marge,
           child: DecoratedBox(
-            decoration: BoxDecoration(color: p.bissap.withValues(alpha: p.sombre ? 0.2 : 0.1), borderRadius: BorderRadius.circular(hauteur / 2)),
+            decoration: BoxDecoration(color: b.miel.withValues(alpha: 0.16), borderRadius: BorderRadius.circular(hauteur / 2)),
           ),
         ),
         for (final (i, o) in onglets.indexed)
@@ -113,7 +114,7 @@ class BarreDouce extends StatelessWidget {
                       children: [
                         AnimatedSwitcher(
                           duration: duree * 0.5,
-                          child: Icon(i == indice ? o.iconeActive : o.icone, key: ValueKey(i == indice), size: 23, color: i == indice ? p.bissap : p.texteDoux),
+                          child: Icon(i == indice ? o.iconeActive : o.icone, key: ValueKey(i == indice), size: 23, color: i == indice ? b.miel : b.texteDoux),
                         ),
                         if (i == indice && nomme) ...[
                           const SizedBox(width: 7),
@@ -181,8 +182,8 @@ class _BoutonAjoutState extends State<_BoutonAjout> {
           child: Container(
             width: BarreDouce.hauteur,
             height: BarreDouce.hauteur,
-            decoration: BoxDecoration(shape: BoxShape.circle, color: p.bissapPlein, boxShadow: [widget.ombre]),
-            child: Icon(Icons.add_rounded, size: 28, color: p.surBissap),
+            decoration: BoxDecoration(shape: BoxShape.circle, color: p.pourBande.miel, boxShadow: [widget.ombre]),
+            child: Icon(Icons.add_rounded, size: 30, color: p.bande),
           ),
         ),
       ),

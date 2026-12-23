@@ -31,6 +31,10 @@ void main() {
         for (final f in fonds.entries)
           for (final (c, n) in [(p.serieMiel, 'miel'), (p.serieIndigo, 'indigo'), (p.serieNere, 'néré'), (p.serieBissap, 'bissap'), (p.serieMauve, 'mauve')])
             if (f.key != 'surface relevée' && contraste(c, f.value) < 3) 'série $n sur ${f.key} : ${contraste(c, f.value).toStringAsFixed(2)}',
+        // La bande des onglets et la barre du bas : ce qui s'y lit, et le bouton « + ».
+        for (final (c, n) in [(p.pourBande.texte, 'texte'), (p.pourBande.texteDoux, 'texte doux'), (p.pourBande.miel, 'miel'), (p.pourBande.piment, 'piment'), (p.pourBande.bissap, 'bissap')])
+          if (contraste(c, p.bande) < 4.5) '$n sur la bande : ${contraste(c, p.bande).toStringAsFixed(2)}',
+        if (contraste(p.bande, p.pourBande.miel) < 4.5) '« + » sur miel : ${contraste(p.bande, p.pourBande.miel).toStringAsFixed(2)}',
       ];
       expect(fautes.join('\n'), isEmpty);
     });

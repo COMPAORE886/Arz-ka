@@ -21,6 +21,7 @@ class Palette extends ThemeExtension<Palette> {
     required this.piment,
     required this.nere,
     required this.pyrogravure,
+    required this.bande,
     required this.sombre,
   });
 
@@ -43,7 +44,30 @@ class Palette extends ThemeExtension<Palette> {
 
   /// Le brun des traits brûlés sur les calebasses.
   final Color pyrogravure;
+
+  /// La bande teinte qui ouvre chaque onglet : un bissap profond, comme un pagne trempé dans l'hibiscus.
+  final Color bande;
   final bool sombre;
+
+  /// Les couleurs de ce qui se pose sur la bande : écru, miel, bissap clair.
+  Palette get pourBande => Palette(
+        fond: bande,
+        surface: Color.lerp(bande, const Color(0xFFF6EEDD), 0.08)!,
+        surfaceRelevee: Color.lerp(bande, const Color(0xFFF6EEDD), 0.14)!,
+        texte: const Color(0xFFFBF3E6),
+        texteDoux: const Color(0xFFE3CFC2),
+        filet: const Color(0xFFF6EEDD).withValues(alpha: 0.22),
+        miel: const Color(0xFFF2C14E),
+        mielProfond: const Color(0xFFE0A93A),
+        bissap: const Color(0xFFF7A8C4),
+        bissapPlein: bissapPlein,
+        surBissap: surBissap,
+        piment: const Color(0xFFFF9A84),
+        nere: const Color(0xFFD7E3A6),
+        pyrogravure: const Color(0xFFE9D3B2),
+        bande: bande,
+        sombre: true,
+      );
 
   static const clair = Palette(
     fond: Color(0xFFF7F2E8),
@@ -60,6 +84,7 @@ class Palette extends ThemeExtension<Palette> {
     piment: Color(0xFFB83823),
     nere: Color(0xFF546E1D),
     pyrogravure: Color(0xFF6E4421),
+    bande: Color(0xFF3A1128),
     sombre: false,
   );
 
@@ -78,6 +103,7 @@ class Palette extends ThemeExtension<Palette> {
     piment: Color(0xFFF0745E),
     nere: Color(0xFFA3C25A),
     pyrogravure: Color(0xFFE2C79E),
+    bande: Color(0xFF2E1322),
     sombre: true,
   );
 
@@ -97,6 +123,7 @@ class Palette extends ThemeExtension<Palette> {
     piment: Color(0xFFF0745E),
     nere: Color(0xFFA3C25A),
     pyrogravure: Color(0xFFE2C79E),
+    bande: Color(0xFF220C18),
     sombre: true,
   );
 
@@ -121,6 +148,7 @@ class Palette extends ThemeExtension<Palette> {
       piment: Color.lerp(piment, other.piment, t)!,
       nere: Color.lerp(nere, other.nere, t)!,
       pyrogravure: Color.lerp(pyrogravure, other.pyrogravure, t)!,
+      bande: Color.lerp(bande, other.bande, t)!,
       sombre: t < 0.5 ? sombre : other.sombre,
     );
   }
@@ -205,9 +233,9 @@ ThemeData construireTheme(Palette p) {
     extensions: [p],
     splashFactory: InkSparkle.splashFactory,
     chipTheme: ChipThemeData(
-      backgroundColor: p.surfaceRelevee,
+      backgroundColor: p.surface,
       selectedColor: p.bissapPlein,
-      side: BorderSide.none,
+      side: BorderSide(color: p.pyrogravure.withValues(alpha: p.sombre ? 0.4 : 0.28)),
       shape: const StadiumBorder(),
       showCheckmark: false,
       labelStyle: manrope(14, graisse: 650, couleur: p.texte),
@@ -235,7 +263,7 @@ ThemeData construireTheme(Palette p) {
       surfaceTintColor: Colors.transparent,
       elevation: 0,
       scrolledUnderElevation: 0,
-      titleTextStyle: manrope(19, graisse: 780, couleur: p.texte, espacement: -0.2),
+      titleTextStyle: fraunces(22, graisse: 600, couleur: p.texte),
     ),
     switchTheme: SwitchThemeData(
       trackColor: WidgetStateProperty.resolveWith((e) => e.contains(WidgetState.selected) ? p.bissapPlein : p.surfaceRelevee),
@@ -255,7 +283,7 @@ ThemeData construireTheme(Palette p) {
         backgroundColor: p.bissapPlein,
         foregroundColor: p.surBissap,
         minimumSize: const Size.fromHeight(56),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        shape: const StadiumBorder(),
         textStyle: manrope(16, graisse: 750),
       ),
     ),
@@ -263,8 +291,8 @@ ThemeData construireTheme(Palette p) {
       style: OutlinedButton.styleFrom(
         foregroundColor: p.texte,
         minimumSize: const Size.fromHeight(52),
-        side: BorderSide(color: p.filet, width: 1.5),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        side: BorderSide(color: p.pyrogravure.withValues(alpha: p.sombre ? 0.5 : 0.35), width: 1.4),
+        shape: const StadiumBorder(),
         textStyle: manrope(15, graisse: 700),
       ),
     ),
